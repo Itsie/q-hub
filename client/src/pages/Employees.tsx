@@ -244,15 +244,15 @@ export default function Employees() {
                 </div>
               </DialogHeader>
 
-              <Tabs defaultValue="skills" className="flex-1 overflow-hidden flex flex-col">
+              <Tabs defaultValue="jobprofiles" className="flex-1 overflow-hidden flex flex-col">
                 <TabsList className="w-full justify-start">
+                  <TabsTrigger value="jobprofiles" className="flex items-center gap-1">
+                    <Layers className="h-3.5 w-3.5" />
+                    Tätigkeiten
+                  </TabsTrigger>
                   <TabsTrigger value="skills" className="flex items-center gap-1">
                     <Award className="h-3.5 w-3.5" />
                     Skills
-                  </TabsTrigger>
-                  <TabsTrigger value="skillsets" className="flex items-center gap-1">
-                    <Layers className="h-3.5 w-3.5" />
-                    Skillsets
                   </TabsTrigger>
                   <TabsTrigger value="trainings" className="flex items-center gap-1">
                     <GraduationCap className="h-3.5 w-3.5" />
@@ -264,7 +264,7 @@ export default function Employees() {
                   <TabsContent value="skills" className="mt-0">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-medium">Individuelle Skills</h3>
+                        <h3 className="text-sm font-medium">Individuelle Skills (zusätzlich zur Tätigkeit)</h3>
                         <Button variant="outline" size="sm">
                           <Plus className="h-3.5 w-3.5 mr-1" />
                           Skill hinzufügen
@@ -288,27 +288,44 @@ export default function Employees() {
                     </div>
                   </TabsContent>
 
-                  <TabsContent value="skillsets" className="mt-0">
+                  <TabsContent value="jobprofiles" className="mt-0">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-medium">Zugewiesene Skillsets</h3>
+                        <h3 className="text-sm font-medium">Zugewiesene Tätigkeitsbeschreibungen</h3>
                         <Button variant="outline" size="sm">
                           <Plus className="h-3.5 w-3.5 mr-1" />
-                          Skillset zuweisen
+                          Tätigkeit zuweisen
                         </Button>
                       </div>
                       {selectedEmployee.skillsets.map((skillset) => (
-                        <div
+                        <Card
                           key={skillset.id}
-                          className="flex items-center justify-between p-3 rounded-lg bg-muted/30"
+                          className="overflow-hidden"
                         >
-                          <div className="flex items-center gap-3">
-                            <Layers className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-                            <span className="font-medium text-sm">{skillset.name}</span>
-                          </div>
-                          <FitIndicator percentage={skillset.fit} size="sm" showLabel={false} />
-                        </div>
+                          <CardHeader className="p-3 pb-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-3">
+                                <Layers className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                                <span className="font-medium text-sm">{skillset.name}</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <FitIndicator percentage={skillset.fit} size="sm" showLabel={false} />
+                                <Button variant="ghost" size="icon" className="h-7 w-7">
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </Button>
+                              </div>
+                            </div>
+                          </CardHeader>
+                          <CardContent className="p-3 pt-0 text-xs text-muted-foreground">
+                            <p>Enthält erforderliche Skills und Unterweisungen für diese Tätigkeit</p>
+                          </CardContent>
+                        </Card>
                       ))}
+                      {selectedEmployee.skillsets.length === 0 && (
+                        <p className="text-sm text-muted-foreground text-center py-4">
+                          Keine Tätigkeitsbeschreibung zugewiesen
+                        </p>
+                      )}
                     </div>
                   </TabsContent>
 
