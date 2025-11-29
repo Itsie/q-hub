@@ -1,6 +1,12 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import {
   Accordion,
   AccordionContent,
@@ -19,11 +25,18 @@ import {
   Grid3X3,
   GraduationCap,
   Sparkles,
+  ChevronDown,
+  Info,
+  FileText,
+  Zap,
+  Building2,
 } from "lucide-react";
+import { useState } from "react";
 
 const faqItems = [
   {
     category: "Grundlagen",
+    icon: Info,
     questions: [
       {
         question: "Was ist Q-Hub?",
@@ -41,6 +54,7 @@ const faqItems = [
   },
   {
     category: "Qualifikationen",
+    icon: Award,
     questions: [
       {
         question: "Wie füge ich einem Mitarbeiter eine neue Qualifikation hinzu?",
@@ -66,6 +80,7 @@ const faqItems = [
   },
   {
     category: "Tätigkeitsbeschreibungen",
+    icon: Layers,
     questions: [
       {
         question: "Was ist der Unterschied zwischen Qualifikationen und Tätigkeitsbeschreibungen?",
@@ -87,6 +102,7 @@ const faqItems = [
   },
   {
     category: "Unterweisungen",
+    icon: GraduationCap,
     questions: [
       {
         question: "Was bedeuten die Unterweisungs-Statusfarben?",
@@ -108,6 +124,7 @@ const faqItems = [
   },
   {
     category: "Matrix-Ansichten",
+    icon: Grid3X3,
     questions: [
       {
         question: "Wie nutze ich die Qualifikations-Matrix?",
@@ -125,6 +142,7 @@ const faqItems = [
   },
   {
     category: "Schnellzuweisung",
+    icon: Zap,
     questions: [
       {
         question: "Wann sollte ich die Schnellzuweisung nutzen?",
@@ -138,6 +156,7 @@ const faqItems = [
   },
   {
     category: "Kostenstellen",
+    icon: Building2,
     questions: [
       {
         question: "Was sind Kostenstellen in Q-Hub?",
@@ -165,6 +184,18 @@ const quickLinks = [
 ];
 
 export default function Help() {
+  const [openCategories, setOpenCategories] = useState<Set<string>>(new Set());
+
+  const toggleCategory = (category: string) => {
+    const newOpen = new Set(openCategories);
+    if (newOpen.has(category)) {
+      newOpen.delete(category);
+    } else {
+      newOpen.add(category);
+    }
+    setOpenCategories(newOpen);
+  };
+
   return (
     <div className="space-y-6" data-testid="page-help">
       <div>
@@ -192,26 +223,49 @@ export default function Help() {
                 Häufig gestellte Fragen
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <Accordion type="multiple" className="w-full">
-                {faqItems.map((category, catIndex) => (
-                  <div key={catIndex} className={catIndex > 0 ? "mt-6" : ""}>
-                    <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
-                      {category.category}
-                    </h3>
-                    {category.questions.map((item, index) => (
-                      <AccordionItem key={`${catIndex}-${index}`} value={`item-${catIndex}-${index}`}>
-                        <AccordionTrigger className="text-sm text-left">
-                          {item.question}
-                        </AccordionTrigger>
-                        <AccordionContent className="text-sm text-muted-foreground">
-                          {item.answer}
-                        </AccordionContent>
-                      </AccordionItem>
-                    ))}
-                  </div>
-                ))}
-              </Accordion>
+            <CardContent className="space-y-2">
+              {faqItems.map((category) => (
+                <Collapsible
+                  key={category.category}
+                  open={openCategories.has(category.category)}
+                  onOpenChange={() => toggleCategory(category.category)}
+                >
+                  <CollapsibleTrigger className="flex items-center justify-between w-full p-3 rounded-lg border hover-elevate transition-colors">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 rounded-md bg-primary/10">
+                        <category.icon className="h-4 w-4 text-primary" />
+                      </div>
+                      <div className="text-left">
+                        <p className="text-sm font-medium">{category.category}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {category.questions.length} Fragen
+                        </p>
+                      </div>
+                    </div>
+                    <ChevronDown
+                      className={`h-4 w-4 text-muted-foreground transition-transform ${
+                        openCategories.has(category.category) ? "rotate-180" : ""
+                      }`}
+                    />
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="pt-2">
+                    <div className="ml-4 border-l-2 border-muted pl-4">
+                      <Accordion type="single" collapsible className="w-full">
+                        {category.questions.map((item, index) => (
+                          <AccordionItem key={index} value={`item-${index}`} className="border-b-0">
+                            <AccordionTrigger className="text-sm text-left py-2 hover:no-underline">
+                              {item.question}
+                            </AccordionTrigger>
+                            <AccordionContent className="text-sm text-muted-foreground pb-3">
+                              {item.answer}
+                            </AccordionContent>
+                          </AccordionItem>
+                        ))}
+                      </Accordion>
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
+              ))}
             </CardContent>
           </Card>
 
