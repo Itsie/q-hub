@@ -100,8 +100,8 @@ export function AppSidebar() {
   return (
     <Sidebar>
       <SidebarHeader className="p-4">
-        <Link href="/" className="flex items-center gap-2">
-          <img src={qhubLogo} alt="Q-Hub Logo" className="h-8 w-8 object-contain" />
+        <Link href="/" className="flex flex-col items-center text-center gap-1">
+          <img src={qhubLogo} alt="Q-Hub Logo" className="h-12 w-12 object-contain" />
           <div>
             <h1 className="font-semibold text-sm">Q-Hub</h1>
             <p className="text-[10px] text-muted-foreground">Qualifikationsmanagement</p>
