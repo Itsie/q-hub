@@ -39,20 +39,25 @@ const overviewNavItems = [
   },
 ];
 
-const matrixNavItems = [
+const planNavItems = [
   {
-    title: "Qualifikations-Matrix",
-    url: "/matrix/skills",
-    icon: Grid3X3,
+    title: "Tätigkeitsbeschreibungen",
+    url: "/job-profiles",
+    icon: Layers,
   },
   {
-    title: "Unterweisungs-Matrix",
-    url: "/matrix/trainings",
+    title: "Qualifikationen",
+    url: "/skills",
+    icon: Award,
+  },
+  {
+    title: "Unterweisungen",
+    url: "/trainings",
     icon: GraduationCap,
   },
 ];
 
-const actionNavItems = [
+const assignNavItems = [
   {
     title: "Schnellzuweisung",
     url: "/bulk-assign",
@@ -65,26 +70,16 @@ const actionNavItems = [
   },
 ];
 
-const adminNavItems = [
+const monitorNavItems = [
   {
-    title: "Qualifikationen",
-    url: "/skills",
-    icon: Award,
+    title: "Qualifikations-Matrix",
+    url: "/matrix/skills",
+    icon: Grid3X3,
   },
   {
-    title: "Unterweisungen",
-    url: "/trainings",
+    title: "Unterweisungs-Matrix",
+    url: "/matrix/trainings",
     icon: GraduationCap,
-  },
-  {
-    title: "Tätigkeitsbeschreibungen",
-    url: "/skillsets",
-    icon: Layers,
-  },
-  {
-    title: "Kostenstellen",
-    url: "/cost-centers",
-    icon: Building2,
   },
 ];
 
@@ -136,10 +131,10 @@ export function AppSidebar() {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Matrizen</SidebarGroupLabel>
+          <SidebarGroupLabel>Planen</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {matrixNavItems.map((item) => (
+              {planNavItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={isActive(item.url)}>
                     <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, '-')}`}>
@@ -154,10 +149,10 @@ export function AppSidebar() {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Aktionen</SidebarGroupLabel>
+          <SidebarGroupLabel>Zuweisen</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {actionNavItems.map((item) => (
+              {assignNavItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={isActive(item.url)}>
                     <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, '-')}`}>
@@ -172,10 +167,10 @@ export function AppSidebar() {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Verwaltung</SidebarGroupLabel>
+          <SidebarGroupLabel>Überwachen</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {adminNavItems.map((item) => (
+              {monitorNavItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={isActive(item.url)}>
                     <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, '-')}`}>

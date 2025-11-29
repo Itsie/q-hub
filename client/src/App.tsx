@@ -12,7 +12,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import Dashboard from "@/pages/Dashboard";
 import Employees from "@/pages/Employees";
 import Skills from "@/pages/Skills";
-import Skillsets from "@/pages/Skillsets";
+import JobProfiles from "@/pages/JobProfiles";
 import Trainings from "@/pages/Trainings";
 import SkillMatrixPage from "@/pages/SkillMatrixPage";
 import TrainingMatrixPage from "@/pages/TrainingMatrixPage";
@@ -29,7 +29,7 @@ function Router() {
       <Route path="/" component={Dashboard} />
       <Route path="/employees" component={Employees} />
       <Route path="/skills" component={Skills} />
-      <Route path="/skillsets" component={Skillsets} />
+      <Route path="/job-profiles" component={JobProfiles} />
       <Route path="/trainings" component={Trainings} />
       <Route path="/matrix/skills" component={SkillMatrixPage} />
       <Route path="/matrix/trainings" component={TrainingMatrixPage} />
