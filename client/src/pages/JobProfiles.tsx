@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Search,
   Plus,
@@ -18,11 +18,8 @@ import {
   GraduationCap,
   Users,
   Edit2,
-  Trash2,
-  CheckCircle2,
-  AlertCircle,
-  ChevronRight,
   X,
+  Loader2,
 } from "lucide-react";
 import {
   Dialog,
@@ -30,32 +27,12 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
-const availableSkills = [
-  { id: "1", name: "Gabelstapler-Bedienung", category: "Logistik", maxLevel: 5 },
-  { id: "2", name: "Erste Hilfe", category: "Sicherheit", maxLevel: 3 },
-  { id: "3", name: "Gefahrstoffe", category: "Sicherheit", maxLevel: 4 },
-  { id: "4", name: "Qualitätskontrolle", category: "Produktion", maxLevel: 5 },
-  { id: "5", name: "Schweißen", category: "Produktion", maxLevel: 3 },
-  { id: "6", name: "Lagerverwaltung", category: "Logistik", maxLevel: 5 },
-  { id: "7", name: "Maschinenbedienung", category: "Produktion", maxLevel: 5 },
-  { id: "8", name: "SAP-Bedienung", category: "IT", maxLevel: 3 },
-  { id: "9", name: "Fahrzeugführung", category: "Logistik", maxLevel: 5 },
-  { id: "10", name: "Navigation", category: "Logistik", maxLevel: 4 },
-];
-
-const availableTrainings = [
-  { id: "1", name: "Gabelstapler-Schulung", category: "Sicherheit", validityMonths: 12 },
-  { id: "2", name: "Erste-Hilfe-Kurs", category: "Sicherheit", validityMonths: 24 },
-  { id: "3", name: "Brandschutz-Unterweisung", category: "Sicherheit", validityMonths: 12 },
-  { id: "4", name: "Gefahrstoff-Unterweisung", category: "Sicherheit", validityMonths: 12 },
-  { id: "5", name: "Arbeitssicherheit Allgemein", category: "Sicherheit", validityMonths: 12 },
-  { id: "6", name: "DSGVO-Schulung", category: "Compliance", validityMonths: 24 },
-  { id: "7", name: "Ladungssicherung", category: "Logistik", validityMonths: 24 },
-  { id: "8", name: "Gefahrgut-Transport", category: "Logistik", validityMonths: 12 },
-];
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import type { Skill, Training } from "@shared/schema";
 
 interface SkillRequirement {
   skillId: string;
@@ -74,86 +51,93 @@ interface TrainingRequirement {
 interface JobProfile {
   id: string;
   name: string;
-  description: string;
+  description: string | null;
   skillRequirements: SkillRequirement[];
   trainingRequirements: TrainingRequirement[];
-  assignedEmployees: number;
   isActive: boolean;
 }
 
-const mockJobProfiles: JobProfile[] = [
-  {
-    id: "1",
-    name: "Lagerist",
-    description: "Verantwortlich für Wareneingang, Lagerung und Kommissionierung",
-    skillRequirements: [
-      { skillId: "1", skillName: "Gabelstapler-Bedienung", requiredLevel: 3, maxLevel: 5, isMandatory: true },
-      { skillId: "6", skillName: "Lagerverwaltung", requiredLevel: 2, maxLevel: 5, isMandatory: true },
-      { skillId: "2", skillName: "Erste Hilfe", requiredLevel: 1, maxLevel: 3, isMandatory: false },
-    ],
-    trainingRequirements: [
-      { trainingId: "1", trainingName: "Gabelstapler-Schulung", isMandatory: true },
-      { trainingId: "3", trainingName: "Brandschutz-Unterweisung", isMandatory: true },
-      { trainingId: "5", trainingName: "Arbeitssicherheit Allgemein", isMandatory: true },
-    ],
-    assignedEmployees: 12,
-    isActive: true,
-  },
-  {
-    id: "2",
-    name: "Produktionsmitarbeiter",
-    description: "Mitarbeiter in der Fertigung und Produktion",
-    skillRequirements: [
-      { skillId: "4", skillName: "Qualitätskontrolle", requiredLevel: 2, maxLevel: 5, isMandatory: true },
-      { skillId: "7", skillName: "Maschinenbedienung", requiredLevel: 3, maxLevel: 5, isMandatory: true },
-    ],
-    trainingRequirements: [
-      { trainingId: "5", trainingName: "Arbeitssicherheit Allgemein", isMandatory: true },
-      { trainingId: "3", trainingName: "Brandschutz-Unterweisung", isMandatory: true },
-    ],
-    assignedEmployees: 24,
-    isActive: true,
-  },
-  {
-    id: "3",
-    name: "Fahrer",
-    description: "Transport und Auslieferung von Waren",
-    skillRequirements: [
-      { skillId: "9", skillName: "Fahrzeugführung", requiredLevel: 4, maxLevel: 5, isMandatory: true },
-      { skillId: "10", skillName: "Navigation", requiredLevel: 3, maxLevel: 4, isMandatory: true },
-    ],
-    trainingRequirements: [
-      { trainingId: "7", trainingName: "Ladungssicherung", isMandatory: true },
-      { trainingId: "8", trainingName: "Gefahrgut-Transport", isMandatory: false },
-      { trainingId: "5", trainingName: "Arbeitssicherheit Allgemein", isMandatory: true },
-    ],
-    assignedEmployees: 8,
-    isActive: true,
-  },
-  {
-    id: "4",
-    name: "Schweißer",
-    description: "Spezialist für Schweißarbeiten in der Produktion",
-    skillRequirements: [
-      { skillId: "5", skillName: "Schweißen", requiredLevel: 2, maxLevel: 3, isMandatory: true },
-      { skillId: "7", skillName: "Maschinenbedienung", requiredLevel: 2, maxLevel: 5, isMandatory: false },
-    ],
-    trainingRequirements: [
-      { trainingId: "5", trainingName: "Arbeitssicherheit Allgemein", isMandatory: true },
-      { trainingId: "3", trainingName: "Brandschutz-Unterweisung", isMandatory: true },
-    ],
-    assignedEmployees: 6,
-    isActive: true,
-  },
-];
-
 export default function JobProfiles() {
+  const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
-  const [jobProfiles, setJobProfiles] = useState(mockJobProfiles);
   const [selectedProfile, setSelectedProfile] = useState<JobProfile | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingProfile, setEditingProfile] = useState<JobProfile | null>(null);
   const [activeEditTab, setActiveEditTab] = useState("info");
+
+  const { data: jobProfiles = [], isLoading: loadingProfiles } = useQuery<JobProfile[]>({
+    queryKey: ["/api/job-profiles"],
+  });
+
+  const { data: skills = [] } = useQuery<Skill[]>({
+    queryKey: ["/api/skills"],
+  });
+
+  const { data: trainings = [] } = useQuery<Training[]>({
+    queryKey: ["/api/trainings"],
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (profile: JobProfile) => {
+      return apiRequest("/api/job-profiles", {
+        method: "POST",
+        body: JSON.stringify({
+          name: profile.name,
+          description: profile.description,
+          isActive: profile.isActive,
+          skillRequirements: profile.skillRequirements.map(sr => ({
+            skillId: sr.skillId,
+            requiredLevel: sr.requiredLevel,
+            isMandatory: sr.isMandatory,
+          })),
+          trainingRequirements: profile.trainingRequirements.map(tr => ({
+            trainingId: tr.trainingId,
+            isMandatory: tr.isMandatory,
+          })),
+        }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/job-profiles"] });
+      setIsEditDialogOpen(false);
+      setEditingProfile(null);
+      toast({ title: "Tätigkeitsbeschreibung erstellt" });
+    },
+    onError: () => {
+      toast({ title: "Fehler beim Erstellen", variant: "destructive" });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async (profile: JobProfile) => {
+      return apiRequest(`/api/job-profiles/${profile.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          name: profile.name,
+          description: profile.description,
+          isActive: profile.isActive,
+          skillRequirements: profile.skillRequirements.map(sr => ({
+            skillId: sr.skillId,
+            requiredLevel: sr.requiredLevel,
+            isMandatory: sr.isMandatory,
+          })),
+          trainingRequirements: profile.trainingRequirements.map(tr => ({
+            trainingId: tr.trainingId,
+            isMandatory: tr.isMandatory,
+          })),
+        }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/job-profiles"] });
+      setIsEditDialogOpen(false);
+      setEditingProfile(null);
+      toast({ title: "Tätigkeitsbeschreibung aktualisiert" });
+    },
+    onError: () => {
+      toast({ title: "Fehler beim Aktualisieren", variant: "destructive" });
+    },
+  });
 
   const filteredProfiles = jobProfiles.filter((profile) =>
     profile.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -164,12 +148,11 @@ export default function JobProfiles() {
       setEditingProfile({ ...profile });
     } else {
       setEditingProfile({
-        id: Date.now().toString(),
+        id: "",
         name: "",
         description: "",
         skillRequirements: [],
         trainingRequirements: [],
-        assignedEmployees: 0,
         isActive: true,
       });
     }
@@ -177,7 +160,7 @@ export default function JobProfiles() {
     setIsEditDialogOpen(true);
   };
 
-  const handleAddSkill = (skill: typeof availableSkills[0]) => {
+  const handleAddSkill = (skill: Skill) => {
     if (!editingProfile) return;
     if (editingProfile.skillRequirements.some(s => s.skillId === skill.id)) return;
     
@@ -224,7 +207,7 @@ export default function JobProfiles() {
     });
   };
 
-  const handleAddTraining = (training: typeof availableTrainings[0]) => {
+  const handleAddTraining = (training: Training) => {
     if (!editingProfile) return;
     if (editingProfile.trainingRequirements.some(t => t.trainingId === training.id)) return;
     
@@ -262,18 +245,20 @@ export default function JobProfiles() {
   const handleSaveProfile = () => {
     if (!editingProfile) return;
     
-    const existingIndex = jobProfiles.findIndex(p => p.id === editingProfile.id);
-    if (existingIndex >= 0) {
-      const updated = [...jobProfiles];
-      updated[existingIndex] = editingProfile;
-      setJobProfiles(updated);
+    if (editingProfile.id) {
+      updateMutation.mutate(editingProfile);
     } else {
-      setJobProfiles([...jobProfiles, editingProfile]);
+      createMutation.mutate(editingProfile);
     }
-    
-    setIsEditDialogOpen(false);
-    setEditingProfile(null);
   };
+
+  if (loadingProfiles) {
+    return (
+      <div className="flex items-center justify-center h-64" data-testid="page-job-profiles-loading">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6" data-testid="page-job-profiles">
@@ -322,7 +307,7 @@ export default function JobProfiles() {
                   <div>
                     <CardTitle className="text-base">{profile.name}</CardTitle>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      {profile.assignedEmployees} Mitarbeiter zugewiesen
+                      {profile.isActive ? "Aktiv" : "Inaktiv"}
                     </p>
                   </div>
                 </div>
@@ -341,7 +326,7 @@ export default function JobProfiles() {
             </CardHeader>
             <CardContent className="space-y-3">
               <p className="text-sm text-muted-foreground line-clamp-2">
-                {profile.description}
+                {profile.description || "Keine Beschreibung"}
               </p>
               
               <div className="space-y-2">
@@ -392,6 +377,7 @@ export default function JobProfiles() {
 
       <Dialog open={!!selectedProfile} onOpenChange={() => setSelectedProfile(null)}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+          <DialogDescription className="sr-only">Details zur ausgewählten Tätigkeitsbeschreibung</DialogDescription>
           {selectedProfile && (
             <>
               <DialogHeader>
@@ -402,7 +388,7 @@ export default function JobProfiles() {
                   <div>
                     <DialogTitle>{selectedProfile.name}</DialogTitle>
                     <p className="text-sm text-muted-foreground mt-1">
-                      {selectedProfile.description}
+                      {selectedProfile.description || "Keine Beschreibung"}
                     </p>
                   </div>
                 </div>
@@ -463,18 +449,6 @@ export default function JobProfiles() {
                       ))}
                     </div>
                   </div>
-
-                  <Separator />
-
-                  <div>
-                    <h3 className="text-sm font-medium flex items-center gap-2 mb-3">
-                      <Users className="h-4 w-4" />
-                      Zugewiesene Mitarbeiter ({selectedProfile.assignedEmployees})
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                      Diese Tätigkeitsbeschreibung ist {selectedProfile.assignedEmployees} Mitarbeitern zugewiesen.
-                    </p>
-                  </div>
                 </div>
               </ScrollArea>
 
@@ -496,11 +470,12 @@ export default function JobProfiles() {
 
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+          <DialogDescription className="sr-only">Tätigkeitsbeschreibung bearbeiten oder erstellen</DialogDescription>
           {editingProfile && (
             <>
               <DialogHeader>
                 <DialogTitle>
-                  {editingProfile.assignedEmployees === 0 && !jobProfiles.find(p => p.id === editingProfile.id)
+                  {!editingProfile.id
                     ? "Neue Tätigkeitsbeschreibung"
                     : "Tätigkeitsbeschreibung bearbeiten"}
                 </DialogTitle>
@@ -533,7 +508,7 @@ export default function JobProfiles() {
                     <div className="space-y-2">
                       <Label>Beschreibung</Label>
                       <Textarea
-                        value={editingProfile.description}
+                        value={editingProfile.description || ""}
                         onChange={(e) => setEditingProfile({ ...editingProfile, description: e.target.value })}
                         placeholder="Beschreiben Sie die Tätigkeit..."
                         className="resize-none"
@@ -554,7 +529,7 @@ export default function JobProfiles() {
                     <div className="space-y-2">
                       <Label>Skills hinzufügen</Label>
                       <div className="grid grid-cols-2 gap-2 max-h-[200px] overflow-y-auto p-2 border rounded-lg">
-                        {availableSkills
+                        {skills
                           .filter(s => !editingProfile.skillRequirements.some(sr => sr.skillId === s.id))
                           .map((skill) => (
                             <Button
@@ -566,25 +541,17 @@ export default function JobProfiles() {
                             >
                               <Plus className="h-3 w-3 mr-2 shrink-0" />
                               <div className="truncate">
-                                <span className="text-xs">{skill.name}</span>
-                                <span className="text-[10px] text-muted-foreground ml-1">
-                                  (max Lv.{skill.maxLevel})
-                                </span>
+                                <span className="font-medium">{skill.name}</span>
+                                <span className="text-xs text-muted-foreground ml-1">({skill.category})</span>
                               </div>
                             </Button>
                           ))}
                       </div>
                     </div>
 
-                    <Separator />
-
-                    <div className="space-y-2">
-                      <Label>Ausgewählte Skills ({editingProfile.skillRequirements.length})</Label>
-                      {editingProfile.skillRequirements.length === 0 ? (
-                        <p className="text-sm text-muted-foreground py-4 text-center">
-                          Noch keine Skills ausgewählt
-                        </p>
-                      ) : (
+                    {editingProfile.skillRequirements.length > 0 && (
+                      <div className="space-y-2">
+                        <Label>Ausgewählte Skills</Label>
                         <div className="space-y-3">
                           {editingProfile.skillRequirements.map((skill) => (
                             <div
@@ -592,53 +559,50 @@ export default function JobProfiles() {
                               className="p-3 rounded-lg border space-y-3"
                             >
                               <div className="flex items-center justify-between">
-                                <span className="font-medium text-sm">{skill.skillName}</span>
+                                <div className="flex items-center gap-2">
+                                  <span className="font-medium text-sm">{skill.skillName}</span>
+                                  <Badge
+                                    variant={skill.isMandatory ? "secondary" : "outline"}
+                                    className="text-[10px] cursor-pointer"
+                                    onClick={() => handleToggleSkillMandatory(skill.skillId)}
+                                  >
+                                    {skill.isMandatory ? "Pflicht" : "Optional"}
+                                  </Badge>
+                                </div>
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="h-7 w-7"
+                                  className="h-6 w-6"
                                   onClick={() => handleRemoveSkill(skill.skillId)}
                                 >
-                                  <X className="h-4 w-4" />
+                                  <X className="h-3 w-3" />
                                 </Button>
                               </div>
                               <div className="flex items-center gap-4">
-                                <div className="flex-1">
-                                  <Label className="text-xs text-muted-foreground">
-                                    Erforderliches Level: {skill.requiredLevel}/{skill.maxLevel}
-                                  </Label>
-                                  <Slider
-                                    value={[skill.requiredLevel]}
-                                    min={1}
-                                    max={skill.maxLevel}
-                                    step={1}
-                                    onValueChange={([value]) => handleUpdateSkillLevel(skill.skillId, value)}
-                                    className="mt-2"
-                                  />
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <Checkbox
-                                    id={`mandatory-${skill.skillId}`}
-                                    checked={skill.isMandatory}
-                                    onCheckedChange={() => handleToggleSkillMandatory(skill.skillId)}
-                                  />
-                                  <Label htmlFor={`mandatory-${skill.skillId}`} className="text-xs">
-                                    Pflicht
-                                  </Label>
-                                </div>
+                                <span className="text-sm text-muted-foreground w-24">
+                                  Level: {skill.requiredLevel}/{skill.maxLevel}
+                                </span>
+                                <Slider
+                                  value={[skill.requiredLevel]}
+                                  min={1}
+                                  max={skill.maxLevel}
+                                  step={1}
+                                  onValueChange={([value]) => handleUpdateSkillLevel(skill.skillId, value)}
+                                  className="flex-1"
+                                />
                               </div>
                             </div>
                           ))}
                         </div>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </TabsContent>
 
                   <TabsContent value="trainings" className="mt-0 space-y-4">
                     <div className="space-y-2">
                       <Label>Unterweisungen hinzufügen</Label>
                       <div className="grid grid-cols-2 gap-2 max-h-[200px] overflow-y-auto p-2 border rounded-lg">
-                        {availableTrainings
+                        {trainings
                           .filter(t => !editingProfile.trainingRequirements.some(tr => tr.trainingId === t.id))
                           .map((training) => (
                             <Button
@@ -650,57 +614,46 @@ export default function JobProfiles() {
                             >
                               <Plus className="h-3 w-3 mr-2 shrink-0" />
                               <div className="truncate">
-                                <span className="text-xs">{training.name}</span>
+                                <span className="font-medium">{training.name}</span>
+                                <span className="text-xs text-muted-foreground ml-1">({training.category})</span>
                               </div>
                             </Button>
                           ))}
                       </div>
                     </div>
 
-                    <Separator />
-
-                    <div className="space-y-2">
-                      <Label>Ausgewählte Unterweisungen ({editingProfile.trainingRequirements.length})</Label>
-                      {editingProfile.trainingRequirements.length === 0 ? (
-                        <p className="text-sm text-muted-foreground py-4 text-center">
-                          Noch keine Unterweisungen ausgewählt
-                        </p>
-                      ) : (
+                    {editingProfile.trainingRequirements.length > 0 && (
+                      <div className="space-y-2">
+                        <Label>Ausgewählte Unterweisungen</Label>
                         <div className="space-y-2">
                           {editingProfile.trainingRequirements.map((training) => (
                             <div
                               key={training.trainingId}
                               className="flex items-center justify-between p-3 rounded-lg border"
                             >
-                              <div className="flex items-center gap-3">
-                                <GraduationCap className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
+                              <div className="flex items-center gap-2">
                                 <span className="font-medium text-sm">{training.trainingName}</span>
-                              </div>
-                              <div className="flex items-center gap-3">
-                                <div className="flex items-center gap-2">
-                                  <Checkbox
-                                    id={`mandatory-training-${training.trainingId}`}
-                                    checked={training.isMandatory}
-                                    onCheckedChange={() => handleToggleTrainingMandatory(training.trainingId)}
-                                  />
-                                  <Label htmlFor={`mandatory-training-${training.trainingId}`} className="text-xs">
-                                    Pflicht
-                                  </Label>
-                                </div>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-7 w-7"
-                                  onClick={() => handleRemoveTraining(training.trainingId)}
+                                <Badge
+                                  variant={training.isMandatory ? "secondary" : "outline"}
+                                  className="text-[10px] cursor-pointer"
+                                  onClick={() => handleToggleTrainingMandatory(training.trainingId)}
                                 >
-                                  <X className="h-4 w-4" />
-                                </Button>
+                                  {training.isMandatory ? "Pflicht" : "Optional"}
+                                </Badge>
                               </div>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-6 w-6"
+                                onClick={() => handleRemoveTraining(training.trainingId)}
+                              >
+                                <X className="h-3 w-3" />
+                              </Button>
                             </div>
                           ))}
                         </div>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </TabsContent>
                 </ScrollArea>
               </Tabs>
@@ -709,10 +662,13 @@ export default function JobProfiles() {
                 <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
                   Abbrechen
                 </Button>
-                <Button 
+                <Button
                   onClick={handleSaveProfile}
-                  disabled={!editingProfile.name.trim()}
+                  disabled={!editingProfile.name || createMutation.isPending || updateMutation.isPending}
                 >
+                  {(createMutation.isPending || updateMutation.isPending) && (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  )}
                   Speichern
                 </Button>
               </DialogFooter>

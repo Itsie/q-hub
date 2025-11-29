@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -12,16 +13,14 @@ import {
   Search,
   Filter,
   Plus,
-  Users,
   Award,
   Layers,
   GraduationCap,
-  X,
-  ChevronRight,
   Calendar,
   Clock,
   Edit2,
   Trash2,
+  Loader2,
 } from "lucide-react";
 import {
   Select,
@@ -35,127 +34,66 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
 
-// todo: remove mock functionality
-const mockEmployees = [
-  {
-    id: "1",
-    firstName: "Marcus",
-    lastName: "Bergmann",
-    personnelNumber: "120001",
-    costCenter: "Logistik",
-    department: "Lager A",
-    skills: [
-      { id: "1", name: "Gabelstapler", level: 5, maxLevel: 5 },
-      { id: "2", name: "Arbeitssicherheit", level: 4, maxLevel: 5 },
-      { id: "3", name: "Erste Hilfe", level: 3, maxLevel: 5 },
-    ],
-    skillsets: [{ id: "1", name: "Lagerist", fit: 92 }],
-    trainings: [
-      { id: "1", name: "Gabelstapler-Schulung", status: "valid" as const, completedAt: "2024-06-15", expiresAt: "2025-06-15" },
-      { id: "2", name: "Brandschutz", status: "expiring" as const, completedAt: "2023-12-20", expiresAt: "2024-12-20" },
-      { id: "3", name: "Erste-Hilfe-Kurs", status: "valid" as const, completedAt: "2024-03-10", expiresAt: "2026-03-10" },
-    ],
-  },
-  {
-    id: "2",
-    firstName: "Elena",
-    lastName: "Richter",
-    personnelNumber: "120002",
-    costCenter: "Logistik",
-    department: "Lager A",
-    skills: [
-      { id: "1", name: "Gabelstapler", level: 4, maxLevel: 5 },
-      { id: "4", name: "Lagerverwaltung", level: 5, maxLevel: 5 },
-    ],
-    skillsets: [{ id: "1", name: "Lagerist", fit: 85 }],
-    trainings: [
-      { id: "1", name: "Gabelstapler-Schulung", status: "valid" as const, completedAt: "2024-08-20", expiresAt: "2025-08-20" },
-      { id: "4", name: "Arbeitssicherheit", status: "valid" as const, completedAt: "2024-05-05", expiresAt: "2025-05-05" },
-    ],
-  },
-  {
-    id: "3",
-    firstName: "David",
-    lastName: "Fischer",
-    personnelNumber: "120003",
-    costCenter: "Produktion",
-    department: "Fertigung 1",
-    skills: [
-      { id: "5", name: "Qualitätskontrolle", level: 5, maxLevel: 5 },
-      { id: "6", name: "Maschinenbedienung", level: 4, maxLevel: 5 },
-    ],
-    skillsets: [{ id: "2", name: "Produktionsmitarbeiter", fit: 78 }],
-    trainings: [
-      { id: "3", name: "Arbeitssicherheit", status: "expired" as const, completedAt: "2023-06-01", expiresAt: "2024-06-01" },
-      { id: "5", name: "Brandschutz", status: "expired" as const, completedAt: "2023-05-15", expiresAt: "2024-05-15" },
-    ],
-  },
-  {
-    id: "4",
-    firstName: "Julia",
-    lastName: "Wagner",
-    personnelNumber: "120004",
-    costCenter: "Logistik",
-    department: "Versand",
-    skills: [
-      { id: "7", name: "Fahrzeugführung", level: 5, maxLevel: 5 },
-      { id: "8", name: "Navigation", level: 4, maxLevel: 5 },
-    ],
-    skillsets: [{ id: "3", name: "Fahrer", fit: 95 }],
-    trainings: [
-      { id: "4", name: "Gefahrgut-Transport", status: "valid" as const, completedAt: "2024-09-12", expiresAt: "2025-09-12" },
-      { id: "6", name: "Ladungssicherung", status: "valid" as const, completedAt: "2024-07-08", expiresAt: "2026-07-08" },
-    ],
-  },
-  {
-    id: "5",
-    firstName: "Stefan",
-    lastName: "Baumann",
-    personnelNumber: "120005",
-    costCenter: "Produktion",
-    department: "Fertigung 2",
-    skills: [
-      { id: "9", name: "Schweißen", level: 5, maxLevel: 5 },
-      { id: "10", name: "Mechanik", level: 4, maxLevel: 5 },
-    ],
-    skillsets: [{ id: "2", name: "Produktionsmitarbeiter", fit: 88 }],
-    trainings: [
-      { id: "5", name: "Schweißer-Zertifikat", status: "valid" as const, completedAt: "2024-02-28", expiresAt: "2027-02-28" },
-      { id: "7", name: "Arbeitssicherheit", status: "expiring" as const, completedAt: "2023-12-01", expiresAt: "2024-12-01" },
-    ],
-  },
-  {
-    id: "6",
-    firstName: "Lisa",
-    lastName: "Kramer",
-    personnelNumber: "120006",
-    costCenter: "Logistik",
-    department: "Lager B",
-    skills: [
-      { id: "1", name: "Gabelstapler", level: 3, maxLevel: 5 },
-      { id: "11", name: "Verpackung", level: 5, maxLevel: 5 },
-    ],
-    skillsets: [{ id: "1", name: "Lagerist", fit: 72 }],
-    trainings: [
-      { id: "1", name: "Gabelstapler-Schulung", status: "pending" as const, completedAt: null, expiresAt: null },
-      { id: "8", name: "Brandschutz", status: "pending" as const, completedAt: null, expiresAt: null },
-    ],
-  },
-];
+interface EmployeeSkill {
+  id: string;
+  skillId: string;
+  name: string;
+  level: number;
+  maxLevel: number;
+  isVerified: boolean;
+}
 
-const costCenters = ["Alle", "Logistik", "Produktion", "IT", "Verwaltung"];
+interface EmployeeTraining {
+  id: string;
+  trainingId: string;
+  name: string;
+  status: "valid" | "expiring" | "expired" | "pending";
+  completedAt: string | null;
+  expiresAt: string | null;
+}
+
+interface EmployeeJobProfile {
+  id: string;
+  jobProfileId: string;
+  name: string;
+}
+
+interface Employee {
+  id: string;
+  firstName: string;
+  lastName: string;
+  personnelNumber: string;
+  costCenter: string | null;
+  costCenterId: string | null;
+  department: string | null;
+  email: string | null;
+  isActive: boolean;
+  skills: EmployeeSkill[];
+  trainings: EmployeeTraining[];
+  jobProfiles: EmployeeJobProfile[];
+}
 
 export default function Employees() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCostCenter, setSelectedCostCenter] = useState("Alle");
-  const [selectedEmployee, setSelectedEmployee] = useState<typeof mockEmployees[0] | null>(null);
+  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
 
-  const filteredEmployees = mockEmployees.filter((emp) => {
+  const { data: employees = [], isLoading } = useQuery<Employee[]>({
+    queryKey: ["/api/employees"],
+  });
+
+  const { data: costCenters = [] } = useQuery<{ id: string; name: string; code: string }[]>({
+    queryKey: ["/api/cost-centers"],
+  });
+
+  const costCenterOptions = ["Alle", ...costCenters.map(cc => cc.name)];
+
+  const filteredEmployees = employees.filter((emp) => {
     const matchesSearch =
       `${emp.firstName} ${emp.lastName}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
       emp.personnelNumber.includes(searchTerm);
@@ -163,6 +101,14 @@ export default function Employees() {
       selectedCostCenter === "Alle" || emp.costCenter === selectedCostCenter;
     return matchesSearch && matchesCostCenter;
   });
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-64" data-testid="page-employees-loading">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6" data-testid="page-employees">
@@ -196,7 +142,7 @@ export default function Employees() {
             <SelectValue placeholder="Kostenstelle" />
           </SelectTrigger>
           <SelectContent>
-            {costCenters.map((cc) => (
+            {costCenterOptions.map((cc) => (
               <SelectItem key={cc} value={cc}>
                 {cc}
               </SelectItem>
@@ -212,7 +158,30 @@ export default function Employees() {
         {filteredEmployees.map((employee) => (
           <EmployeeCard
             key={employee.id}
-            {...employee}
+            id={employee.id}
+            firstName={employee.firstName}
+            lastName={employee.lastName}
+            personnelNumber={employee.personnelNumber}
+            costCenter={employee.costCenter || ""}
+            department={employee.department || ""}
+            skills={employee.skills.map(s => ({
+              id: s.skillId,
+              name: s.name,
+              level: s.level,
+              maxLevel: s.maxLevel,
+            }))}
+            skillsets={employee.jobProfiles.map(jp => ({
+              id: jp.jobProfileId,
+              name: jp.name,
+              fit: 85,
+            }))}
+            trainings={employee.trainings.map(t => ({
+              id: t.trainingId,
+              name: t.name,
+              status: t.status,
+              completedAt: t.completedAt,
+              expiresAt: t.expiresAt,
+            }))}
             onClick={() => setSelectedEmployee(employee)}
           />
         ))}
@@ -220,6 +189,7 @@ export default function Employees() {
 
       <Dialog open={!!selectedEmployee} onOpenChange={() => setSelectedEmployee(null)}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+          <DialogDescription className="sr-only">Details zum ausgewählten Mitarbeiter</DialogDescription>
           {selectedEmployee && (
             <>
               <DialogHeader>
@@ -236,9 +206,9 @@ export default function Employees() {
                     <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
                       <span className="font-mono">{selectedEmployee.personnelNumber}</span>
                       <span>|</span>
-                      <span>{selectedEmployee.costCenter}</span>
+                      <span>{selectedEmployee.costCenter || "Keine Kostenstelle"}</span>
                       <span>|</span>
-                      <span>{selectedEmployee.department}</span>
+                      <span>{selectedEmployee.department || "Keine Abteilung"}</span>
                     </div>
                   </div>
                 </div>
@@ -248,15 +218,15 @@ export default function Employees() {
                 <TabsList className="w-full justify-start">
                   <TabsTrigger value="jobprofiles" className="flex items-center gap-1">
                     <Layers className="h-3.5 w-3.5" />
-                    Tätigkeiten
+                    Tätigkeiten ({selectedEmployee.jobProfiles.length})
                   </TabsTrigger>
                   <TabsTrigger value="skills" className="flex items-center gap-1">
                     <Award className="h-3.5 w-3.5" />
-                    Skills
+                    Skills ({selectedEmployee.skills.length})
                   </TabsTrigger>
                   <TabsTrigger value="trainings" className="flex items-center gap-1">
                     <GraduationCap className="h-3.5 w-3.5" />
-                    Unterweisungen
+                    Unterweisungen ({selectedEmployee.trainings.length})
                   </TabsTrigger>
                 </TabsList>
 
@@ -281,10 +251,15 @@ export default function Employees() {
                           </div>
                           <div className="flex items-center gap-2">
                             <SkillLevelBadge level={skill.level} maxLevel={skill.maxLevel} />
-                            <StatusBadge status="verified" size="sm" />
+                            <StatusBadge status={skill.isVerified ? "verified" : "pending"} size="sm" />
                           </div>
                         </div>
                       ))}
+                      {selectedEmployee.skills.length === 0 && (
+                        <p className="text-sm text-muted-foreground text-center py-4">
+                          Keine individuellen Skills zugewiesen
+                        </p>
+                      )}
                     </div>
                   </TabsContent>
 
@@ -297,19 +272,19 @@ export default function Employees() {
                           Tätigkeit zuweisen
                         </Button>
                       </div>
-                      {selectedEmployee.skillsets.map((skillset) => (
+                      {selectedEmployee.jobProfiles.map((jobProfile) => (
                         <Card
-                          key={skillset.id}
+                          key={jobProfile.id}
                           className="overflow-hidden"
                         >
                           <CardHeader className="p-3 pb-2">
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-3">
                                 <Layers className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-                                <span className="font-medium text-sm">{skillset.name}</span>
+                                <span className="font-medium text-sm">{jobProfile.name}</span>
                               </div>
                               <div className="flex items-center gap-2">
-                                <FitIndicator percentage={skillset.fit} size="sm" showLabel={false} />
+                                <FitIndicator percentage={85} size="sm" showLabel={false} />
                                 <Button variant="ghost" size="icon" className="h-7 w-7">
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </Button>
@@ -321,7 +296,7 @@ export default function Employees() {
                           </CardContent>
                         </Card>
                       ))}
-                      {selectedEmployee.skillsets.length === 0 && (
+                      {selectedEmployee.jobProfiles.length === 0 && (
                         <p className="text-sm text-muted-foreground text-center py-4">
                           Keine Tätigkeitsbeschreibung zugewiesen
                         </p>
@@ -375,6 +350,11 @@ export default function Employees() {
                           </div>
                         </div>
                       ))}
+                      {selectedEmployee.trainings.length === 0 && (
+                        <p className="text-sm text-muted-foreground text-center py-4">
+                          Keine Unterweisungen zugewiesen
+                        </p>
+                      )}
                     </div>
                   </TabsContent>
                 </ScrollArea>

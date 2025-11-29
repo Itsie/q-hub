@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -7,12 +8,11 @@ import { SkillCard } from "@/components/SkillCard";
 import { SkillLevelBadge } from "@/components/SkillLevelBadge";
 import {
   Search,
-  Filter,
   Plus,
   Award,
   Star,
   Users,
-  X,
+  Loader2,
 } from "lucide-react";
 import {
   Select,
@@ -27,121 +27,86 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-
-// todo: remove mock functionality
-const mockSkills = [
-  {
-    id: "1",
-    name: "Gabelstapler-Bedienung",
-    description: "Zertifizierte Bedienung von Gabelstaplern einschließlich Be- und Entladen sowie sicheres Manövrieren in Lagerumgebungen.",
-    category: "Logistik",
-    validityMonths: 24,
-    isGlobal: true,
-    levels: [
-      { id: "1", name: "Anfänger", sortOrder: 1 },
-      { id: "2", name: "Grundkenntnisse", sortOrder: 2 },
-      { id: "3", name: "Fortgeschritten", sortOrder: 3 },
-      { id: "4", name: "Erfahren", sortOrder: 4 },
-      { id: "5", name: "Experte", sortOrder: 5 },
-    ],
-    employeeCount: 89,
-  },
-  {
-    id: "2",
-    name: "Erste Hilfe",
-    description: "Grundlegende Erste-Hilfe-Kenntnisse einschließlich HLW, Wundversorgung und Notfallprotokolle.",
-    category: "Sicherheit",
-    validityMonths: 12,
-    isGlobal: true,
-    levels: [
-      { id: "1", name: "Grundkenntnisse", sortOrder: 1 },
-      { id: "2", name: "Zertifiziert", sortOrder: 2 },
-      { id: "3", name: "Fortgeschritten", sortOrder: 3 },
-    ],
-    employeeCount: 156,
-  },
-  {
-    id: "3",
-    name: "Gefahrstoffe",
-    description: "Handhabung, Lagerung und Transport von Gefahrstoffen gemäß Sicherheitsvorschriften.",
-    category: "Sicherheit",
-    validityMonths: 12,
-    isGlobal: true,
-    levels: [
-      { id: "1", name: "Sensibilisierung", sortOrder: 1 },
-      { id: "2", name: "Betrieblich", sortOrder: 2 },
-      { id: "3", name: "Techniker", sortOrder: 3 },
-      { id: "4", name: "Spezialist", sortOrder: 4 },
-    ],
-    employeeCount: 42,
-  },
-  {
-    id: "4",
-    name: "Qualitätskontrolle",
-    description: "Qualitätssicherungs- und Kontrollverfahren für Fertigungs- und Produktionsprozesse.",
-    category: "Produktion",
-    isGlobal: true,
-    levels: [
-      { id: "1", name: "Stufe 1", sortOrder: 1 },
-      { id: "2", name: "Stufe 2", sortOrder: 2 },
-      { id: "3", name: "Stufe 3", sortOrder: 3 },
-      { id: "4", name: "Stufe 4", sortOrder: 4 },
-      { id: "5", name: "Stufe 5", sortOrder: 5 },
-    ],
-    employeeCount: 67,
-  },
-  {
-    id: "5",
-    name: "SAP-Bedienung",
-    description: "Bedienung und Verwaltung des Enterprise-Resource-Planning-Systems.",
-    category: "IT",
-    isGlobal: true,
-    levels: [
-      { id: "1", name: "Anwender", sortOrder: 1 },
-      { id: "2", name: "Power-User", sortOrder: 2 },
-      { id: "3", name: "Administrator", sortOrder: 3 },
-    ],
-    employeeCount: 34,
-  },
-  {
-    id: "6",
-    name: "Schweißen",
-    description: "Metallschweißtechniken einschließlich MIG, TIG und Lichtbogenschweißen.",
-    category: "Produktion",
-    validityMonths: 36,
-    isGlobal: false,
-    levels: [
-      { id: "1", name: "Lehrling", sortOrder: 1 },
-      { id: "2", name: "Geselle", sortOrder: 2 },
-      { id: "3", name: "Meister", sortOrder: 3 },
-    ],
-    employeeCount: 28,
-  },
-];
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import type { Skill } from "@shared/schema";
 
 const categories = ["Alle", "Logistik", "Sicherheit", "Produktion", "IT"];
 
+function generateLevels(maxLevel: number) {
+  const levelNames = ["Anfänger", "Grundkenntnisse", "Fortgeschritten", "Erfahren", "Experte"];
+  return Array.from({ length: maxLevel }, (_, i) => ({
+    id: String(i + 1),
+    name: levelNames[i] || `Stufe ${i + 1}`,
+    sortOrder: i + 1,
+  }));
+}
+
 export default function Skills() {
+  const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Alle");
-  const [selectedSkill, setSelectedSkill] = useState<typeof mockSkills[0] | null>(null);
+  const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  
+  const [newSkill, setNewSkill] = useState({
+    name: "",
+    category: "",
+    description: "",
+    maxLevel: 5,
+  });
 
-  const filteredSkills = mockSkills.filter((skill) => {
+  const { data: skills = [], isLoading } = useQuery<Skill[]>({
+    queryKey: ["/api/skills"],
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (skill: typeof newSkill) => {
+      return apiRequest("/api/skills", {
+        method: "POST",
+        body: JSON.stringify({
+          name: skill.name,
+          category: skill.category,
+          description: skill.description || null,
+          maxLevel: skill.maxLevel,
+          isActive: true,
+        }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/skills"] });
+      setIsCreateDialogOpen(false);
+      setNewSkill({ name: "", category: "", description: "", maxLevel: 5 });
+      toast({ title: "Qualifikation erstellt" });
+    },
+    onError: () => {
+      toast({ title: "Fehler beim Erstellen", variant: "destructive" });
+    },
+  });
+
+  const filteredSkills = skills.filter((skill) => {
     const matchesSearch = skill.name.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === "Alle" || skill.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
-  const categoryCounts = mockSkills.reduce((acc, skill) => {
+  const categoryCounts = skills.reduce((acc, skill) => {
     acc[skill.category] = (acc[skill.category] || 0) + 1;
     return acc;
   }, {} as Record<string, number>);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-64" data-testid="page-skills-loading">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6" data-testid="page-skills">
@@ -194,7 +159,13 @@ export default function Skills() {
         {filteredSkills.map((skill) => (
           <SkillCard
             key={skill.id}
-            {...skill}
+            id={skill.id}
+            name={skill.name}
+            description={skill.description || ""}
+            category={skill.category}
+            levels={generateLevels(skill.maxLevel)}
+            isGlobal={true}
+            employeeCount={0}
             onEdit={() => console.log("Skill bearbeiten:", skill.id)}
             onClick={() => setSelectedSkill(skill)}
           />
@@ -203,6 +174,7 @@ export default function Skills() {
 
       <Dialog open={!!selectedSkill} onOpenChange={() => setSelectedSkill(null)}>
         <DialogContent className="max-w-lg">
+          <DialogDescription className="sr-only">Details zur ausgewählten Qualifikation</DialogDescription>
           {selectedSkill && (
             <>
               <DialogHeader>
@@ -216,11 +188,7 @@ export default function Skills() {
                       <Badge variant="outline" className="text-xs">
                         {selectedSkill.category}
                       </Badge>
-                      {selectedSkill.isGlobal ? (
-                        <Badge variant="secondary" className="text-xs">Global</Badge>
-                      ) : (
-                        <Badge variant="outline" className="text-xs">Kostenstellenspezifisch</Badge>
-                      )}
+                      <Badge variant="secondary" className="text-xs">Global</Badge>
                     </div>
                   </div>
                 </div>
@@ -228,7 +196,7 @@ export default function Skills() {
 
               <div className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                  {selectedSkill.description}
+                  {selectedSkill.description || "Keine Beschreibung"}
                 </p>
 
                 <Separator />
@@ -239,7 +207,7 @@ export default function Skills() {
                     Level-Definitionen
                   </h4>
                   <div className="space-y-2">
-                    {selectedSkill.levels.map((level, idx) => (
+                    {generateLevels(selectedSkill.maxLevel).map((level) => (
                       <div
                         key={level.id}
                         className="flex items-center justify-between p-2 rounded-md bg-muted/30"
@@ -247,7 +215,7 @@ export default function Skills() {
                         <span className="text-sm">{level.name}</span>
                         <SkillLevelBadge
                           level={level.sortOrder}
-                          maxLevel={selectedSkill.levels.length}
+                          maxLevel={selectedSkill.maxLevel}
                           size="sm"
                         />
                       </div>
@@ -260,13 +228,8 @@ export default function Skills() {
                 <div className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Users className="h-4 w-4" />
-                    <span>{selectedSkill.employeeCount} Mitarbeiter haben diese Qualifikation</span>
+                    <span>Mitarbeiter mit dieser Qualifikation</span>
                   </div>
-                  {selectedSkill.validityMonths && (
-                    <Badge variant="outline" className="text-xs">
-                      Gültigkeit: {selectedSkill.validityMonths} Monate
-                    </Badge>
-                  )}
                 </div>
               </div>
 
@@ -287,15 +250,25 @@ export default function Skills() {
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>Neue Qualifikation erstellen</DialogTitle>
+            <DialogDescription>Erstellen Sie eine neue Qualifikation für den Katalog</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="skill-name">Name</Label>
-              <Input id="skill-name" placeholder="Qualifikationsname eingeben" data-testid="input-skill-name" />
+              <Input
+                id="skill-name"
+                placeholder="Qualifikationsname eingeben"
+                value={newSkill.name}
+                onChange={(e) => setNewSkill({ ...newSkill, name: e.target.value })}
+                data-testid="input-skill-name"
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="skill-category">Kategorie</Label>
-              <Select>
+              <Select
+                value={newSkill.category}
+                onValueChange={(value) => setNewSkill({ ...newSkill, category: value })}
+              >
                 <SelectTrigger data-testid="select-skill-category">
                   <SelectValue placeholder="Kategorie auswählen" />
                 </SelectTrigger>
@@ -312,16 +285,21 @@ export default function Skills() {
                 id="skill-description"
                 placeholder="Qualifikation beschreiben..."
                 className="resize-none"
+                value={newSkill.description}
+                onChange={(e) => setNewSkill({ ...newSkill, description: e.target.value })}
                 data-testid="textarea-skill-description"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="skill-validity">Gültigkeitsdauer (Monate)</Label>
+              <Label htmlFor="skill-max-level">Maximale Stufe</Label>
               <Input
-                id="skill-validity"
+                id="skill-max-level"
                 type="number"
-                placeholder="Leer lassen für unbegrenzte Gültigkeit"
-                data-testid="input-skill-validity"
+                min={1}
+                max={10}
+                value={newSkill.maxLevel}
+                onChange={(e) => setNewSkill({ ...newSkill, maxLevel: parseInt(e.target.value) || 5 })}
+                data-testid="input-skill-max-level"
               />
             </div>
           </div>
@@ -329,10 +307,11 @@ export default function Skills() {
             <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
               Abbrechen
             </Button>
-            <Button onClick={() => {
-              console.log("Qualifikation erstellen");
-              setIsCreateDialogOpen(false);
-            }}>
+            <Button
+              onClick={() => createMutation.mutate(newSkill)}
+              disabled={!newSkill.name || !newSkill.category || createMutation.isPending}
+            >
+              {createMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
               Qualifikation erstellen
             </Button>
           </DialogFooter>

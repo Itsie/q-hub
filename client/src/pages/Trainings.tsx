@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +11,7 @@ import {
   Users,
   Clock,
   Calendar,
+  Loader2,
 } from "lucide-react";
 import {
   Select,
@@ -25,126 +26,77 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
-
-const mockTrainings = [
-  {
-    id: "1",
-    name: "Gabelstapler-Schulung",
-    description: "Sicherheitsunterweisung für die Bedienung von Gabelstaplern gemäß BGV D27.",
-    category: "Sicherheit",
-    validityMonths: 12,
-    priority: "high" as const,
-    isRequired: true,
-    employeeCount: 89,
-    completionRate: 94,
-  },
-  {
-    id: "2",
-    name: "Erste-Hilfe-Kurs",
-    description: "Grundlegende Erste-Hilfe-Maßnahmen und Notfallversorgung am Arbeitsplatz.",
-    category: "Sicherheit",
-    validityMonths: 24,
-    priority: "high" as const,
-    isRequired: true,
-    employeeCount: 156,
-    completionRate: 87,
-  },
-  {
-    id: "3",
-    name: "Brandschutz-Unterweisung",
-    description: "Verhalten im Brandfall, Fluchtwege, Umgang mit Feuerlöschern.",
-    category: "Sicherheit",
-    validityMonths: 12,
-    priority: "high" as const,
-    isRequired: true,
-    employeeCount: 203,
-    completionRate: 91,
-  },
-  {
-    id: "4",
-    name: "Gefahrstoff-Unterweisung",
-    description: "Sicherer Umgang mit Gefahrstoffen gemäß GefStoffV.",
-    category: "Sicherheit",
-    validityMonths: 12,
-    priority: "medium" as const,
-    isRequired: true,
-    employeeCount: 67,
-    completionRate: 82,
-  },
-  {
-    id: "5",
-    name: "DSGVO-Schulung",
-    description: "Datenschutz-Grundverordnung und betrieblicher Datenschutz.",
-    category: "Compliance",
-    validityMonths: 24,
-    priority: "medium" as const,
-    isRequired: true,
-    employeeCount: 145,
-    completionRate: 78,
-  },
-  {
-    id: "6",
-    name: "Arbeitssicherheit Allgemein",
-    description: "Allgemeine Unterweisung zur Arbeitssicherheit nach ArbSchG.",
-    category: "Sicherheit",
-    validityMonths: 12,
-    priority: "high" as const,
-    isRequired: true,
-    employeeCount: 203,
-    completionRate: 95,
-  },
-  {
-    id: "7",
-    name: "Ladungssicherung",
-    description: "Vorschriften und Techniken zur sicheren Ladungssicherung.",
-    category: "Logistik",
-    validityMonths: 24,
-    priority: "medium" as const,
-    isRequired: false,
-    employeeCount: 34,
-    completionRate: 88,
-  },
-  {
-    id: "8",
-    name: "Hygiene-Schulung",
-    description: "Hygieneanforderungen und -vorschriften am Arbeitsplatz.",
-    category: "Qualität",
-    validityMonths: 12,
-    priority: "low" as const,
-    isRequired: false,
-    employeeCount: 45,
-    completionRate: 92,
-  },
-];
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import type { Training } from "@shared/schema";
 
 const categories = ["Alle", "Sicherheit", "Compliance", "Logistik", "Qualität"];
 
-const priorityLabels = {
-  high: "Hoch",
-  medium: "Mittel",
-  low: "Niedrig",
-};
-
 export default function Trainings() {
+  const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Alle");
-  const [selectedTraining, setSelectedTraining] = useState<typeof mockTrainings[0] | null>(null);
+  const [selectedTraining, setSelectedTraining] = useState<Training | null>(null);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  
+  const [newTraining, setNewTraining] = useState({
+    name: "",
+    category: "",
+    description: "",
+    validityMonths: 12,
+  });
 
-  const filteredTrainings = mockTrainings.filter((training) => {
+  const { data: trainings = [], isLoading } = useQuery<Training[]>({
+    queryKey: ["/api/trainings"],
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (training: typeof newTraining) => {
+      return apiRequest("/api/trainings", {
+        method: "POST",
+        body: JSON.stringify({
+          name: training.name,
+          category: training.category,
+          description: training.description || null,
+          validityMonths: training.validityMonths,
+          isActive: true,
+        }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/trainings"] });
+      setIsCreateDialogOpen(false);
+      setNewTraining({ name: "", category: "", description: "", validityMonths: 12 });
+      toast({ title: "Unterweisung erstellt" });
+    },
+    onError: () => {
+      toast({ title: "Fehler beim Erstellen", variant: "destructive" });
+    },
+  });
+
+  const filteredTrainings = trainings.filter((training) => {
     const matchesSearch = training.name.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === "Alle" || training.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
-  const categoryCounts = mockTrainings.reduce((acc, training) => {
+  const categoryCounts = trainings.reduce((acc, training) => {
     acc[training.category] = (acc[training.category] || 0) + 1;
     return acc;
   }, {} as Record<string, number>);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-64" data-testid="page-trainings-loading">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6" data-testid="page-trainings">
@@ -197,7 +149,15 @@ export default function Trainings() {
         {filteredTrainings.map((training) => (
           <TrainingCard
             key={training.id}
-            {...training}
+            id={training.id}
+            name={training.name}
+            description={training.description || ""}
+            category={training.category}
+            validityMonths={training.validityMonths || 12}
+            priority="medium"
+            isRequired={true}
+            employeeCount={0}
+            completionRate={0}
             onEdit={() => console.log("Unterweisung bearbeiten:", training.id)}
             onClick={() => setSelectedTraining(training)}
           />
@@ -206,6 +166,7 @@ export default function Trainings() {
 
       <Dialog open={!!selectedTraining} onOpenChange={() => setSelectedTraining(null)}>
         <DialogContent className="max-w-lg">
+          <DialogDescription className="sr-only">Details zur ausgewählten Unterweisung</DialogDescription>
           {selectedTraining && (
             <>
               <DialogHeader>
@@ -219,11 +180,7 @@ export default function Trainings() {
                       <Badge variant="outline" className="text-xs">
                         {selectedTraining.category}
                       </Badge>
-                      {selectedTraining.isRequired ? (
-                        <Badge variant="secondary" className="text-xs">Pflicht</Badge>
-                      ) : (
-                        <Badge variant="outline" className="text-xs">Optional</Badge>
-                      )}
+                      <Badge variant="secondary" className="text-xs">Pflicht</Badge>
                     </div>
                   </div>
                 </div>
@@ -231,7 +188,7 @@ export default function Trainings() {
 
               <div className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                  {selectedTraining.description}
+                  {selectedTraining.description || "Keine Beschreibung"}
                 </p>
 
                 <Separator />
@@ -242,14 +199,14 @@ export default function Trainings() {
                       <Clock className="h-4 w-4" />
                       <span className="text-xs">Gültigkeit</span>
                     </div>
-                    <p className="text-sm font-medium">{selectedTraining.validityMonths} Monate</p>
+                    <p className="text-sm font-medium">{selectedTraining.validityMonths || "Unbegrenzt"} Monate</p>
                   </div>
                   <div className="p-3 rounded-lg bg-muted/30">
                     <div className="flex items-center gap-2 text-muted-foreground mb-1">
                       <Calendar className="h-4 w-4" />
-                      <span className="text-xs">Priorität</span>
+                      <span className="text-xs">Status</span>
                     </div>
-                    <p className="text-sm font-medium">{priorityLabels[selectedTraining.priority]}</p>
+                    <p className="text-sm font-medium">{selectedTraining.isActive ? "Aktiv" : "Inaktiv"}</p>
                   </div>
                 </div>
 
@@ -259,18 +216,8 @@ export default function Trainings() {
                   <div className="flex items-center justify-between text-sm">
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <Users className="h-4 w-4" />
-                      <span>{selectedTraining.employeeCount} Mitarbeiter zugewiesen</span>
+                      <span>Mitarbeiter mit dieser Unterweisung</span>
                     </div>
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">Abschlussrate</span>
-                    <span className="font-medium">{selectedTraining.completionRate}%</span>
-                  </div>
-                  <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
-                    <div 
-                      className="h-full bg-primary rounded-full transition-all"
-                      style={{ width: `${selectedTraining.completionRate}%` }}
-                    />
                   </div>
                 </div>
               </div>
@@ -292,15 +239,25 @@ export default function Trainings() {
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>Neue Unterweisung erstellen</DialogTitle>
+            <DialogDescription>Erstellen Sie eine neue Unterweisung für den Katalog</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="training-name">Name</Label>
-              <Input id="training-name" placeholder="Unterweisungsname eingeben" data-testid="input-training-name" />
+              <Input
+                id="training-name"
+                placeholder="Unterweisungsname eingeben"
+                value={newTraining.name}
+                onChange={(e) => setNewTraining({ ...newTraining, name: e.target.value })}
+                data-testid="input-training-name"
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="training-category">Kategorie</Label>
-              <Select>
+              <Select
+                value={newTraining.category}
+                onValueChange={(value) => setNewTraining({ ...newTraining, category: value })}
+              >
                 <SelectTrigger data-testid="select-training-category">
                   <SelectValue placeholder="Kategorie auswählen" />
                 </SelectTrigger>
@@ -317,48 +274,32 @@ export default function Trainings() {
                 id="training-description"
                 placeholder="Unterweisung beschreiben..."
                 className="resize-none"
+                value={newTraining.description}
+                onChange={(e) => setNewTraining({ ...newTraining, description: e.target.value })}
                 data-testid="textarea-training-description"
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="training-validity">Gültigkeit (Monate)</Label>
-                <Input
-                  id="training-validity"
-                  type="number"
-                  placeholder="z.B. 12"
-                  data-testid="input-training-validity"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="training-priority">Priorität</Label>
-                <Select>
-                  <SelectTrigger data-testid="select-training-priority">
-                    <SelectValue placeholder="Auswählen" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="high">Hoch</SelectItem>
-                    <SelectItem value="medium">Mittel</SelectItem>
-                    <SelectItem value="low">Niedrig</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <input type="checkbox" id="training-required" className="rounded" />
-              <Label htmlFor="training-required" className="text-sm font-normal cursor-pointer">
-                Pflichtunterweisung
-              </Label>
+            <div className="space-y-2">
+              <Label htmlFor="training-validity">Gültigkeitsdauer (Monate)</Label>
+              <Input
+                id="training-validity"
+                type="number"
+                min={1}
+                value={newTraining.validityMonths}
+                onChange={(e) => setNewTraining({ ...newTraining, validityMonths: parseInt(e.target.value) || 12 })}
+                data-testid="input-training-validity"
+              />
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
               Abbrechen
             </Button>
-            <Button onClick={() => {
-              console.log("Unterweisung erstellen");
-              setIsCreateDialogOpen(false);
-            }}>
+            <Button
+              onClick={() => createMutation.mutate(newTraining)}
+              disabled={!newTraining.name || !newTraining.category || createMutation.isPending}
+            >
+              {createMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
               Unterweisung erstellen
             </Button>
           </DialogFooter>
