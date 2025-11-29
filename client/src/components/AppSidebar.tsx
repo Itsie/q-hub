@@ -31,6 +31,11 @@ const overviewNavItems = [
     url: "/",
     icon: LayoutDashboard,
   },
+  {
+    title: "Mitarbeiter",
+    url: "/employees",
+    icon: Users,
+  },
 ];
 
 const matrixNavItems = [
@@ -55,11 +60,6 @@ const actionNavItems = [
 ];
 
 const adminNavItems = [
-  {
-    title: "Mitarbeiter",
-    url: "/employees",
-    icon: Users,
-  },
   {
     title: "Qualifikationen",
     url: "/skills",
