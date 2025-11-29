@@ -18,6 +18,10 @@ import {
   GraduationCap,
   X,
   ChevronRight,
+  Calendar,
+  Clock,
+  Edit2,
+  Trash2,
 } from "lucide-react";
 import {
   Select,
@@ -52,8 +56,9 @@ const mockEmployees = [
     ],
     skillsets: [{ id: "1", name: "Lagerist", fit: 92 }],
     trainings: [
-      { id: "1", name: "Gabelstapler-Schulung", status: "valid" as const },
-      { id: "2", name: "Brandschutz", status: "expiring" as const },
+      { id: "1", name: "Gabelstapler-Schulung", status: "valid" as const, completedAt: "2024-06-15", expiresAt: "2025-06-15" },
+      { id: "2", name: "Brandschutz", status: "expiring" as const, completedAt: "2023-12-20", expiresAt: "2024-12-20" },
+      { id: "3", name: "Erste-Hilfe-Kurs", status: "valid" as const, completedAt: "2024-03-10", expiresAt: "2026-03-10" },
     ],
   },
   {
@@ -68,7 +73,10 @@ const mockEmployees = [
       { id: "4", name: "Lagerverwaltung", level: 5, maxLevel: 5 },
     ],
     skillsets: [{ id: "1", name: "Lagerist", fit: 85 }],
-    trainings: [{ id: "1", name: "Gabelstapler-Schulung", status: "valid" as const }],
+    trainings: [
+      { id: "1", name: "Gabelstapler-Schulung", status: "valid" as const, completedAt: "2024-08-20", expiresAt: "2025-08-20" },
+      { id: "4", name: "Arbeitssicherheit", status: "valid" as const, completedAt: "2024-05-05", expiresAt: "2025-05-05" },
+    ],
   },
   {
     id: "3",
@@ -82,7 +90,10 @@ const mockEmployees = [
       { id: "6", name: "Maschinenbedienung", level: 4, maxLevel: 5 },
     ],
     skillsets: [{ id: "2", name: "Produktionsmitarbeiter", fit: 78 }],
-    trainings: [{ id: "3", name: "Arbeitssicherheit", status: "expired" as const }],
+    trainings: [
+      { id: "3", name: "Arbeitssicherheit", status: "expired" as const, completedAt: "2023-06-01", expiresAt: "2024-06-01" },
+      { id: "5", name: "Brandschutz", status: "expired" as const, completedAt: "2023-05-15", expiresAt: "2024-05-15" },
+    ],
   },
   {
     id: "4",
@@ -96,7 +107,10 @@ const mockEmployees = [
       { id: "8", name: "Navigation", level: 4, maxLevel: 5 },
     ],
     skillsets: [{ id: "3", name: "Fahrer", fit: 95 }],
-    trainings: [{ id: "4", name: "Gefahrgut-Transport", status: "valid" as const }],
+    trainings: [
+      { id: "4", name: "Gefahrgut-Transport", status: "valid" as const, completedAt: "2024-09-12", expiresAt: "2025-09-12" },
+      { id: "6", name: "Ladungssicherung", status: "valid" as const, completedAt: "2024-07-08", expiresAt: "2026-07-08" },
+    ],
   },
   {
     id: "5",
@@ -110,7 +124,10 @@ const mockEmployees = [
       { id: "10", name: "Mechanik", level: 4, maxLevel: 5 },
     ],
     skillsets: [{ id: "2", name: "Produktionsmitarbeiter", fit: 88 }],
-    trainings: [{ id: "5", name: "Schweißer-Zertifikat", status: "valid" as const }],
+    trainings: [
+      { id: "5", name: "Schweißer-Zertifikat", status: "valid" as const, completedAt: "2024-02-28", expiresAt: "2027-02-28" },
+      { id: "7", name: "Arbeitssicherheit", status: "expiring" as const, completedAt: "2023-12-01", expiresAt: "2024-12-01" },
+    ],
   },
   {
     id: "6",
@@ -124,7 +141,10 @@ const mockEmployees = [
       { id: "11", name: "Verpackung", level: 5, maxLevel: 5 },
     ],
     skillsets: [{ id: "1", name: "Lagerist", fit: 72 }],
-    trainings: [{ id: "1", name: "Gabelstapler-Schulung", status: "pending" as const }],
+    trainings: [
+      { id: "1", name: "Gabelstapler-Schulung", status: "pending" as const, completedAt: null, expiresAt: null },
+      { id: "8", name: "Brandschutz", status: "pending" as const, completedAt: null, expiresAt: null },
+    ],
   },
 ];
 
@@ -304,13 +324,38 @@ export default function Employees() {
                       {selectedEmployee.trainings.map((training) => (
                         <div
                           key={training.id}
-                          className="flex items-center justify-between p-3 rounded-lg bg-muted/30"
+                          className="p-3 rounded-lg bg-muted/30 space-y-2"
                         >
-                          <div className="flex items-center gap-3">
-                            <GraduationCap className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
-                            <span className="font-medium text-sm">{training.name}</span>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                              <GraduationCap className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
+                              <span className="font-medium text-sm">{training.name}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <StatusBadge status={training.status} />
+                              <Button variant="ghost" size="icon" className="h-7 w-7">
+                                <Edit2 className="h-3.5 w-3.5" />
+                              </Button>
+                            </div>
                           </div>
-                          <StatusBadge status={training.status} />
+                          <div className="flex items-center gap-4 text-xs text-muted-foreground ml-7">
+                            <div className="flex items-center gap-1">
+                              <Calendar className="h-3 w-3" />
+                              <span>
+                                Abgeschlossen: {training.completedAt 
+                                  ? new Date(training.completedAt).toLocaleDateString('de-DE')
+                                  : '—'}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <Clock className="h-3 w-3" />
+                              <span>
+                                Ablauf: {training.expiresAt 
+                                  ? new Date(training.expiresAt).toLocaleDateString('de-DE')
+                                  : '—'}
+                              </span>
+                            </div>
+                          </div>
                         </div>
                       ))}
                     </div>

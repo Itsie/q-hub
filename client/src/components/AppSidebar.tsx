@@ -66,6 +66,11 @@ const adminNavItems = [
     icon: Award,
   },
   {
+    title: "Unterweisungen",
+    url: "/trainings",
+    icon: GraduationCap,
+  },
+  {
     title: "Tätigkeitsbeschreibungen",
     url: "/skillsets",
     icon: Layers,
