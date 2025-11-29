@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, boolean, timestamp, date } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -16,3 +16,127 @@ export const insertUserSchema = createInsertSchema(users).pick({
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+
+export const costCenters = pgTable("cost_centers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  code: text("code").notNull().unique(),
+  parentId: varchar("parent_id"),
+});
+
+export const insertCostCenterSchema = createInsertSchema(costCenters).omit({ id: true });
+export type InsertCostCenter = z.infer<typeof insertCostCenterSchema>;
+export type CostCenter = typeof costCenters.$inferSelect;
+
+export const skills = pgTable("skills", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  category: text("category").notNull(),
+  description: text("description"),
+  maxLevel: integer("max_level").notNull().default(5),
+  isActive: boolean("is_active").notNull().default(true),
+});
+
+export const insertSkillSchema = createInsertSchema(skills).omit({ id: true });
+export type InsertSkill = z.infer<typeof insertSkillSchema>;
+export type Skill = typeof skills.$inferSelect;
+
+export const trainings = pgTable("trainings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  category: text("category").notNull(),
+  description: text("description"),
+  validityMonths: integer("validity_months"),
+  isActive: boolean("is_active").notNull().default(true),
+});
+
+export const insertTrainingSchema = createInsertSchema(trainings).omit({ id: true });
+export type InsertTraining = z.infer<typeof insertTrainingSchema>;
+export type Training = typeof trainings.$inferSelect;
+
+export const employees = pgTable("employees", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  personnelNumber: text("personnel_number").notNull().unique(),
+  costCenterId: varchar("cost_center_id"),
+  department: text("department"),
+  email: text("email"),
+  isActive: boolean("is_active").notNull().default(true),
+});
+
+export const insertEmployeeSchema = createInsertSchema(employees).omit({ id: true });
+export type InsertEmployee = z.infer<typeof insertEmployeeSchema>;
+export type Employee = typeof employees.$inferSelect;
+
+export const jobProfiles = pgTable("job_profiles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  externalSystemId: text("external_system_id"),
+  isActive: boolean("is_active").notNull().default(true),
+});
+
+export const insertJobProfileSchema = createInsertSchema(jobProfiles).omit({ id: true });
+export type InsertJobProfile = z.infer<typeof insertJobProfileSchema>;
+export type JobProfile = typeof jobProfiles.$inferSelect;
+
+export const jobProfileSkillRequirements = pgTable("job_profile_skill_requirements", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  jobProfileId: varchar("job_profile_id").notNull(),
+  skillId: varchar("skill_id").notNull(),
+  requiredLevel: integer("required_level").notNull(),
+  isMandatory: boolean("is_mandatory").notNull().default(true),
+});
+
+export const insertJobProfileSkillRequirementSchema = createInsertSchema(jobProfileSkillRequirements).omit({ id: true });
+export type InsertJobProfileSkillRequirement = z.infer<typeof insertJobProfileSkillRequirementSchema>;
+export type JobProfileSkillRequirement = typeof jobProfileSkillRequirements.$inferSelect;
+
+export const jobProfileTrainingRequirements = pgTable("job_profile_training_requirements", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  jobProfileId: varchar("job_profile_id").notNull(),
+  trainingId: varchar("training_id").notNull(),
+  isMandatory: boolean("is_mandatory").notNull().default(true),
+});
+
+export const insertJobProfileTrainingRequirementSchema = createInsertSchema(jobProfileTrainingRequirements).omit({ id: true });
+export type InsertJobProfileTrainingRequirement = z.infer<typeof insertJobProfileTrainingRequirementSchema>;
+export type JobProfileTrainingRequirement = typeof jobProfileTrainingRequirements.$inferSelect;
+
+export const employeeJobProfiles = pgTable("employee_job_profiles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  employeeId: varchar("employee_id").notNull(),
+  jobProfileId: varchar("job_profile_id").notNull(),
+  assignedAt: timestamp("assigned_at").notNull().defaultNow(),
+});
+
+export const insertEmployeeJobProfileSchema = createInsertSchema(employeeJobProfiles).omit({ id: true, assignedAt: true });
+export type InsertEmployeeJobProfile = z.infer<typeof insertEmployeeJobProfileSchema>;
+export type EmployeeJobProfile = typeof employeeJobProfiles.$inferSelect;
+
+export const employeeSkills = pgTable("employee_skills", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  employeeId: varchar("employee_id").notNull(),
+  skillId: varchar("skill_id").notNull(),
+  level: integer("level").notNull(),
+  isVerified: boolean("is_verified").notNull().default(false),
+  verifiedAt: timestamp("verified_at"),
+});
+
+export const insertEmployeeSkillSchema = createInsertSchema(employeeSkills).omit({ id: true });
+export type InsertEmployeeSkill = z.infer<typeof insertEmployeeSkillSchema>;
+export type EmployeeSkill = typeof employeeSkills.$inferSelect;
+
+export const employeeTrainings = pgTable("employee_trainings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  employeeId: varchar("employee_id").notNull(),
+  trainingId: varchar("training_id").notNull(),
+  completedAt: date("completed_at"),
+  expiresAt: date("expires_at"),
+  status: text("status").notNull().default("pending"),
+});
+
+export const insertEmployeeTrainingSchema = createInsertSchema(employeeTrainings).omit({ id: true });
+export type InsertEmployeeTraining = z.infer<typeof insertEmployeeTrainingSchema>;
+export type EmployeeTraining = typeof employeeTrainings.$inferSelect;

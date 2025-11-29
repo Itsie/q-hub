@@ -2,9 +2,14 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import OpenAI from "openai";
+import {
+  insertSkillSchema,
+  insertTrainingSchema,
+  insertEmployeeSchema,
+  insertJobProfileSchema,
+  insertCostCenterSchema,
+} from "@shared/schema";
 
-// This is using Replit's AI Integrations service, which provides OpenAI-compatible API access without requiring your own OpenAI API key.
-// the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
 const openai = new OpenAI({
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY
@@ -21,45 +26,356 @@ Du kannst auch bei der Analyse von Anforderungen helfen und Empfehlungen geben, 
 
 Antworte immer auf Deutsch und sei präzise und hilfreich.`;
 
-const EMPLOYEE_CONTEXT = `
-Verfügbare Mitarbeiter und deren Qualifikationen:
-
-1. Marcus Bergmann (120001) - Logistik/Lager A
-   - Gabelstapler: Stufe 5/5, Arbeitssicherheit: Stufe 4/5, Erste Hilfe: Stufe 3/5
-   - Tätigkeitsbeschreibung: Lagerist (Fit: 92%)
-   - Unterweisungen: Gabelstapler-Schulung (gültig), Brandschutz (läuft bald ab), Erste-Hilfe-Kurs (gültig)
-
-2. Elena Richter (120002) - Logistik/Lager A
-   - Gabelstapler: Stufe 4/5, Lagerverwaltung: Stufe 5/5
-   - Tätigkeitsbeschreibung: Lagerist (Fit: 85%)
-   - Unterweisungen: Gabelstapler-Schulung (gültig), Arbeitssicherheit (gültig)
-
-3. David Fischer (120003) - Produktion/Fertigung 1
-   - Qualitätskontrolle: Stufe 5/5, Maschinenbedienung: Stufe 4/5
-   - Tätigkeitsbeschreibung: Produktionsmitarbeiter (Fit: 78%)
-   - Unterweisungen: Arbeitssicherheit (ABGELAUFEN), Brandschutz (ABGELAUFEN)
-
-4. Julia Wagner (120004) - Logistik/Versand
-   - Fahrzeugführung: Stufe 5/5, Navigation: Stufe 4/5
-   - Tätigkeitsbeschreibung: Fahrer (Fit: 95%)
-   - Unterweisungen: Gefahrgut-Transport (gültig), Ladungssicherung (gültig)
-
-5. Stefan Baumann (120005) - Produktion/Fertigung 2
-   - Schweißen: Stufe 5/5, Mechanik: Stufe 4/5
-   - Tätigkeitsbeschreibung: Produktionsmitarbeiter (Fit: 88%)
-   - Unterweisungen: Schweißer-Zertifikat (gültig), Arbeitssicherheit (läuft bald ab)
-
-6. Lisa Kramer (120006) - Logistik/Lager B
-   - Gabelstapler: Stufe 3/5, Verpackung: Stufe 5/5
-   - Tätigkeitsbeschreibung: Lagerist (Fit: 72%)
-   - Unterweisungen: Gabelstapler-Schulung (ausstehend), Brandschutz (ausstehend)
-`;
-
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  
+
+  app.get("/api/skills", async (_req, res) => {
+    const skills = await storage.getSkills();
+    res.json(skills);
+  });
+
+  app.get("/api/skills/:id", async (req, res) => {
+    const skill = await storage.getSkill(req.params.id);
+    if (!skill) return res.status(404).json({ error: "Skill nicht gefunden" });
+    res.json(skill);
+  });
+
+  app.post("/api/skills", async (req, res) => {
+    const parsed = insertSkillSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: parsed.error });
+    const skill = await storage.createSkill(parsed.data);
+    res.status(201).json(skill);
+  });
+
+  app.patch("/api/skills/:id", async (req, res) => {
+    const skill = await storage.updateSkill(req.params.id, req.body);
+    if (!skill) return res.status(404).json({ error: "Skill nicht gefunden" });
+    res.json(skill);
+  });
+
+  app.delete("/api/skills/:id", async (req, res) => {
+    const deleted = await storage.deleteSkill(req.params.id);
+    if (!deleted) return res.status(404).json({ error: "Skill nicht gefunden" });
+    res.status(204).send();
+  });
+
+  app.get("/api/trainings", async (_req, res) => {
+    const trainings = await storage.getTrainings();
+    res.json(trainings);
+  });
+
+  app.get("/api/trainings/:id", async (req, res) => {
+    const training = await storage.getTraining(req.params.id);
+    if (!training) return res.status(404).json({ error: "Unterweisung nicht gefunden" });
+    res.json(training);
+  });
+
+  app.post("/api/trainings", async (req, res) => {
+    const parsed = insertTrainingSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: parsed.error });
+    const training = await storage.createTraining(parsed.data);
+    res.status(201).json(training);
+  });
+
+  app.patch("/api/trainings/:id", async (req, res) => {
+    const training = await storage.updateTraining(req.params.id, req.body);
+    if (!training) return res.status(404).json({ error: "Unterweisung nicht gefunden" });
+    res.json(training);
+  });
+
+  app.delete("/api/trainings/:id", async (req, res) => {
+    const deleted = await storage.deleteTraining(req.params.id);
+    if (!deleted) return res.status(404).json({ error: "Unterweisung nicht gefunden" });
+    res.status(204).send();
+  });
+
+  app.get("/api/employees", async (_req, res) => {
+    const employees = await storage.getEmployees();
+    const costCenters = await storage.getCostCenters();
+    const employeesWithDetails = await Promise.all(employees.map(async emp => {
+      const costCenter = costCenters.find(cc => cc.id === emp.costCenterId);
+      const skills = await storage.getEmployeeSkills(emp.id);
+      const trainings = await storage.getEmployeeTrainings(emp.id);
+      const jobProfiles = await storage.getEmployeeJobProfiles(emp.id);
+      
+      const allSkills = await storage.getSkills();
+      const allTrainings = await storage.getTrainings();
+      const allJobProfiles = await storage.getJobProfiles();
+      
+      return {
+        ...emp,
+        costCenter: costCenter?.name || null,
+        skills: skills.map(es => {
+          const skill = allSkills.find(s => s.id === es.skillId);
+          return {
+            ...es,
+            name: skill?.name || "",
+            maxLevel: skill?.maxLevel || 5
+          };
+        }),
+        trainings: trainings.map(et => {
+          const training = allTrainings.find(t => t.id === et.trainingId);
+          return {
+            ...et,
+            name: training?.name || ""
+          };
+        }),
+        jobProfiles: jobProfiles.map(ejp => {
+          const jp = allJobProfiles.find(j => j.id === ejp.jobProfileId);
+          return {
+            ...ejp,
+            name: jp?.name || ""
+          };
+        })
+      };
+    }));
+    res.json(employeesWithDetails);
+  });
+
+  app.get("/api/employees/:id", async (req, res) => {
+    const employee = await storage.getEmployee(req.params.id);
+    if (!employee) return res.status(404).json({ error: "Mitarbeiter nicht gefunden" });
+    
+    const costCenters = await storage.getCostCenters();
+    const costCenter = costCenters.find(cc => cc.id === employee.costCenterId);
+    const skills = await storage.getEmployeeSkills(employee.id);
+    const trainings = await storage.getEmployeeTrainings(employee.id);
+    const jobProfiles = await storage.getEmployeeJobProfiles(employee.id);
+    
+    const allSkills = await storage.getSkills();
+    const allTrainings = await storage.getTrainings();
+    const allJobProfiles = await storage.getJobProfiles();
+    
+    res.json({
+      ...employee,
+      costCenter: costCenter?.name || null,
+      skills: skills.map(es => {
+        const skill = allSkills.find(s => s.id === es.skillId);
+        return {
+          ...es,
+          name: skill?.name || "",
+          maxLevel: skill?.maxLevel || 5
+        };
+      }),
+      trainings: trainings.map(et => {
+        const training = allTrainings.find(t => t.id === et.trainingId);
+        return {
+          ...et,
+          name: training?.name || ""
+        };
+      }),
+      jobProfiles: jobProfiles.map(ejp => {
+        const jp = allJobProfiles.find(j => j.id === ejp.jobProfileId);
+        return {
+          ...ejp,
+          name: jp?.name || ""
+        };
+      })
+    });
+  });
+
+  app.post("/api/employees", async (req, res) => {
+    const parsed = insertEmployeeSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: parsed.error });
+    const employee = await storage.createEmployee(parsed.data);
+    res.status(201).json(employee);
+  });
+
+  app.patch("/api/employees/:id", async (req, res) => {
+    const employee = await storage.updateEmployee(req.params.id, req.body);
+    if (!employee) return res.status(404).json({ error: "Mitarbeiter nicht gefunden" });
+    res.json(employee);
+  });
+
+  app.delete("/api/employees/:id", async (req, res) => {
+    const deleted = await storage.deleteEmployee(req.params.id);
+    if (!deleted) return res.status(404).json({ error: "Mitarbeiter nicht gefunden" });
+    res.status(204).send();
+  });
+
+  app.post("/api/employees/:id/skills", async (req, res) => {
+    const employeeSkill = await storage.createEmployeeSkill({
+      employeeId: req.params.id,
+      ...req.body
+    });
+    res.status(201).json(employeeSkill);
+  });
+
+  app.delete("/api/employees/:employeeId/skills/:skillId", async (req, res) => {
+    const skills = await storage.getEmployeeSkills(req.params.employeeId);
+    const skill = skills.find(s => s.skillId === req.params.skillId);
+    if (skill) {
+      await storage.deleteEmployeeSkill(skill.id);
+    }
+    res.status(204).send();
+  });
+
+  app.post("/api/employees/:id/trainings", async (req, res) => {
+    const employeeTraining = await storage.createEmployeeTraining({
+      employeeId: req.params.id,
+      ...req.body
+    });
+    res.status(201).json(employeeTraining);
+  });
+
+  app.patch("/api/employee-trainings/:id", async (req, res) => {
+    const training = await storage.updateEmployeeTraining(req.params.id, req.body);
+    if (!training) return res.status(404).json({ error: "Mitarbeiter-Unterweisung nicht gefunden" });
+    res.json(training);
+  });
+
+  app.post("/api/employees/:id/job-profiles", async (req, res) => {
+    const assignment = await storage.assignJobProfileToEmployee({
+      employeeId: req.params.id,
+      jobProfileId: req.body.jobProfileId
+    });
+    res.status(201).json(assignment);
+  });
+
+  app.delete("/api/employees/:employeeId/job-profiles/:jobProfileId", async (req, res) => {
+    await storage.removeJobProfileFromEmployee(req.params.employeeId, req.params.jobProfileId);
+    res.status(204).send();
+  });
+
+  app.get("/api/job-profiles", async (_req, res) => {
+    const jobProfiles = await storage.getJobProfiles();
+    const skills = await storage.getSkills();
+    const trainings = await storage.getTrainings();
+    
+    const jobProfilesWithRequirements = await Promise.all(jobProfiles.map(async jp => {
+      const skillReqs = await storage.getJobProfileSkillRequirements(jp.id);
+      const trainingReqs = await storage.getJobProfileTrainingRequirements(jp.id);
+      
+      return {
+        ...jp,
+        skillRequirements: skillReqs.map(sr => ({
+          ...sr,
+          skillName: skills.find(s => s.id === sr.skillId)?.name || "",
+          maxLevel: skills.find(s => s.id === sr.skillId)?.maxLevel || 5
+        })),
+        trainingRequirements: trainingReqs.map(tr => ({
+          ...tr,
+          trainingName: trainings.find(t => t.id === tr.trainingId)?.name || ""
+        }))
+      };
+    }));
+    res.json(jobProfilesWithRequirements);
+  });
+
+  app.get("/api/job-profiles/:id", async (req, res) => {
+    const jobProfile = await storage.getJobProfile(req.params.id);
+    if (!jobProfile) return res.status(404).json({ error: "Tätigkeitsbeschreibung nicht gefunden" });
+    
+    const skills = await storage.getSkills();
+    const trainings = await storage.getTrainings();
+    const skillReqs = await storage.getJobProfileSkillRequirements(jobProfile.id);
+    const trainingReqs = await storage.getJobProfileTrainingRequirements(jobProfile.id);
+    
+    res.json({
+      ...jobProfile,
+      skillRequirements: skillReqs.map(sr => ({
+        ...sr,
+        skillName: skills.find(s => s.id === sr.skillId)?.name || "",
+        maxLevel: skills.find(s => s.id === sr.skillId)?.maxLevel || 5
+      })),
+      trainingRequirements: trainingReqs.map(tr => ({
+        ...tr,
+        trainingName: trainings.find(t => t.id === tr.trainingId)?.name || ""
+      }))
+    });
+  });
+
+  app.post("/api/job-profiles", async (req, res) => {
+    const { skillRequirements, trainingRequirements, ...jobProfileData } = req.body;
+    const parsed = insertJobProfileSchema.safeParse(jobProfileData);
+    if (!parsed.success) return res.status(400).json({ error: parsed.error });
+    
+    const jobProfile = await storage.createJobProfile(parsed.data);
+    
+    if (skillRequirements && Array.isArray(skillRequirements)) {
+      for (const sr of skillRequirements) {
+        await storage.createJobProfileSkillRequirement({
+          jobProfileId: jobProfile.id,
+          skillId: sr.skillId,
+          requiredLevel: sr.requiredLevel,
+          isMandatory: sr.isMandatory
+        });
+      }
+    }
+    
+    if (trainingRequirements && Array.isArray(trainingRequirements)) {
+      for (const tr of trainingRequirements) {
+        await storage.createJobProfileTrainingRequirement({
+          jobProfileId: jobProfile.id,
+          trainingId: tr.trainingId,
+          isMandatory: tr.isMandatory
+        });
+      }
+    }
+    
+    res.status(201).json(jobProfile);
+  });
+
+  app.patch("/api/job-profiles/:id", async (req, res) => {
+    const { skillRequirements, trainingRequirements, ...jobProfileData } = req.body;
+    
+    const jobProfile = await storage.updateJobProfile(req.params.id, jobProfileData);
+    if (!jobProfile) return res.status(404).json({ error: "Tätigkeitsbeschreibung nicht gefunden" });
+    
+    if (skillRequirements !== undefined) {
+      await storage.deleteJobProfileSkillRequirements(req.params.id);
+      for (const sr of skillRequirements) {
+        await storage.createJobProfileSkillRequirement({
+          jobProfileId: req.params.id,
+          skillId: sr.skillId,
+          requiredLevel: sr.requiredLevel,
+          isMandatory: sr.isMandatory
+        });
+      }
+    }
+    
+    if (trainingRequirements !== undefined) {
+      await storage.deleteJobProfileTrainingRequirements(req.params.id);
+      for (const tr of trainingRequirements) {
+        await storage.createJobProfileTrainingRequirement({
+          jobProfileId: req.params.id,
+          trainingId: tr.trainingId,
+          isMandatory: tr.isMandatory
+        });
+      }
+    }
+    
+    res.json(jobProfile);
+  });
+
+  app.delete("/api/job-profiles/:id", async (req, res) => {
+    await storage.deleteJobProfileSkillRequirements(req.params.id);
+    await storage.deleteJobProfileTrainingRequirements(req.params.id);
+    const deleted = await storage.deleteJobProfile(req.params.id);
+    if (!deleted) return res.status(404).json({ error: "Tätigkeitsbeschreibung nicht gefunden" });
+    res.status(204).send();
+  });
+
+  app.get("/api/cost-centers", async (_req, res) => {
+    const costCenters = await storage.getCostCenters();
+    res.json(costCenters);
+  });
+
+  app.post("/api/cost-centers", async (req, res) => {
+    const parsed = insertCostCenterSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: parsed.error });
+    const costCenter = await storage.createCostCenter(parsed.data);
+    res.status(201).json(costCenter);
+  });
+
+  app.delete("/api/cost-centers/:id", async (req, res) => {
+    const deleted = await storage.deleteCostCenter(req.params.id);
+    if (!deleted) return res.status(404).json({ error: "Kostenstelle nicht gefunden" });
+    res.status(204).send();
+  });
+
   app.post("/api/ai/chat", async (req, res) => {
     try {
       const { message, includeEmployeeContext } = req.body;
@@ -68,13 +384,27 @@ export async function registerRoutes(
         return res.status(400).json({ error: "Nachricht ist erforderlich" });
       }
 
+      let contextData = "";
+      if (includeEmployeeContext) {
+        const employees = await storage.getEmployees();
+        const skills = await storage.getSkills();
+        const trainings = await storage.getTrainings();
+        const jobProfiles = await storage.getJobProfiles();
+        
+        contextData = "\n\nVerfügbare Daten:\n";
+        contextData += `\nMitarbeiter (${employees.length}): ${employees.map(e => `${e.firstName} ${e.lastName}`).join(", ")}`;
+        contextData += `\nSkills (${skills.length}): ${skills.map(s => s.name).join(", ")}`;
+        contextData += `\nUnterweisungen (${trainings.length}): ${trainings.map(t => t.name).join(", ")}`;
+        contextData += `\nTätigkeitsbeschreibungen (${jobProfiles.length}): ${jobProfiles.map(jp => jp.name).join(", ")}`;
+      }
+
       const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
-        { role: "system", content: SYSTEM_PROMPT + (includeEmployeeContext ? "\n\n" + EMPLOYEE_CONTEXT : "") },
+        { role: "system", content: SYSTEM_PROMPT + contextData },
         { role: "user", content: message }
       ];
 
       const response = await openai.chat.completions.create({
-        model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025
+        model: "gpt-5",
         messages,
         max_completion_tokens: 2048,
       });
@@ -96,12 +426,35 @@ export async function registerRoutes(
         return res.status(400).json({ error: "Anforderungen sind erforderlich" });
       }
 
-      const analysisPrompt = `Analysiere die folgenden Anforderungen und empfehle passende Mitarbeiter aus dem verfügbaren Team.
+      const employees = await storage.getEmployees();
+      const employeeData = await Promise.all(employees.map(async emp => {
+        const skills = await storage.getEmployeeSkills(emp.id);
+        const trainings = await storage.getEmployeeTrainings(emp.id);
+        const allSkills = await storage.getSkills();
+        const allTrainings = await storage.getTrainings();
+        
+        return {
+          name: `${emp.firstName} ${emp.lastName}`,
+          personnelNumber: emp.personnelNumber,
+          department: emp.department,
+          skills: skills.map(es => ({
+            name: allSkills.find(s => s.id === es.skillId)?.name,
+            level: es.level
+          })),
+          trainings: trainings.map(et => ({
+            name: allTrainings.find(t => t.id === et.trainingId)?.name,
+            status: et.status
+          }))
+        };
+      }));
+
+      const analysisPrompt = `Analysiere die folgenden Anforderungen und empfehle passende Mitarbeiter.
 
 Anforderungen:
 ${requirements}
 
-${EMPLOYEE_CONTEXT}
+Verfügbare Mitarbeiter:
+${JSON.stringify(employeeData, null, 2)}
 
 Bitte analysiere:
 1. Welche Qualifikationen werden für diese Anforderungen benötigt?
@@ -112,7 +465,7 @@ Bitte analysiere:
 Antworte strukturiert auf Deutsch.`;
 
       const response = await openai.chat.completions.create({
-        model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025
+        model: "gpt-5",
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: analysisPrompt }
