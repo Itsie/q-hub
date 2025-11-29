@@ -73,7 +73,7 @@ export function SkillsetCard({
         )}
         <div className="flex flex-wrap gap-2">
           <Badge variant="outline" className="text-[10px]">
-            {skillCount} Skills
+            {skillCount} Qualifikationen
           </Badge>
           <Badge variant="secondary" className="text-[10px]">
             {requiredSkillCount} Pflicht

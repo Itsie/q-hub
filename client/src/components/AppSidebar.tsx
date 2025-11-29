@@ -38,12 +38,12 @@ const mainNavItems = [
     icon: Users,
   },
   {
-    title: "Skills",
+    title: "Qualifikationen",
     url: "/skills",
     icon: Award,
   },
   {
-    title: "Skillsets",
+    title: "Tätigkeitsbeschreibungen",
     url: "/skillsets",
     icon: Layers,
   },

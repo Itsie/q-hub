@@ -119,8 +119,8 @@ export default function BulkAssignment() {
   const handleAssignSkillset = () => {
     if (selectedSkillset && selectedEmployeesForSkillset.size > 0) {
       toast({
-        title: "Skillset zugewiesen",
-        description: `Skillset wurde ${selectedEmployeesForSkillset.size} Mitarbeiter(n) zugewiesen.`,
+        title: "Tätigkeitsbeschreibung zugewiesen",
+        description: `Tätigkeitsbeschreibung wurde ${selectedEmployeesForSkillset.size} Mitarbeiter(n) zugewiesen.`,
       });
       setSelectedEmployeesForSkillset(new Set());
       setSelectedSkillset("");
@@ -132,7 +132,7 @@ export default function BulkAssignment() {
       <div>
         <h1 className="text-2xl font-semibold">Schnellzuweisung</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Skills, Unterweisungen oder Skillsets schnell mehreren Mitarbeitern zuweisen
+          Qualifikationen, Unterweisungen oder Tätigkeitsbeschreibungen schnell mehreren Mitarbeitern zuweisen
         </p>
       </div>
 
@@ -140,7 +140,7 @@ export default function BulkAssignment() {
         <TabsList>
           <TabsTrigger value="skills" className="flex items-center gap-1.5">
             <Award className="h-4 w-4" />
-            Skills
+            Qualifikationen
           </TabsTrigger>
           <TabsTrigger value="trainings" className="flex items-center gap-1.5">
             <GraduationCap className="h-4 w-4" />
@@ -148,7 +148,7 @@ export default function BulkAssignment() {
           </TabsTrigger>
           <TabsTrigger value="skillsets" className="flex items-center gap-1.5">
             <Layers className="h-4 w-4" />
-            Skillsets
+            Tätigkeitsbeschreibungen
           </TabsTrigger>
         </TabsList>
 
@@ -159,8 +159,8 @@ export default function BulkAssignment() {
             categories={categories}
             onAssign={(employees, skills) => {
               toast({
-                title: "Skills zugewiesen",
-                description: `${skills.length} Skill(s) wurden ${employees.length} Mitarbeiter(n) zugewiesen.`,
+                title: "Qualifikationen zugewiesen",
+                description: `${skills.length} Qualifikation(en) wurden ${employees.length} Mitarbeiter(n) zugewiesen.`,
               });
             }}
           />
@@ -295,7 +295,7 @@ export default function BulkAssignment() {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Layers className="h-4 w-4 text-muted-foreground" />
-                    <CardTitle className="text-sm font-medium">Skillset auswählen</CardTitle>
+                    <CardTitle className="text-sm font-medium">Tätigkeitsbeschreibung auswählen</CardTitle>
                   </div>
                 </div>
               </CardHeader>
@@ -303,7 +303,7 @@ export default function BulkAssignment() {
                 <div className="relative">
                   <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
-                    placeholder="Skillsets suchen..."
+                    placeholder="Tätigkeitsbeschreibungen suchen..."
                     value={skillsetSearchTerm}
                     onChange={(e) => setSkillsetSearchTerm(e.target.value)}
                     className="pl-8"
@@ -325,7 +325,7 @@ export default function BulkAssignment() {
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate">{skillset.name}</p>
                           <p className="text-[10px] text-muted-foreground">
-                            {skillset.skills} Skills
+                            {skillset.skills} Qualifikationen
                           </p>
                         </div>
                         {selectedSkillset === skillset.id && (
@@ -387,7 +387,7 @@ export default function BulkAssignment() {
                     disabled={!selectedSkillset || selectedEmployeesForSkillset.size === 0}
                   >
                     <Check className="h-4 w-4 mr-2" />
-                    Skillset zuweisen
+                    Tätigkeitsbeschreibung zuweisen
                   </Button>
                 </div>
               </CardContent>

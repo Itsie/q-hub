@@ -67,16 +67,16 @@ export default function Dashboard() {
           color="primary"
         />
         <StatCard
-          title="Aktive Skills"
+          title="Qualifikationen"
           value={mockStats.activeSkills}
-          subtitle="Im Skill-Katalog"
+          subtitle="Im Katalog"
           icon={Award}
           color="success"
         />
         <StatCard
-          title="Skillsets"
+          title="Tätigkeitsbeschreibungen"
           value={mockStats.skillsets}
-          subtitle="Tätigkeitsprofile definiert"
+          subtitle="Profile definiert"
           icon={Layers}
           color="default"
         />
@@ -151,7 +151,7 @@ export default function Dashboard() {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-primary" />
-              Top Skills
+              Top Qualifikationen
             </CardTitle>
             <p className="text-xs text-muted-foreground mt-1">
               Häufigste Qualifikationen
@@ -212,7 +212,7 @@ export default function Dashboard() {
                       <span className="font-medium">{activity.employee}</span>
                       {activity.type === "skill_added" && (
                         <>
-                          {" "}hat Skill{" "}
+                          {" "}hat Qualifikation{" "}
                           <span className="font-medium">{activity.skill}</span> erhalten
                         </>
                       )}
@@ -224,7 +224,7 @@ export default function Dashboard() {
                       )}
                       {activity.type === "skillset_assigned" && (
                         <>
-                          {" "}wurde{" "}
+                          {" "}wurde Tätigkeitsbeschreibung{" "}
                           <span className="font-medium">{activity.skillset}</span> zugewiesen
                         </>
                       )}

@@ -125,14 +125,14 @@ export default function Skillsets() {
     <div className="space-y-6" data-testid="page-skillsets">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Skillset-Vorlagen</h1>
+          <h1 className="text-2xl font-semibold">Tätigkeitsbeschreibungen</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Tätigkeitsprofile und Rollenbeschreibungen definieren und verwalten
           </p>
         </div>
         <Button onClick={() => setIsCreateDialogOpen(true)} data-testid="button-create-skillset">
           <Plus className="h-4 w-4 mr-2" />
-          Skillset erstellen
+          Tätigkeitsbeschreibung erstellen
         </Button>
       </div>
 
@@ -140,7 +140,7 @@ export default function Skillsets() {
         <div className="relative flex-1 min-w-[200px] max-w-md">
           <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Skillsets suchen..."
+            placeholder="Tätigkeitsbeschreibungen suchen..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-8"
@@ -148,7 +148,7 @@ export default function Skillsets() {
           />
         </div>
         <Badge variant="secondary" className="text-xs">
-          {filteredSkillsets.length} Skillsets
+          {filteredSkillsets.length} Tätigkeitsbeschreibungen
         </Badge>
       </div>
 
@@ -203,7 +203,7 @@ export default function Skillsets() {
                   <div>
                     <h4 className="text-sm font-medium mb-3 flex items-center gap-2">
                       <Award className="h-4 w-4 text-primary" />
-                      Erforderliche Skills ({selectedSkillset.requiredSkillCount})
+                      Erforderliche Qualifikationen ({selectedSkillset.requiredSkillCount})
                     </h4>
                     <div className="space-y-2">
                       {selectedSkillset.skills
@@ -233,7 +233,7 @@ export default function Skillsets() {
                   <div>
                     <h4 className="text-sm font-medium mb-3 flex items-center gap-2">
                       <AlertCircle className="h-4 w-4 text-muted-foreground" />
-                      Optionale Skills ({selectedSkillset.skillCount - selectedSkillset.requiredSkillCount})
+                      Optionale Qualifikationen ({selectedSkillset.skillCount - selectedSkillset.requiredSkillCount})
                     </h4>
                     <div className="space-y-2">
                       {selectedSkillset.skills
@@ -267,7 +267,7 @@ export default function Skillsets() {
                   Schließen
                 </Button>
                 <Button>
-                  Skillset bearbeiten
+                  Tätigkeitsbeschreibung bearbeiten
                 </Button>
               </DialogFooter>
             </>
@@ -278,11 +278,11 @@ export default function Skillsets() {
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Neues Skillset erstellen</DialogTitle>
+            <DialogTitle>Neue Tätigkeitsbeschreibung erstellen</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="skillset-name">Skillset-Name</Label>
+              <Label htmlFor="skillset-name">Name</Label>
               <Input id="skillset-name" placeholder="z.B. Lagerist" data-testid="input-skillset-name" />
             </div>
             <div className="space-y-2">
@@ -314,10 +314,10 @@ export default function Skillsets() {
               Abbrechen
             </Button>
             <Button onClick={() => {
-              console.log("Skillset erstellen");
+              console.log("Tätigkeitsbeschreibung erstellen");
               setIsCreateDialogOpen(false);
             }}>
-              Skillset erstellen
+              Tätigkeitsbeschreibung erstellen
             </Button>
           </DialogFooter>
         </DialogContent>

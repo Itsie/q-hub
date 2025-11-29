@@ -147,14 +147,14 @@ export default function Skills() {
     <div className="space-y-6" data-testid="page-skills">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Skill-Katalog</h1>
+          <h1 className="text-2xl font-semibold">Qualifikationskatalog</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Qualifikationen und Skills der Organisation verwalten
+            Qualifikationen der Organisation verwalten
           </p>
         </div>
         <Button onClick={() => setIsCreateDialogOpen(true)} data-testid="button-create-skill">
           <Plus className="h-4 w-4 mr-2" />
-          Skill erstellen
+          Qualifikation erstellen
         </Button>
       </div>
 
@@ -178,7 +178,7 @@ export default function Skills() {
         <div className="relative flex-1 min-w-[200px] max-w-md">
           <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Skills suchen..."
+            placeholder="Qualifikationen suchen..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-8"
@@ -186,7 +186,7 @@ export default function Skills() {
           />
         </div>
         <Badge variant="secondary" className="text-xs">
-          {filteredSkills.length} Skills
+          {filteredSkills.length} Qualifikationen
         </Badge>
       </div>
 
@@ -260,7 +260,7 @@ export default function Skills() {
                 <div className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Users className="h-4 w-4" />
-                    <span>{selectedSkill.employeeCount} Mitarbeiter haben diesen Skill</span>
+                    <span>{selectedSkill.employeeCount} Mitarbeiter haben diese Qualifikation</span>
                   </div>
                   {selectedSkill.validityMonths && (
                     <Badge variant="outline" className="text-xs">
@@ -275,7 +275,7 @@ export default function Skills() {
                   Schließen
                 </Button>
                 <Button>
-                  Skill bearbeiten
+                  Qualifikation bearbeiten
                 </Button>
               </DialogFooter>
             </>
@@ -286,12 +286,12 @@ export default function Skills() {
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Neuen Skill erstellen</DialogTitle>
+            <DialogTitle>Neue Qualifikation erstellen</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="skill-name">Skill-Name</Label>
-              <Input id="skill-name" placeholder="Skill-Name eingeben" data-testid="input-skill-name" />
+              <Label htmlFor="skill-name">Name</Label>
+              <Input id="skill-name" placeholder="Qualifikationsname eingeben" data-testid="input-skill-name" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="skill-category">Kategorie</Label>
@@ -310,7 +310,7 @@ export default function Skills() {
               <Label htmlFor="skill-description">Beschreibung</Label>
               <Textarea
                 id="skill-description"
-                placeholder="Skill beschreiben..."
+                placeholder="Qualifikation beschreiben..."
                 className="resize-none"
                 data-testid="textarea-skill-description"
               />
@@ -330,10 +330,10 @@ export default function Skills() {
               Abbrechen
             </Button>
             <Button onClick={() => {
-              console.log("Skill erstellen");
+              console.log("Qualifikation erstellen");
               setIsCreateDialogOpen(false);
             }}>
-              Skill erstellen
+              Qualifikation erstellen
             </Button>
           </DialogFooter>
         </DialogContent>

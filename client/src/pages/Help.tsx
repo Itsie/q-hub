@@ -25,16 +25,16 @@ import {
 
 const faqItems = [
   {
-    question: "Wie füge ich einem Mitarbeiter einen neuen Skill hinzu?",
-    answer: "Navigieren Sie zur Mitarbeiter-Seite, klicken Sie auf eine Mitarbeiterkarte und wechseln Sie zum Tab 'Skills'. Klicken Sie auf 'Skill hinzufügen', um einen neuen Skill mit einer bestimmten Stufe zuzuweisen. Sie können auch die Schnellzuweisung nutzen, um Skills mehreren Mitarbeitern gleichzeitig zuzuweisen.",
+    question: "Wie füge ich einem Mitarbeiter eine neue Qualifikation hinzu?",
+    answer: "Navigieren Sie zur Mitarbeiter-Seite, klicken Sie auf eine Mitarbeiterkarte und wechseln Sie zum Tab 'Qualifikationen'. Klicken Sie auf 'Qualifikation hinzufügen', um eine neue Qualifikation mit einer bestimmten Stufe zuzuweisen. Sie können auch die Schnellzuweisung nutzen, um Qualifikationen mehreren Mitarbeitern gleichzeitig zuzuweisen.",
   },
   {
-    question: "Was ist der Unterschied zwischen Skills und Skillsets?",
-    answer: "Skills sind einzelne Qualifikationen (z.B. 'Gabelstapler-Bedienung', 'Erste Hilfe'). Skillsets sind Sammlungen von Skills, die eine Rolle oder ein Tätigkeitsprofil definieren (z.B. 'Lagerist', der mehrere Skills erfordert). Mitarbeiter können einzelne Skills haben und Skillsets zugewiesen bekommen.",
+    question: "Was ist der Unterschied zwischen Qualifikationen und Tätigkeitsbeschreibungen?",
+    answer: "Qualifikationen sind einzelne Fähigkeiten (z.B. 'Gabelstapler-Bedienung', 'Erste Hilfe'). Tätigkeitsbeschreibungen sind Sammlungen von Qualifikationen, die eine Rolle oder ein Tätigkeitsprofil definieren (z.B. 'Lagerist', der mehrere Qualifikationen erfordert). Mitarbeiter können einzelne Qualifikationen haben und Tätigkeitsbeschreibungen zugewiesen bekommen.",
   },
   {
     question: "Wie funktioniert der Qualifikations-Fit in Prozent?",
-    answer: "Der Fit-Prozentsatz vergleicht die tatsächlichen Skills eines Mitarbeiters (IST) mit den erforderlichen Skills im zugewiesenen Skillset (SOLL). Ein Skill gilt als 'erfüllt', wenn die Stufe des Mitarbeiters die Mindestanforderung erreicht oder überschreitet. Der Prozentsatz zeigt, wie viele Anforderungen erfüllt sind.",
+    answer: "Der Fit-Prozentsatz vergleicht die tatsächlichen Qualifikationen eines Mitarbeiters (IST) mit den erforderlichen Qualifikationen in der zugewiesenen Tätigkeitsbeschreibung (SOLL). Eine Qualifikation gilt als 'erfüllt', wenn die Stufe des Mitarbeiters die Mindestanforderung erreicht oder überschreitet. Der Prozentsatz zeigt, wie viele Anforderungen erfüllt sind.",
   },
   {
     question: "Was bedeuten die Unterweisungs-Statusfarben?",
@@ -46,14 +46,14 @@ const faqItems = [
   },
   {
     question: "Was ist der Unterschied zwischen BESTÄTIGT und SELBSTEINSCHÄTZUNG?",
-    answer: "SELBSTEINSCHÄTZUNG-Skills wurden vom Mitarbeiter selbst angegeben. BESTÄTIGT-Skills wurden von einem Vorgesetzten oder der Personalabteilung verifiziert. Nur bestätigte Skills werden typischerweise für offizielle Qualifikationsprüfungen und Compliance-Anforderungen gezählt.",
+    answer: "SELBSTEINSCHÄTZUNG-Qualifikationen wurden vom Mitarbeiter selbst angegeben. BESTÄTIGT-Qualifikationen wurden von einem Vorgesetzten oder der Personalabteilung verifiziert. Nur bestätigte Qualifikationen werden typischerweise für offizielle Qualifikationsprüfungen und Compliance-Anforderungen gezählt.",
   },
 ];
 
 const quickLinks = [
-  { title: "Skill-Katalog", description: "Skills durchsuchen und verwalten", icon: Award, href: "/skills" },
+  { title: "Qualifikationskatalog", description: "Qualifikationen durchsuchen und verwalten", icon: Award, href: "/skills" },
   { title: "Mitarbeiterverzeichnis", description: "Mitarbeiter finden und verwalten", icon: Users, href: "/employees" },
-  { title: "Skillset-Vorlagen", description: "Tätigkeitsprofile definieren", icon: Layers, href: "/skillsets" },
+  { title: "Tätigkeitsbeschreibungen", description: "Tätigkeitsprofile definieren", icon: Layers, href: "/skillsets" },
   { title: "Qualifikations-Matrix", description: "Übersicht der Qualifikationen", icon: Grid3X3, href: "/matrix/skills" },
   { title: "Unterweisungs-Matrix", description: "Zertifizierungen verfolgen", icon: GraduationCap, href: "/matrix/trainings" },
   { title: "Schnellzuweisung", description: "Massenaktualisierungen", icon: Sparkles, href: "/bulk-assign" },
@@ -65,7 +65,7 @@ export default function Help() {
       <div>
         <h1 className="text-2xl font-semibold">Hilfe-Center</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Antworten finden und lernen, wie Sie QualifyPro nutzen
+          Antworten finden und lernen, wie Sie Q-Hub nutzen
         </p>
       </div>
 
