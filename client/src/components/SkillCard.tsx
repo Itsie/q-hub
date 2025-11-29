@@ -76,20 +76,20 @@ export function SkillCard({
           {isGlobal ? (
             <Badge variant="outline" className="text-[10px]">Global</Badge>
           ) : (
-            <Badge variant="secondary" className="text-[10px]">Cost Center Specific</Badge>
+            <Badge variant="secondary" className="text-[10px]">Kostenstellenspezifisch</Badge>
           )}
           {validityMonths && (
             <Badge variant="outline" className="text-[10px]">
-              Valid {validityMonths} months
+              Gültig {validityMonths} Monate
             </Badge>
           )}
           <Badge variant="outline" className="text-[10px]">
-            {levels.length} Levels
+            {levels.length} Stufen
           </Badge>
         </div>
         <div className="flex items-center gap-1 mt-3 text-xs text-muted-foreground">
           <Users className="h-3 w-3" />
-          <span>{employeeCount} employees</span>
+          <span>{employeeCount} Mitarbeiter</span>
         </div>
       </CardContent>
     </Card>

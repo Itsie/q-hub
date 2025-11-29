@@ -76,12 +76,12 @@ export function SkillsetCard({
             {skillCount} Skills
           </Badge>
           <Badge variant="secondary" className="text-[10px]">
-            {requiredSkillCount} Required
+            {requiredSkillCount} Pflicht
           </Badge>
         </div>
         <div className="flex items-center gap-1 mt-3 text-xs text-muted-foreground">
           <Users className="h-3 w-3" />
-          <span>{employeeCount} employees assigned</span>
+          <span>{employeeCount} Mitarbeiter zugewiesen</span>
         </div>
       </CardContent>
     </Card>

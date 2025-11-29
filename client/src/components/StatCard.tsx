@@ -36,7 +36,7 @@ export function StatCard({ title, value, subtitle, icon: Icon, trend, color = "d
             )}
             {trend && (
               <p className={`text-xs mt-1 ${trend.isPositive ? "text-green-500" : "text-red-500"}`}>
-                {trend.isPositive ? "+" : ""}{trend.value}% from last month
+                {trend.isPositive ? "+" : ""}{trend.value}% seit letztem Monat
               </p>
             )}
           </div>

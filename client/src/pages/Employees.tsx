@@ -43,17 +43,17 @@ const mockEmployees = [
     firstName: "Marcus",
     lastName: "Bergmann",
     personnelNumber: "120001",
-    costCenter: "Logistics",
-    department: "Warehouse A",
+    costCenter: "Logistik",
+    department: "Lager A",
     skills: [
-      { id: "1", name: "Forklift", level: 5, maxLevel: 5 },
-      { id: "2", name: "Safety", level: 4, maxLevel: 5 },
-      { id: "3", name: "First Aid", level: 3, maxLevel: 5 },
+      { id: "1", name: "Gabelstapler", level: 5, maxLevel: 5 },
+      { id: "2", name: "Arbeitssicherheit", level: 4, maxLevel: 5 },
+      { id: "3", name: "Erste Hilfe", level: 3, maxLevel: 5 },
     ],
-    skillsets: [{ id: "1", name: "Warehouse Operator", fit: 92 }],
+    skillsets: [{ id: "1", name: "Lagerist", fit: 92 }],
     trainings: [
-      { id: "1", name: "Forklift Safety", status: "valid" as const },
-      { id: "2", name: "Fire Safety", status: "expiring" as const },
+      { id: "1", name: "Gabelstapler-Schulung", status: "valid" as const },
+      { id: "2", name: "Brandschutz", status: "expiring" as const },
     ],
   },
   {
@@ -61,78 +61,78 @@ const mockEmployees = [
     firstName: "Elena",
     lastName: "Richter",
     personnelNumber: "120002",
-    costCenter: "Logistics",
-    department: "Warehouse A",
+    costCenter: "Logistik",
+    department: "Lager A",
     skills: [
-      { id: "1", name: "Forklift", level: 4, maxLevel: 5 },
-      { id: "4", name: "Inventory", level: 5, maxLevel: 5 },
+      { id: "1", name: "Gabelstapler", level: 4, maxLevel: 5 },
+      { id: "4", name: "Lagerverwaltung", level: 5, maxLevel: 5 },
     ],
-    skillsets: [{ id: "1", name: "Warehouse Operator", fit: 85 }],
-    trainings: [{ id: "1", name: "Forklift Safety", status: "valid" as const }],
+    skillsets: [{ id: "1", name: "Lagerist", fit: 85 }],
+    trainings: [{ id: "1", name: "Gabelstapler-Schulung", status: "valid" as const }],
   },
   {
     id: "3",
     firstName: "David",
     lastName: "Fischer",
     personnelNumber: "120003",
-    costCenter: "Production",
-    department: "Assembly Line 1",
+    costCenter: "Produktion",
+    department: "Fertigung 1",
     skills: [
-      { id: "5", name: "Quality Control", level: 5, maxLevel: 5 },
-      { id: "6", name: "Machine Op", level: 4, maxLevel: 5 },
+      { id: "5", name: "Qualitätskontrolle", level: 5, maxLevel: 5 },
+      { id: "6", name: "Maschinenbedienung", level: 4, maxLevel: 5 },
     ],
-    skillsets: [{ id: "2", name: "Production Technician", fit: 78 }],
-    trainings: [{ id: "3", name: "Safety Protocols", status: "expired" as const }],
+    skillsets: [{ id: "2", name: "Produktionsmitarbeiter", fit: 78 }],
+    trainings: [{ id: "3", name: "Arbeitssicherheit", status: "expired" as const }],
   },
   {
     id: "4",
     firstName: "Julia",
     lastName: "Wagner",
     personnelNumber: "120004",
-    costCenter: "Logistics",
-    department: "Distribution",
+    costCenter: "Logistik",
+    department: "Versand",
     skills: [
-      { id: "7", name: "Driving", level: 5, maxLevel: 5 },
+      { id: "7", name: "Fahrzeugführung", level: 5, maxLevel: 5 },
       { id: "8", name: "Navigation", level: 4, maxLevel: 5 },
     ],
-    skillsets: [{ id: "3", name: "Driver", fit: 95 }],
-    trainings: [{ id: "4", name: "Hazmat Transport", status: "valid" as const }],
+    skillsets: [{ id: "3", name: "Fahrer", fit: 95 }],
+    trainings: [{ id: "4", name: "Gefahrgut-Transport", status: "valid" as const }],
   },
   {
     id: "5",
     firstName: "Stefan",
     lastName: "Baumann",
     personnelNumber: "120005",
-    costCenter: "Production",
-    department: "Assembly Line 2",
+    costCenter: "Produktion",
+    department: "Fertigung 2",
     skills: [
-      { id: "9", name: "Welding", level: 5, maxLevel: 5 },
-      { id: "10", name: "Mechanics", level: 4, maxLevel: 5 },
+      { id: "9", name: "Schweißen", level: 5, maxLevel: 5 },
+      { id: "10", name: "Mechanik", level: 4, maxLevel: 5 },
     ],
-    skillsets: [{ id: "2", name: "Production Technician", fit: 88 }],
-    trainings: [{ id: "5", name: "Welding Cert", status: "valid" as const }],
+    skillsets: [{ id: "2", name: "Produktionsmitarbeiter", fit: 88 }],
+    trainings: [{ id: "5", name: "Schweißer-Zertifikat", status: "valid" as const }],
   },
   {
     id: "6",
     firstName: "Lisa",
     lastName: "Kramer",
     personnelNumber: "120006",
-    costCenter: "Logistics",
-    department: "Warehouse B",
+    costCenter: "Logistik",
+    department: "Lager B",
     skills: [
-      { id: "1", name: "Forklift", level: 3, maxLevel: 5 },
-      { id: "11", name: "Packaging", level: 5, maxLevel: 5 },
+      { id: "1", name: "Gabelstapler", level: 3, maxLevel: 5 },
+      { id: "11", name: "Verpackung", level: 5, maxLevel: 5 },
     ],
-    skillsets: [{ id: "1", name: "Warehouse Operator", fit: 72 }],
-    trainings: [{ id: "1", name: "Forklift Safety", status: "pending" as const }],
+    skillsets: [{ id: "1", name: "Lagerist", fit: 72 }],
+    trainings: [{ id: "1", name: "Gabelstapler-Schulung", status: "pending" as const }],
   },
 ];
 
-const costCenters = ["All", "Logistics", "Production", "IT", "Administration"];
+const costCenters = ["Alle", "Logistik", "Produktion", "IT", "Verwaltung"];
 
 export default function Employees() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCostCenter, setSelectedCostCenter] = useState("All");
+  const [selectedCostCenter, setSelectedCostCenter] = useState("Alle");
   const [selectedEmployee, setSelectedEmployee] = useState<typeof mockEmployees[0] | null>(null);
 
   const filteredEmployees = mockEmployees.filter((emp) => {
@@ -140,7 +140,7 @@ export default function Employees() {
       `${emp.firstName} ${emp.lastName}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
       emp.personnelNumber.includes(searchTerm);
     const matchesCostCenter =
-      selectedCostCenter === "All" || emp.costCenter === selectedCostCenter;
+      selectedCostCenter === "Alle" || emp.costCenter === selectedCostCenter;
     return matchesSearch && matchesCostCenter;
   });
 
@@ -148,14 +148,14 @@ export default function Employees() {
     <div className="space-y-6" data-testid="page-employees">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Employees</h1>
+          <h1 className="text-2xl font-semibold">Mitarbeiter</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Manage employee qualifications and skills
+            Mitarbeiter-Qualifikationen und Skills verwalten
           </p>
         </div>
         <Button data-testid="button-add-employee">
           <Plus className="h-4 w-4 mr-2" />
-          Add Employee
+          Mitarbeiter hinzufügen
         </Button>
       </div>
 
@@ -163,7 +163,7 @@ export default function Employees() {
         <div className="relative flex-1 min-w-[200px] max-w-md">
           <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search employees..."
+            placeholder="Mitarbeiter suchen..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-8"
@@ -173,7 +173,7 @@ export default function Employees() {
         <Select value={selectedCostCenter} onValueChange={setSelectedCostCenter}>
           <SelectTrigger className="w-40" data-testid="select-cost-center">
             <Filter className="h-4 w-4 mr-2" />
-            <SelectValue placeholder="Cost Center" />
+            <SelectValue placeholder="Kostenstelle" />
           </SelectTrigger>
           <SelectContent>
             {costCenters.map((cc) => (
@@ -184,7 +184,7 @@ export default function Employees() {
           </SelectContent>
         </Select>
         <Badge variant="secondary" className="text-xs">
-          {filteredEmployees.length} employees
+          {filteredEmployees.length} Mitarbeiter
         </Badge>
       </div>
 
@@ -236,7 +236,7 @@ export default function Employees() {
                   </TabsTrigger>
                   <TabsTrigger value="trainings" className="flex items-center gap-1">
                     <GraduationCap className="h-3.5 w-3.5" />
-                    Trainings
+                    Unterweisungen
                   </TabsTrigger>
                 </TabsList>
 
@@ -244,10 +244,10 @@ export default function Employees() {
                   <TabsContent value="skills" className="mt-0">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-medium">Individual Skills</h3>
+                        <h3 className="text-sm font-medium">Individuelle Skills</h3>
                         <Button variant="outline" size="sm">
                           <Plus className="h-3.5 w-3.5 mr-1" />
-                          Add Skill
+                          Skill hinzufügen
                         </Button>
                       </div>
                       {selectedEmployee.skills.map((skill) => (
@@ -271,10 +271,10 @@ export default function Employees() {
                   <TabsContent value="skillsets" className="mt-0">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-medium">Assigned Skillsets</h3>
+                        <h3 className="text-sm font-medium">Zugewiesene Skillsets</h3>
                         <Button variant="outline" size="sm">
                           <Plus className="h-3.5 w-3.5 mr-1" />
-                          Assign Skillset
+                          Skillset zuweisen
                         </Button>
                       </div>
                       {selectedEmployee.skillsets.map((skillset) => (
@@ -295,10 +295,10 @@ export default function Employees() {
                   <TabsContent value="trainings" className="mt-0">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-medium">Training & Certifications</h3>
+                        <h3 className="text-sm font-medium">Unterweisungen & Zertifikate</h3>
                         <Button variant="outline" size="sm">
                           <Plus className="h-3.5 w-3.5 mr-1" />
-                          Add Training
+                          Unterweisung hinzufügen
                         </Button>
                       </div>
                       {selectedEmployee.trainings.map((training) => (

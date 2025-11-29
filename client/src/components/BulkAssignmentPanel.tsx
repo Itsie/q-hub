@@ -103,7 +103,7 @@ export function BulkAssignmentPanel({
       level,
     }));
     onAssign?.(Array.from(selectedEmployees), assignments);
-    console.log("Bulk assignment:", {
+    console.log("Schnellzuweisung:", {
       employees: Array.from(selectedEmployees),
       skills: assignments,
     });
@@ -116,10 +116,10 @@ export function BulkAssignmentPanel({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Users className="h-4 w-4 text-muted-foreground" />
-              <CardTitle className="text-sm font-medium">Select Employees</CardTitle>
+              <CardTitle className="text-sm font-medium">Mitarbeiter auswählen</CardTitle>
             </div>
             <Badge variant="secondary" className="text-xs">
-              {selectedEmployees.size} selected
+              {selectedEmployees.size} ausgewählt
             </Badge>
           </div>
         </CardHeader>
@@ -127,7 +127,7 @@ export function BulkAssignmentPanel({
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search employees..."
+              placeholder="Mitarbeiter suchen..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-8"
@@ -136,10 +136,10 @@ export function BulkAssignmentPanel({
           </div>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={selectAllEmployees}>
-              Select All
+              Alle auswählen
             </Button>
             <Button variant="outline" size="sm" onClick={deselectAllEmployees}>
-              Deselect All
+              Alle abwählen
             </Button>
           </div>
           <ScrollArea className="h-[300px] pr-3">
@@ -182,10 +182,10 @@ export function BulkAssignmentPanel({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Award className="h-4 w-4 text-muted-foreground" />
-              <CardTitle className="text-sm font-medium">Select Skills</CardTitle>
+              <CardTitle className="text-sm font-medium">Skills auswählen</CardTitle>
             </div>
             <Badge variant="secondary" className="text-xs">
-              {selectedSkills.size} selected
+              {selectedSkills.size} ausgewählt
             </Badge>
           </div>
         </CardHeader>
@@ -194,7 +194,7 @@ export function BulkAssignmentPanel({
             <div className="relative flex-1">
               <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search skills..."
+                placeholder="Skills suchen..."
                 value={skillSearchTerm}
                 onChange={(e) => setSkillSearchTerm(e.target.value)}
                 className="pl-8"
@@ -203,10 +203,10 @@ export function BulkAssignmentPanel({
             </div>
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
               <SelectTrigger className="w-32">
-                <SelectValue placeholder="Category" />
+                <SelectValue placeholder="Kategorie" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All</SelectItem>
+                <SelectItem value="all">Alle</SelectItem>
                 {categories.map((cat) => (
                   <SelectItem key={cat} value={cat}>
                     {cat}
@@ -245,7 +245,7 @@ export function BulkAssignmentPanel({
                     </div>
                     {isSelected && (
                       <div className="flex items-center gap-2 mt-2 ml-7">
-                        <span className="text-xs text-muted-foreground">Level:</span>
+                        <span className="text-xs text-muted-foreground">Stufe:</span>
                         <div className="flex items-center gap-1">
                           <Button
                             variant="outline"
@@ -279,7 +279,7 @@ export function BulkAssignmentPanel({
           <Separator />
           <div className="flex items-center justify-between">
             <p className="text-xs text-muted-foreground">
-              Assigning {selectedSkills.size} skill(s) to {selectedEmployees.size} employee(s)
+              {selectedSkills.size} Skill(s) an {selectedEmployees.size} Mitarbeiter zuweisen
             </p>
             <Button
               onClick={handleAssign}
@@ -287,7 +287,7 @@ export function BulkAssignmentPanel({
               data-testid="button-bulk-assign"
             >
               <Check className="h-4 w-4 mr-2" />
-              Assign
+              Zuweisen
             </Button>
           </div>
         </CardContent>

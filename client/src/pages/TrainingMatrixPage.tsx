@@ -2,59 +2,59 @@ import { TrainingMatrix } from "@/components/TrainingMatrix";
 
 // todo: remove mock functionality
 const mockEmployees = [
-  { id: "1", firstName: "Marcus", lastName: "Bergmann", personnelNumber: "120001", costCenter: "Logistics" },
-  { id: "2", firstName: "Elena", lastName: "Richter", personnelNumber: "120002", costCenter: "Logistics" },
-  { id: "3", firstName: "David", lastName: "Fischer", personnelNumber: "120003", costCenter: "Production" },
-  { id: "4", firstName: "Julia", lastName: "Wagner", personnelNumber: "120004", costCenter: "Logistics" },
-  { id: "5", firstName: "Stefan", lastName: "Baumann", personnelNumber: "120005", costCenter: "Production" },
-  { id: "6", firstName: "Lisa", lastName: "Kramer", personnelNumber: "120006", costCenter: "Logistics" },
-  { id: "7", firstName: "Peter", lastName: "Hoffmann", personnelNumber: "120007", costCenter: "Production" },
+  { id: "1", firstName: "Marcus", lastName: "Bergmann", personnelNumber: "120001", costCenter: "Logistik" },
+  { id: "2", firstName: "Elena", lastName: "Richter", personnelNumber: "120002", costCenter: "Logistik" },
+  { id: "3", firstName: "David", lastName: "Fischer", personnelNumber: "120003", costCenter: "Produktion" },
+  { id: "4", firstName: "Julia", lastName: "Wagner", personnelNumber: "120004", costCenter: "Logistik" },
+  { id: "5", firstName: "Stefan", lastName: "Baumann", personnelNumber: "120005", costCenter: "Produktion" },
+  { id: "6", firstName: "Lisa", lastName: "Kramer", personnelNumber: "120006", costCenter: "Logistik" },
+  { id: "7", firstName: "Peter", lastName: "Hoffmann", personnelNumber: "120007", costCenter: "Produktion" },
   { id: "8", firstName: "Sarah", lastName: "Neumann", personnelNumber: "120008", costCenter: "IT" },
 ];
 
 // todo: remove mock functionality
 const mockTrainings = [
-  { id: "1", name: "Forklift Safety", category: "Safety" },
-  { id: "2", name: "Commissioning", category: "Operations" },
-  { id: "3", name: "First Aid", category: "Safety" },
-  { id: "4", name: "Leadership", category: "Management" },
-  { id: "5", name: "Welding Cert", category: "Technical" },
-  { id: "6", name: "Fire Safety", category: "Safety" },
-  { id: "7", name: "GDPR", category: "Compliance" },
+  { id: "1", name: "Gabelstapler-Schulung", category: "Sicherheit" },
+  { id: "2", name: "Kommissionierung", category: "Betrieb" },
+  { id: "3", name: "Erste Hilfe", category: "Sicherheit" },
+  { id: "4", name: "Führung", category: "Management" },
+  { id: "5", name: "Schweißer-Zertifikat", category: "Fachlich" },
+  { id: "6", name: "Brandschutz", category: "Sicherheit" },
+  { id: "7", name: "DSGVO", category: "Compliance" },
 ];
 
 // todo: remove mock functionality
 const mockEmployeeTrainings = [
-  { employeeId: "1", trainingId: "1", status: "valid" as const, completedDate: "2024-06-15", expiryDate: "2026-06-15" },
-  { employeeId: "1", trainingId: "2", status: "valid" as const, completedDate: "2024-03-20", expiryDate: "2025-03-20" },
-  { employeeId: "1", trainingId: "3", status: "expiring" as const, completedDate: "2023-08-10", expiryDate: "2025-08-10" },
-  { employeeId: "1", trainingId: "6", status: "valid" as const, completedDate: "2024-01-15", expiryDate: "2026-01-15" },
-  { employeeId: "2", trainingId: "1", status: "expired" as const, completedDate: "2022-05-01", expiryDate: "2024-05-01" },
-  { employeeId: "2", trainingId: "3", status: "valid" as const, completedDate: "2024-04-28", expiryDate: "2026-04-28" },
-  { employeeId: "2", trainingId: "7", status: "valid" as const, completedDate: "2024-02-10", expiryDate: "2025-02-10" },
-  { employeeId: "3", trainingId: "3", status: "valid" as const, completedDate: "2024-05-15", expiryDate: "2026-05-15" },
-  { employeeId: "3", trainingId: "5", status: "valid" as const, completedDate: "2024-03-01", expiryDate: "2027-03-01" },
-  { employeeId: "3", trainingId: "6", status: "expiring" as const, completedDate: "2023-09-20", expiryDate: "2025-09-20" },
-  { employeeId: "4", trainingId: "1", status: "valid" as const, completedDate: "2024-07-01", expiryDate: "2026-07-01" },
-  { employeeId: "4", trainingId: "2", status: "expiring" as const, completedDate: "2023-10-15", expiryDate: "2025-10-15" },
-  { employeeId: "5", trainingId: "3", status: "valid" as const, completedDate: "2024-01-20", expiryDate: "2026-01-20" },
-  { employeeId: "5", trainingId: "5", status: "valid" as const, completedDate: "2024-06-01", expiryDate: "2027-06-01" },
-  { employeeId: "5", trainingId: "6", status: "valid" as const, completedDate: "2024-04-10", expiryDate: "2026-04-10" },
+  { employeeId: "1", trainingId: "1", status: "valid" as const, completedDate: "15.06.2024", expiryDate: "15.06.2026" },
+  { employeeId: "1", trainingId: "2", status: "valid" as const, completedDate: "20.03.2024", expiryDate: "20.03.2025" },
+  { employeeId: "1", trainingId: "3", status: "expiring" as const, completedDate: "10.08.2023", expiryDate: "10.08.2025" },
+  { employeeId: "1", trainingId: "6", status: "valid" as const, completedDate: "15.01.2024", expiryDate: "15.01.2026" },
+  { employeeId: "2", trainingId: "1", status: "expired" as const, completedDate: "01.05.2022", expiryDate: "01.05.2024" },
+  { employeeId: "2", trainingId: "3", status: "valid" as const, completedDate: "28.04.2024", expiryDate: "28.04.2026" },
+  { employeeId: "2", trainingId: "7", status: "valid" as const, completedDate: "10.02.2024", expiryDate: "10.02.2025" },
+  { employeeId: "3", trainingId: "3", status: "valid" as const, completedDate: "15.05.2024", expiryDate: "15.05.2026" },
+  { employeeId: "3", trainingId: "5", status: "valid" as const, completedDate: "01.03.2024", expiryDate: "01.03.2027" },
+  { employeeId: "3", trainingId: "6", status: "expiring" as const, completedDate: "20.09.2023", expiryDate: "20.09.2025" },
+  { employeeId: "4", trainingId: "1", status: "valid" as const, completedDate: "01.07.2024", expiryDate: "01.07.2026" },
+  { employeeId: "4", trainingId: "2", status: "expiring" as const, completedDate: "15.10.2023", expiryDate: "15.10.2025" },
+  { employeeId: "5", trainingId: "3", status: "valid" as const, completedDate: "20.01.2024", expiryDate: "20.01.2026" },
+  { employeeId: "5", trainingId: "5", status: "valid" as const, completedDate: "01.06.2024", expiryDate: "01.06.2027" },
+  { employeeId: "5", trainingId: "6", status: "valid" as const, completedDate: "10.04.2024", expiryDate: "10.04.2026" },
   { employeeId: "6", trainingId: "1", status: "pending" as const },
-  { employeeId: "6", trainingId: "3", status: "valid" as const, completedDate: "2024-02-28", expiryDate: "2026-02-28" },
-  { employeeId: "7", trainingId: "3", status: "expired" as const, completedDate: "2022-12-01", expiryDate: "2024-12-01" },
-  { employeeId: "7", trainingId: "5", status: "valid" as const, completedDate: "2024-05-20", expiryDate: "2027-05-20" },
-  { employeeId: "8", trainingId: "3", status: "valid" as const, completedDate: "2024-03-15", expiryDate: "2026-03-15" },
-  { employeeId: "8", trainingId: "7", status: "valid" as const, completedDate: "2024-01-10", expiryDate: "2025-01-10" },
+  { employeeId: "6", trainingId: "3", status: "valid" as const, completedDate: "28.02.2024", expiryDate: "28.02.2026" },
+  { employeeId: "7", trainingId: "3", status: "expired" as const, completedDate: "01.12.2022", expiryDate: "01.12.2024" },
+  { employeeId: "7", trainingId: "5", status: "valid" as const, completedDate: "20.05.2024", expiryDate: "20.05.2027" },
+  { employeeId: "8", trainingId: "3", status: "valid" as const, completedDate: "15.03.2024", expiryDate: "15.03.2026" },
+  { employeeId: "8", trainingId: "7", status: "valid" as const, completedDate: "10.01.2024", expiryDate: "10.01.2025" },
 ];
 
 export default function TrainingMatrixPage() {
   return (
     <div className="space-y-6" data-testid="page-training-matrix">
       <div>
-        <h1 className="text-2xl font-semibold">Training Matrix</h1>
+        <h1 className="text-2xl font-semibold">Unterweisungs-Matrix</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Track employee trainings, certifications, and their validity status
+          Mitarbeiter-Unterweisungen, Zertifizierungen und deren Gültigkeitsstatus verfolgen
         </p>
       </div>
 
@@ -62,7 +62,7 @@ export default function TrainingMatrixPage() {
         employees={mockEmployees}
         trainings={mockTrainings}
         employeeTrainings={mockEmployeeTrainings}
-        onCellClick={(empId, trainingId) => console.log(`Edit training: Employee ${empId}, Training ${trainingId}`)}
+        onCellClick={(empId, trainingId) => console.log(`Unterweisung bearbeiten: Mitarbeiter ${empId}, Unterweisung ${trainingId}`)}
       />
     </div>
   );

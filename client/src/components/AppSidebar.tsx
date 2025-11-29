@@ -32,7 +32,7 @@ const mainNavItems = [
     icon: LayoutDashboard,
   },
   {
-    title: "Employees",
+    title: "Mitarbeiter",
     url: "/employees",
     icon: Users,
   },
@@ -50,12 +50,12 @@ const mainNavItems = [
 
 const matrixNavItems = [
   {
-    title: "Skill Matrix",
+    title: "Qualifikations-Matrix",
     url: "/matrix/skills",
     icon: Grid3X3,
   },
   {
-    title: "Training Matrix",
+    title: "Unterweisungs-Matrix",
     url: "/matrix/trainings",
     icon: GraduationCap,
   },
@@ -63,26 +63,26 @@ const matrixNavItems = [
 
 const adminNavItems = [
   {
-    title: "Cost Centers",
+    title: "Kostenstellen",
     url: "/cost-centers",
     icon: Building2,
   },
   {
-    title: "Bulk Assignment",
+    title: "Schnellzuweisung",
     url: "/bulk-assign",
     icon: Sparkles,
-    badge: "New",
+    badge: "Neu",
   },
 ];
 
 const settingsNavItems = [
   {
-    title: "Settings",
+    title: "Einstellungen",
     url: "/settings",
     icon: Settings,
   },
   {
-    title: "Help",
+    title: "Hilfe",
     url: "/help",
     icon: HelpCircle,
   },
@@ -105,13 +105,13 @@ export function AppSidebar() {
           </div>
           <div>
             <h1 className="font-semibold text-sm">QualifyPro</h1>
-            <p className="text-[10px] text-muted-foreground">Qualification Management</p>
+            <p className="text-[10px] text-muted-foreground">Qualifikationsmanagement</p>
           </div>
         </Link>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Main</SidebarGroupLabel>
+          <SidebarGroupLabel>Hauptmenü</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {mainNavItems.map((item) => (
@@ -129,7 +129,7 @@ export function AppSidebar() {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Matrix Views</SidebarGroupLabel>
+          <SidebarGroupLabel>Matrix-Ansichten</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {matrixNavItems.map((item) => (
@@ -147,7 +147,7 @@ export function AppSidebar() {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Administration</SidebarGroupLabel>
+          <SidebarGroupLabel>Verwaltung</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {adminNavItems.map((item) => (

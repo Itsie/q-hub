@@ -36,9 +36,9 @@ export function FitIndicator({ percentage, showLabel = true, size = "default" }:
   );
 
   const getStatus = () => {
-    if (percentage >= 80) return "Fully Qualified";
-    if (percentage >= 60) return "Partially Qualified";
-    return "Not Qualified";
+    if (percentage >= 80) return "Voll qualifiziert";
+    if (percentage >= 60) return "Teilweise qualifiziert";
+    return "Nicht qualifiziert";
   };
 
   return (
@@ -52,7 +52,7 @@ export function FitIndicator({ percentage, showLabel = true, size = "default" }:
         </div>
       </TooltipTrigger>
       <TooltipContent>
-        <p>Qualification Fit: {percentage}%</p>
+        <p>Qualifikations-Fit: {percentage}%</p>
         <p className="text-xs text-muted-foreground">{getStatus()}</p>
       </TooltipContent>
     </Tooltip>

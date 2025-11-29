@@ -37,104 +37,104 @@ import { Separator } from "@/components/ui/separator";
 const mockSkills = [
   {
     id: "1",
-    name: "Forklift Operation",
-    description: "Certified operation of industrial forklifts including loading, unloading, and safe maneuvering in warehouse environments.",
-    category: "Logistics",
+    name: "Gabelstapler-Bedienung",
+    description: "Zertifizierte Bedienung von Gabelstaplern einschließlich Be- und Entladen sowie sicheres Manövrieren in Lagerumgebungen.",
+    category: "Logistik",
     validityMonths: 24,
     isGlobal: true,
     levels: [
-      { id: "1", name: "Beginner", sortOrder: 1 },
-      { id: "2", name: "Basic", sortOrder: 2 },
-      { id: "3", name: "Intermediate", sortOrder: 3 },
-      { id: "4", name: "Advanced", sortOrder: 4 },
-      { id: "5", name: "Expert", sortOrder: 5 },
+      { id: "1", name: "Anfänger", sortOrder: 1 },
+      { id: "2", name: "Grundkenntnisse", sortOrder: 2 },
+      { id: "3", name: "Fortgeschritten", sortOrder: 3 },
+      { id: "4", name: "Erfahren", sortOrder: 4 },
+      { id: "5", name: "Experte", sortOrder: 5 },
     ],
     employeeCount: 89,
   },
   {
     id: "2",
-    name: "First Aid",
-    description: "Basic first aid and emergency response skills including CPR, wound care, and emergency protocols.",
-    category: "Safety",
+    name: "Erste Hilfe",
+    description: "Grundlegende Erste-Hilfe-Kenntnisse einschließlich HLW, Wundversorgung und Notfallprotokolle.",
+    category: "Sicherheit",
     validityMonths: 12,
     isGlobal: true,
     levels: [
-      { id: "1", name: "Basic", sortOrder: 1 },
-      { id: "2", name: "Certified", sortOrder: 2 },
-      { id: "3", name: "Advanced", sortOrder: 3 },
+      { id: "1", name: "Grundkenntnisse", sortOrder: 1 },
+      { id: "2", name: "Zertifiziert", sortOrder: 2 },
+      { id: "3", name: "Fortgeschritten", sortOrder: 3 },
     ],
     employeeCount: 156,
   },
   {
     id: "3",
-    name: "Hazardous Materials",
-    description: "Handling, storage, and transportation of hazardous materials according to safety regulations.",
-    category: "Safety",
+    name: "Gefahrstoffe",
+    description: "Handhabung, Lagerung und Transport von Gefahrstoffen gemäß Sicherheitsvorschriften.",
+    category: "Sicherheit",
     validityMonths: 12,
     isGlobal: true,
     levels: [
-      { id: "1", name: "Awareness", sortOrder: 1 },
-      { id: "2", name: "Operations", sortOrder: 2 },
-      { id: "3", name: "Technician", sortOrder: 3 },
-      { id: "4", name: "Specialist", sortOrder: 4 },
+      { id: "1", name: "Sensibilisierung", sortOrder: 1 },
+      { id: "2", name: "Betrieblich", sortOrder: 2 },
+      { id: "3", name: "Techniker", sortOrder: 3 },
+      { id: "4", name: "Spezialist", sortOrder: 4 },
     ],
     employeeCount: 42,
   },
   {
     id: "4",
-    name: "Quality Control",
-    description: "Quality assurance and control procedures for manufacturing and production processes.",
-    category: "Production",
+    name: "Qualitätskontrolle",
+    description: "Qualitätssicherungs- und Kontrollverfahren für Fertigungs- und Produktionsprozesse.",
+    category: "Produktion",
     isGlobal: true,
     levels: [
-      { id: "1", name: "Level 1", sortOrder: 1 },
-      { id: "2", name: "Level 2", sortOrder: 2 },
-      { id: "3", name: "Level 3", sortOrder: 3 },
-      { id: "4", name: "Level 4", sortOrder: 4 },
-      { id: "5", name: "Level 5", sortOrder: 5 },
+      { id: "1", name: "Stufe 1", sortOrder: 1 },
+      { id: "2", name: "Stufe 2", sortOrder: 2 },
+      { id: "3", name: "Stufe 3", sortOrder: 3 },
+      { id: "4", name: "Stufe 4", sortOrder: 4 },
+      { id: "5", name: "Stufe 5", sortOrder: 5 },
     ],
     employeeCount: 67,
   },
   {
     id: "5",
-    name: "SAP Operations",
-    description: "Enterprise resource planning system operation and management.",
+    name: "SAP-Bedienung",
+    description: "Bedienung und Verwaltung des Enterprise-Resource-Planning-Systems.",
     category: "IT",
     isGlobal: true,
     levels: [
-      { id: "1", name: "User", sortOrder: 1 },
-      { id: "2", name: "Power User", sortOrder: 2 },
+      { id: "1", name: "Anwender", sortOrder: 1 },
+      { id: "2", name: "Power-User", sortOrder: 2 },
       { id: "3", name: "Administrator", sortOrder: 3 },
     ],
     employeeCount: 34,
   },
   {
     id: "6",
-    name: "Welding",
-    description: "Metal welding techniques including MIG, TIG, and arc welding.",
-    category: "Production",
+    name: "Schweißen",
+    description: "Metallschweißtechniken einschließlich MIG, TIG und Lichtbogenschweißen.",
+    category: "Produktion",
     validityMonths: 36,
     isGlobal: false,
     levels: [
-      { id: "1", name: "Apprentice", sortOrder: 1 },
-      { id: "2", name: "Journeyman", sortOrder: 2 },
-      { id: "3", name: "Master", sortOrder: 3 },
+      { id: "1", name: "Lehrling", sortOrder: 1 },
+      { id: "2", name: "Geselle", sortOrder: 2 },
+      { id: "3", name: "Meister", sortOrder: 3 },
     ],
     employeeCount: 28,
   },
 ];
 
-const categories = ["All", "Logistics", "Safety", "Production", "IT"];
+const categories = ["Alle", "Logistik", "Sicherheit", "Produktion", "IT"];
 
 export default function Skills() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedCategory, setSelectedCategory] = useState("Alle");
   const [selectedSkill, setSelectedSkill] = useState<typeof mockSkills[0] | null>(null);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
   const filteredSkills = mockSkills.filter((skill) => {
     const matchesSearch = skill.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = selectedCategory === "All" || skill.category === selectedCategory;
+    const matchesCategory = selectedCategory === "Alle" || skill.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
@@ -147,14 +147,14 @@ export default function Skills() {
     <div className="space-y-6" data-testid="page-skills">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Skill Catalog</h1>
+          <h1 className="text-2xl font-semibold">Skill-Katalog</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Manage organizational skills and qualifications
+            Qualifikationen und Skills der Organisation verwalten
           </p>
         </div>
         <Button onClick={() => setIsCreateDialogOpen(true)} data-testid="button-create-skill">
           <Plus className="h-4 w-4 mr-2" />
-          Create Skill
+          Skill erstellen
         </Button>
       </div>
 
@@ -167,7 +167,7 @@ export default function Skills() {
             onClick={() => setSelectedCategory(cat)}
           >
             {cat}
-            {cat !== "All" && categoryCounts[cat] && (
+            {cat !== "Alle" && categoryCounts[cat] && (
               <span className="ml-1.5 text-[10px] opacity-70">({categoryCounts[cat]})</span>
             )}
           </Badge>
@@ -178,7 +178,7 @@ export default function Skills() {
         <div className="relative flex-1 min-w-[200px] max-w-md">
           <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search skills..."
+            placeholder="Skills suchen..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-8"
@@ -186,7 +186,7 @@ export default function Skills() {
           />
         </div>
         <Badge variant="secondary" className="text-xs">
-          {filteredSkills.length} skills
+          {filteredSkills.length} Skills
         </Badge>
       </div>
 
@@ -195,7 +195,7 @@ export default function Skills() {
           <SkillCard
             key={skill.id}
             {...skill}
-            onEdit={() => console.log("Edit skill:", skill.id)}
+            onEdit={() => console.log("Skill bearbeiten:", skill.id)}
             onClick={() => setSelectedSkill(skill)}
           />
         ))}
@@ -219,7 +219,7 @@ export default function Skills() {
                       {selectedSkill.isGlobal ? (
                         <Badge variant="secondary" className="text-xs">Global</Badge>
                       ) : (
-                        <Badge variant="outline" className="text-xs">Cost Center Specific</Badge>
+                        <Badge variant="outline" className="text-xs">Kostenstellenspezifisch</Badge>
                       )}
                     </div>
                   </div>
@@ -236,7 +236,7 @@ export default function Skills() {
                 <div>
                   <h4 className="text-sm font-medium mb-3 flex items-center gap-2">
                     <Star className="h-4 w-4 text-yellow-500" />
-                    Level Definitions
+                    Level-Definitionen
                   </h4>
                   <div className="space-y-2">
                     {selectedSkill.levels.map((level, idx) => (
@@ -260,11 +260,11 @@ export default function Skills() {
                 <div className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Users className="h-4 w-4" />
-                    <span>{selectedSkill.employeeCount} employees have this skill</span>
+                    <span>{selectedSkill.employeeCount} Mitarbeiter haben diesen Skill</span>
                   </div>
                   {selectedSkill.validityMonths && (
                     <Badge variant="outline" className="text-xs">
-                      Validity: {selectedSkill.validityMonths} months
+                      Gültigkeit: {selectedSkill.validityMonths} Monate
                     </Badge>
                   )}
                 </div>
@@ -272,10 +272,10 @@ export default function Skills() {
 
               <DialogFooter>
                 <Button variant="outline" onClick={() => setSelectedSkill(null)}>
-                  Close
+                  Schließen
                 </Button>
                 <Button>
-                  Edit Skill
+                  Skill bearbeiten
                 </Button>
               </DialogFooter>
             </>
@@ -286,54 +286,54 @@ export default function Skills() {
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Create New Skill</DialogTitle>
+            <DialogTitle>Neuen Skill erstellen</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="skill-name">Skill Name</Label>
-              <Input id="skill-name" placeholder="Enter skill name" data-testid="input-skill-name" />
+              <Label htmlFor="skill-name">Skill-Name</Label>
+              <Input id="skill-name" placeholder="Skill-Name eingeben" data-testid="input-skill-name" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="skill-category">Category</Label>
+              <Label htmlFor="skill-category">Kategorie</Label>
               <Select>
                 <SelectTrigger data-testid="select-skill-category">
-                  <SelectValue placeholder="Select category" />
+                  <SelectValue placeholder="Kategorie auswählen" />
                 </SelectTrigger>
                 <SelectContent>
-                  {categories.filter(c => c !== "All").map((cat) => (
+                  {categories.filter(c => c !== "Alle").map((cat) => (
                     <SelectItem key={cat} value={cat}>{cat}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="skill-description">Description</Label>
+              <Label htmlFor="skill-description">Beschreibung</Label>
               <Textarea
                 id="skill-description"
-                placeholder="Describe the skill..."
+                placeholder="Skill beschreiben..."
                 className="resize-none"
                 data-testid="textarea-skill-description"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="skill-validity">Validity Period (months)</Label>
+              <Label htmlFor="skill-validity">Gültigkeitsdauer (Monate)</Label>
               <Input
                 id="skill-validity"
                 type="number"
-                placeholder="Leave empty for no expiry"
+                placeholder="Leer lassen für unbegrenzte Gültigkeit"
                 data-testid="input-skill-validity"
               />
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
-              Cancel
+              Abbrechen
             </Button>
             <Button onClick={() => {
-              console.log("Create skill");
+              console.log("Skill erstellen");
               setIsCreateDialogOpen(false);
             }}>
-              Create Skill
+              Skill erstellen
             </Button>
           </DialogFooter>
         </DialogContent>

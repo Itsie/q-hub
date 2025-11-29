@@ -11,32 +11,32 @@ interface StatusBadgeProps {
 
 const statusConfig: Record<Status, { label: string; className: string; icon: typeof CheckCircle2 }> = {
   valid: {
-    label: "Valid",
+    label: "Gültig",
     className: "bg-green-500/20 text-green-400 border-green-500/30",
     icon: CheckCircle2,
   },
   expiring: {
-    label: "Expiring Soon",
+    label: "Bald ablaufend",
     className: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
     icon: Clock,
   },
   expired: {
-    label: "Expired",
+    label: "Abgelaufen",
     className: "bg-red-500/20 text-red-400 border-red-500/30",
     icon: XCircle,
   },
   pending: {
-    label: "Pending",
+    label: "Ausstehend",
     className: "bg-blue-500/20 text-blue-400 border-blue-500/30",
     icon: Clock,
   },
   verified: {
-    label: "Verified",
+    label: "Bestätigt",
     className: "bg-green-500/20 text-green-400 border-green-500/30",
     icon: CheckCircle2,
   },
   "self-reported": {
-    label: "Self-Reported",
+    label: "Selbsteinschätzung",
     className: "bg-orange-500/20 text-orange-400 border-orange-500/30",
     icon: AlertCircle,
   },

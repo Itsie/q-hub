@@ -52,6 +52,13 @@ const statusColors = {
   pending: "text-blue-400",
 };
 
+const statusLabels = {
+  valid: "Gültig",
+  expiring: "Bald ablaufend",
+  expired: "Abgelaufen",
+  pending: "Ausstehend",
+};
+
 export function TrainingMatrix({
   employees,
   trainings,
@@ -88,16 +95,16 @@ export function TrainingMatrix({
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <CardTitle className="text-lg font-semibold">Training Matrix</CardTitle>
+              <CardTitle className="text-lg font-semibold">Unterweisungs-Matrix</CardTitle>
               <p className="text-xs text-muted-foreground mt-1">
-                Overview of employee trainings and certifications
+                Übersicht der Mitarbeiter-Unterweisungen und Zertifizierungen
               </p>
             </div>
             <div className="flex items-center gap-2">
               <div className="relative">
                 <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  placeholder="Search employees..."
+                  placeholder="Mitarbeiter suchen..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-8 w-48"
@@ -112,19 +119,19 @@ export function TrainingMatrix({
           <div className="flex flex-wrap gap-3">
             <Badge variant="outline" className="bg-green-500/10 text-green-400 border-green-500/30">
               <CheckCircle2 className="h-3 w-3 mr-1" />
-              {statusCounts.valid} Valid
+              {statusCounts.valid} Gültig
             </Badge>
             <Badge variant="outline" className="bg-yellow-500/10 text-yellow-400 border-yellow-500/30">
               <Clock className="h-3 w-3 mr-1" />
-              {statusCounts.expiring} Expiring Soon
+              {statusCounts.expiring} Bald ablaufend
             </Badge>
             <Badge variant="outline" className="bg-red-500/10 text-red-400 border-red-500/30">
               <XCircle className="h-3 w-3 mr-1" />
-              {statusCounts.expired} Expired
+              {statusCounts.expired} Abgelaufen
             </Badge>
             <Badge variant="outline" className="bg-blue-500/10 text-blue-400 border-blue-500/30">
               <AlertCircle className="h-3 w-3 mr-1" />
-              {statusCounts.pending} Pending
+              {statusCounts.pending} Ausstehend
             </Badge>
           </div>
         </div>
@@ -137,7 +144,7 @@ export function TrainingMatrix({
                 <tr className="border-b bg-muted/50">
                   <th className="sticky left-0 z-20 bg-muted/95 backdrop-blur-sm p-3 text-left min-w-[200px]">
                     <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                      Employee
+                      Mitarbeiter
                     </span>
                   </th>
                   {trainings.map((training) => (
@@ -204,12 +211,12 @@ export function TrainingMatrix({
                               </TooltipTrigger>
                               <TooltipContent>
                                 <div className="text-xs">
-                                  <p className="font-medium capitalize">{trainingStatus.status}</p>
+                                  <p className="font-medium">{statusLabels[trainingStatus.status]}</p>
                                   {trainingStatus.completedDate && (
-                                    <p>Completed: {trainingStatus.completedDate}</p>
+                                    <p>Abgeschlossen: {trainingStatus.completedDate}</p>
                                   )}
                                   {trainingStatus.expiryDate && (
-                                    <p>Expires: {trainingStatus.expiryDate}</p>
+                                    <p>Ablauf: {trainingStatus.expiryDate}</p>
                                   )}
                                 </div>
                               </TooltipContent>

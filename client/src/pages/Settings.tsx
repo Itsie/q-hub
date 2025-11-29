@@ -32,9 +32,9 @@ export default function Settings() {
   return (
     <div className="space-y-6" data-testid="page-settings">
       <div>
-        <h1 className="text-2xl font-semibold">Settings</h1>
+        <h1 className="text-2xl font-semibold">Einstellungen</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Manage your account and application preferences
+          Konto- und Anwendungseinstellungen verwalten
         </p>
       </div>
 
@@ -44,39 +44,39 @@ export default function Settings() {
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
                 <User className="h-4 w-4" />
-                Profile Settings
+                Profileinstellungen
               </CardTitle>
               <CardDescription>
-                Update your personal information
+                Persönliche Informationen aktualisieren
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="first-name">First Name</Label>
+                  <Label htmlFor="first-name">Vorname</Label>
                   <Input id="first-name" defaultValue="Admin" />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="last-name">Last Name</Label>
-                  <Input id="last-name" defaultValue="User" />
+                  <Label htmlFor="last-name">Nachname</Label>
+                  <Input id="last-name" defaultValue="Benutzer" />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" defaultValue="admin@company.com" />
+                <Label htmlFor="email">E-Mail</Label>
+                <Input id="email" type="email" defaultValue="admin@firma.de" />
               </div>
               <div className="space-y-2">
-                <Label>Role</Label>
+                <Label>Rolle</Label>
                 <div className="flex items-center gap-2">
-                  <Badge variant="secondary">HR Admin</Badge>
+                  <Badge variant="secondary">HR-Administrator</Badge>
                   <span className="text-xs text-muted-foreground">
-                    Contact IT to change your role
+                    Kontaktieren Sie die IT, um Ihre Rolle zu ändern
                   </span>
                 </div>
               </div>
               <Button className="mt-2">
                 <Save className="h-4 w-4 mr-2" />
-                Save Changes
+                Änderungen speichern
               </Button>
             </CardContent>
           </Card>
@@ -85,18 +85,18 @@ export default function Settings() {
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
                 <Bell className="h-4 w-4" />
-                Notifications
+                Benachrichtigungen
               </CardTitle>
               <CardDescription>
-                Configure how you receive notifications
+                Konfigurieren Sie, wie Sie Benachrichtigungen erhalten
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium">Expiring Trainings</p>
+                  <p className="text-sm font-medium">Ablaufende Unterweisungen</p>
                   <p className="text-xs text-muted-foreground">
-                    Get notified when trainings are about to expire
+                    Benachrichtigung bei bald ablaufenden Unterweisungen
                   </p>
                 </div>
                 <Switch defaultChecked />
@@ -104,9 +104,9 @@ export default function Settings() {
               <Separator />
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium">New Skill Assignments</p>
+                  <p className="text-sm font-medium">Neue Skill-Zuweisungen</p>
                   <p className="text-xs text-muted-foreground">
-                    Notifications for bulk skill assignments
+                    Benachrichtigungen für Schnellzuweisungen
                   </p>
                 </div>
                 <Switch defaultChecked />
@@ -114,9 +114,9 @@ export default function Settings() {
               <Separator />
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium">Self-Assessment Requests</p>
+                  <p className="text-sm font-medium">Selbsteinschätzungs-Anfragen</p>
                   <p className="text-xs text-muted-foreground">
-                    When employees submit skill assessments
+                    Wenn Mitarbeiter Skill-Einschätzungen einreichen
                   </p>
                 </div>
                 <Switch defaultChecked />
@@ -124,9 +124,9 @@ export default function Settings() {
               <Separator />
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium">Weekly Summary</p>
+                  <p className="text-sm font-medium">Wochenzusammenfassung</p>
                   <p className="text-xs text-muted-foreground">
-                    Receive a weekly qualification summary email
+                    Wöchentliche Qualifikations-Übersicht per E-Mail
                   </p>
                 </div>
                 <Switch />
@@ -138,33 +138,33 @@ export default function Settings() {
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
                 <Shield className="h-4 w-4" />
-                Security
+                Sicherheit
               </CardTitle>
               <CardDescription>
-                Manage your security settings
+                Sicherheitseinstellungen verwalten
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label>Change Password</Label>
+                <Label>Passwort ändern</Label>
                 <div className="flex gap-2">
-                  <Input type="password" placeholder="Current password" />
-                  <Input type="password" placeholder="New password" />
+                  <Input type="password" placeholder="Aktuelles Passwort" />
+                  <Input type="password" placeholder="Neues Passwort" />
                   <Button variant="outline">
                     <Key className="h-4 w-4 mr-2" />
-                    Update
+                    Aktualisieren
                   </Button>
                 </div>
               </div>
               <Separator />
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium">Two-Factor Authentication</p>
+                  <p className="text-sm font-medium">Zwei-Faktor-Authentifizierung</p>
                   <p className="text-xs text-muted-foreground">
-                    Add an extra layer of security
+                    Zusätzliche Sicherheitsebene hinzufügen
                   </p>
                 </div>
-                <Button variant="outline" size="sm">Enable</Button>
+                <Button variant="outline" size="sm">Aktivieren</Button>
               </div>
             </CardContent>
           </Card>
@@ -175,15 +175,15 @@ export default function Settings() {
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
                 <Palette className="h-4 w-4" />
-                Appearance
+                Erscheinungsbild
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium">Theme</p>
+                  <p className="text-sm font-medium">Design</p>
                   <p className="text-xs text-muted-foreground">
-                    {theme === "dark" ? "Dark mode" : "Light mode"}
+                    {theme === "dark" ? "Dunkelmodus" : "Hellmodus"}
                   </p>
                 </div>
                 <ThemeToggle />
@@ -195,33 +195,33 @@ export default function Settings() {
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
                 <Globe className="h-4 w-4" />
-                Language & Region
+                Sprache & Region
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label>Language</Label>
-                <Select defaultValue="en">
+                <Label>Sprache</Label>
+                <Select defaultValue="de">
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="en">English</SelectItem>
                     <SelectItem value="de">Deutsch</SelectItem>
-                    <SelectItem value="fr">Fran\u00e7ais</SelectItem>
+                    <SelectItem value="en">English</SelectItem>
+                    <SelectItem value="fr">Français</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Date Format</Label>
+                <Label>Datumsformat</Label>
                 <Select defaultValue="eu">
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="eu">DD.MM.YYYY</SelectItem>
-                    <SelectItem value="us">MM/DD/YYYY</SelectItem>
-                    <SelectItem value="iso">YYYY-MM-DD</SelectItem>
+                    <SelectItem value="eu">TT.MM.JJJJ</SelectItem>
+                    <SelectItem value="us">MM/TT/JJJJ</SelectItem>
+                    <SelectItem value="iso">JJJJ-MM-TT</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -232,18 +232,18 @@ export default function Settings() {
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
                 <Database className="h-4 w-4" />
-                Data & Export
+                Daten & Export
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <Button variant="outline" className="w-full justify-start">
-                Export Employee Data
+                Mitarbeiterdaten exportieren
               </Button>
               <Button variant="outline" className="w-full justify-start">
-                Export Skill Matrix
+                Qualifikations-Matrix exportieren
               </Button>
               <Button variant="outline" className="w-full justify-start">
-                Export Training Report
+                Unterweisungsbericht exportieren
               </Button>
             </CardContent>
           </Card>

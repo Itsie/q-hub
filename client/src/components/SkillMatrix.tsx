@@ -80,16 +80,16 @@ export function SkillMatrix({
       <CardHeader className="pb-3">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="text-lg font-semibold">Qualifications Matrix</CardTitle>
+            <CardTitle className="text-lg font-semibold">Qualifikations-Matrix</CardTitle>
             <p className="text-xs text-muted-foreground mt-1">
-              {filteredEmployees.length} Employees | {filteredSkills.length} Qualifications
+              {filteredEmployees.length} Mitarbeiter | {filteredSkills.length} Qualifikationen
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
               <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search employees..."
+                placeholder="Mitarbeiter suchen..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-8 w-48"
@@ -99,10 +99,10 @@ export function SkillMatrix({
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
               <SelectTrigger className="w-40" data-testid="select-category">
                 <Filter className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Category" />
+                <SelectValue placeholder="Kategorie" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Categories</SelectItem>
+                <SelectItem value="all">Alle Kategorien</SelectItem>
                 {categories.map((cat) => (
                   <SelectItem key={cat} value={cat}>
                     {cat}
@@ -124,7 +124,7 @@ export function SkillMatrix({
                 <tr className="border-b bg-muted/50">
                   <th className="sticky left-0 z-20 bg-muted/95 backdrop-blur-sm p-3 text-left min-w-[200px]">
                     <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                      Employee
+                      Mitarbeiter
                     </span>
                   </th>
                   {filteredSkills.map((skill) => (

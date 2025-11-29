@@ -27,24 +27,24 @@ const mockStats = {
 
 // todo: remove mock functionality
 const mockExpiringTrainings = [
-  { id: "1", employee: { firstName: "Marcus", lastName: "Bergmann" }, training: "Forklift Safety", expiresIn: 5 },
-  { id: "2", employee: { firstName: "Elena", lastName: "Richter" }, training: "First Aid", expiresIn: 12 },
-  { id: "3", employee: { firstName: "David", lastName: "Fischer" }, training: "Hazmat Handling", expiresIn: 18 },
+  { id: "1", employee: { firstName: "Marcus", lastName: "Bergmann" }, training: "Gabelstapler-Schulung", expiresIn: 5 },
+  { id: "2", employee: { firstName: "Elena", lastName: "Richter" }, training: "Erste Hilfe", expiresIn: 12 },
+  { id: "3", employee: { firstName: "David", lastName: "Fischer" }, training: "Gefahrgut-Unterweisung", expiresIn: 18 },
 ];
 
 // todo: remove mock functionality
 const mockRecentActivities = [
-  { id: "1", type: "skill_added", employee: "Julia Wagner", skill: "Inventory Management", level: 4, time: "2 hours ago" },
-  { id: "2", type: "training_completed", employee: "Stefan Baumann", training: "Fire Safety", time: "4 hours ago" },
-  { id: "3", type: "skillset_assigned", employee: "Lisa Kramer", skillset: "Warehouse Operator", time: "1 day ago" },
+  { id: "1", type: "skill_added", employee: "Julia Wagner", skill: "Lagerverwaltung", level: 4, time: "vor 2 Stunden" },
+  { id: "2", type: "training_completed", employee: "Stefan Baumann", training: "Brandschutz", time: "vor 4 Stunden" },
+  { id: "3", type: "skillset_assigned", employee: "Lisa Kramer", skillset: "Lagerist", time: "vor 1 Tag" },
 ];
 
 // todo: remove mock functionality
 const mockTopSkills = [
-  { id: "1", name: "Forklift Operation", employees: 89, percentage: 36 },
-  { id: "2", name: "First Aid", employees: 156, percentage: 63 },
-  { id: "3", name: "Safety Protocols", employees: 198, percentage: 80 },
-  { id: "4", name: "Inventory Management", employees: 67, percentage: 27 },
+  { id: "1", name: "Gabelstapler", employees: 89, percentage: 36 },
+  { id: "2", name: "Erste Hilfe", employees: 156, percentage: 63 },
+  { id: "3", name: "Arbeitssicherheit", employees: 198, percentage: 80 },
+  { id: "4", name: "Lagerverwaltung", employees: 67, percentage: 27 },
 ];
 
 export default function Dashboard() {
@@ -53,37 +53,37 @@ export default function Dashboard() {
       <div>
         <h1 className="text-2xl font-semibold">Dashboard</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Overview of your organization's qualifications
+          Übersicht der Qualifikationen in Ihrer Organisation
         </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          title="Total Employees"
+          title="Mitarbeiter gesamt"
           value={mockStats.totalEmployees}
-          subtitle="Across 12 cost centers"
+          subtitle="In 12 Kostenstellen"
           icon={Users}
           trend={{ value: 5.2, isPositive: true }}
           color="primary"
         />
         <StatCard
-          title="Active Skills"
+          title="Aktive Skills"
           value={mockStats.activeSkills}
-          subtitle="In skill catalog"
+          subtitle="Im Skill-Katalog"
           icon={Award}
           color="success"
         />
         <StatCard
           title="Skillsets"
           value={mockStats.skillsets}
-          subtitle="Role profiles defined"
+          subtitle="Tätigkeitsprofile definiert"
           icon={Layers}
           color="default"
         />
         <StatCard
-          title="Pending Trainings"
+          title="Ausstehende Unterweisungen"
           value={mockStats.pendingTrainings}
-          subtitle="Require attention"
+          subtitle="Erfordern Aufmerksamkeit"
           icon={GraduationCap}
           color="warning"
         />
@@ -95,15 +95,15 @@ export default function Dashboard() {
             <div>
               <CardTitle className="text-sm font-medium flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 text-yellow-500" />
-                Expiring Trainings
+                Ablaufende Unterweisungen
               </CardTitle>
               <p className="text-xs text-muted-foreground mt-1">
-                Trainings expiring within 30 days
+                Unterweisungen, die in 30 Tagen ablaufen
               </p>
             </div>
             <Link href="/matrix/trainings">
               <Button variant="ghost" size="sm" data-testid="link-view-all-trainings">
-                View All
+                Alle anzeigen
                 <ChevronRight className="h-4 w-4 ml-1" />
               </Button>
             </Link>
@@ -138,7 +138,7 @@ export default function Dashboard() {
                       }`}
                     >
                       <Clock className="h-3 w-3 mr-1" />
-                      {item.expiresIn} days
+                      {item.expiresIn} Tage
                     </Badge>
                   </div>
                 </div>
@@ -154,7 +154,7 @@ export default function Dashboard() {
               Top Skills
             </CardTitle>
             <p className="text-xs text-muted-foreground mt-1">
-              Most common qualifications
+              Häufigste Qualifikationen
             </p>
           </CardHeader>
           <CardContent>
@@ -164,7 +164,7 @@ export default function Dashboard() {
                   <div className="flex items-center justify-between text-sm mb-1">
                     <span className="font-medium truncate">{skill.name}</span>
                     <span className="text-xs text-muted-foreground">
-                      {skill.employees} employees
+                      {skill.employees} Mitarbeiter
                     </span>
                   </div>
                   <div className="h-2 rounded-full bg-muted overflow-hidden">
@@ -182,7 +182,7 @@ export default function Dashboard() {
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium">Recent Activity</CardTitle>
+          <CardTitle className="text-sm font-medium">Letzte Aktivitäten</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
@@ -212,20 +212,20 @@ export default function Dashboard() {
                       <span className="font-medium">{activity.employee}</span>
                       {activity.type === "skill_added" && (
                         <>
-                          {" "}received skill{" "}
-                          <span className="font-medium">{activity.skill}</span>
+                          {" "}hat Skill{" "}
+                          <span className="font-medium">{activity.skill}</span> erhalten
                         </>
                       )}
                       {activity.type === "training_completed" && (
                         <>
-                          {" "}completed{" "}
-                          <span className="font-medium">{activity.training}</span>
+                          {" "}hat{" "}
+                          <span className="font-medium">{activity.training}</span> abgeschlossen
                         </>
                       )}
                       {activity.type === "skillset_assigned" && (
                         <>
-                          {" "}was assigned to{" "}
-                          <span className="font-medium">{activity.skillset}</span>
+                          {" "}wurde{" "}
+                          <span className="font-medium">{activity.skillset}</span> zugewiesen
                         </>
                       )}
                     </p>

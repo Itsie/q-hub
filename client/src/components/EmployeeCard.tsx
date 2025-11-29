@@ -71,7 +71,7 @@ export function EmployeeCard({
                 ))}
                 {skills.length > 4 && (
                   <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                    +{skills.length - 4} more
+                    +{skills.length - 4} weitere
                   </Badge>
                 )}
               </div>

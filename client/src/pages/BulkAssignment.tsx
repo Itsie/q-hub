@@ -29,42 +29,42 @@ import { useToast } from "@/hooks/use-toast";
 
 // todo: remove mock functionality
 const mockEmployees = [
-  { id: "1", firstName: "Marcus", lastName: "Bergmann", personnelNumber: "120001", costCenter: "Logistics" },
-  { id: "2", firstName: "Elena", lastName: "Richter", personnelNumber: "120002", costCenter: "Logistics" },
-  { id: "3", firstName: "David", lastName: "Fischer", personnelNumber: "120003", costCenter: "Production" },
-  { id: "4", firstName: "Julia", lastName: "Wagner", personnelNumber: "120004", costCenter: "Logistics" },
-  { id: "5", firstName: "Stefan", lastName: "Baumann", personnelNumber: "120005", costCenter: "Production" },
-  { id: "6", firstName: "Lisa", lastName: "Kramer", personnelNumber: "120006", costCenter: "Logistics" },
+  { id: "1", firstName: "Marcus", lastName: "Bergmann", personnelNumber: "120001", costCenter: "Logistik" },
+  { id: "2", firstName: "Elena", lastName: "Richter", personnelNumber: "120002", costCenter: "Logistik" },
+  { id: "3", firstName: "David", lastName: "Fischer", personnelNumber: "120003", costCenter: "Produktion" },
+  { id: "4", firstName: "Julia", lastName: "Wagner", personnelNumber: "120004", costCenter: "Logistik" },
+  { id: "5", firstName: "Stefan", lastName: "Baumann", personnelNumber: "120005", costCenter: "Produktion" },
+  { id: "6", firstName: "Lisa", lastName: "Kramer", personnelNumber: "120006", costCenter: "Logistik" },
 ];
 
 // todo: remove mock functionality
 const mockSkills = [
-  { id: "1", name: "Forklift Operation", category: "Logistics", maxLevel: 5 },
-  { id: "2", name: "First Aid", category: "Safety", maxLevel: 5 },
-  { id: "3", name: "Hazardous Materials", category: "Safety", maxLevel: 5 },
-  { id: "4", name: "IT Systems", category: "IT", maxLevel: 5 },
-  { id: "5", name: "Inventory Management", category: "Logistics", maxLevel: 5 },
-  { id: "6", name: "Packaging", category: "Logistics", maxLevel: 5 },
+  { id: "1", name: "Gabelstapler-Bedienung", category: "Logistik", maxLevel: 5 },
+  { id: "2", name: "Erste Hilfe", category: "Sicherheit", maxLevel: 5 },
+  { id: "3", name: "Gefahrstoffe", category: "Sicherheit", maxLevel: 5 },
+  { id: "4", name: "IT-Systeme", category: "IT", maxLevel: 5 },
+  { id: "5", name: "Lagerverwaltung", category: "Logistik", maxLevel: 5 },
+  { id: "6", name: "Verpackung", category: "Logistik", maxLevel: 5 },
 ];
 
 // todo: remove mock functionality
 const mockTrainings = [
-  { id: "1", name: "Forklift Safety Training", category: "Safety", validityMonths: 24 },
-  { id: "2", name: "First Aid Certification", category: "Safety", validityMonths: 12 },
-  { id: "3", name: "Fire Safety Training", category: "Safety", validityMonths: 12 },
-  { id: "4", name: "Hazmat Handling", category: "Compliance", validityMonths: 24 },
-  { id: "5", name: "GDPR Awareness", category: "Compliance", validityMonths: 12 },
+  { id: "1", name: "Gabelstapler-Schulung", category: "Sicherheit", validityMonths: 24 },
+  { id: "2", name: "Erste-Hilfe-Zertifizierung", category: "Sicherheit", validityMonths: 12 },
+  { id: "3", name: "Brandschutz-Schulung", category: "Sicherheit", validityMonths: 12 },
+  { id: "4", name: "Gefahrgut-Unterweisung", category: "Compliance", validityMonths: 24 },
+  { id: "5", name: "DSGVO-Schulung", category: "Compliance", validityMonths: 12 },
 ];
 
 // todo: remove mock functionality
 const mockSkillsets = [
-  { id: "1", name: "Warehouse Operator", skills: 8 },
-  { id: "2", name: "Production Technician", skills: 6 },
-  { id: "3", name: "Driver", skills: 5 },
-  { id: "4", name: "IT Support Specialist", skills: 7 },
+  { id: "1", name: "Lagerist", skills: 8 },
+  { id: "2", name: "Produktionsmitarbeiter", skills: 6 },
+  { id: "3", name: "Fahrer", skills: 5 },
+  { id: "4", name: "IT-Support-Spezialist", skills: 7 },
 ];
 
-const categories = ["Logistics", "Safety", "IT", "Compliance"];
+const categories = ["Logistik", "Sicherheit", "IT", "Compliance"];
 
 export default function BulkAssignment() {
   const { toast } = useToast();
@@ -108,8 +108,8 @@ export default function BulkAssignment() {
   const handleAssignTraining = () => {
     if (selectedTraining && selectedEmployeesForTraining.size > 0) {
       toast({
-        title: "Training Assigned",
-        description: `Training assigned to ${selectedEmployeesForTraining.size} employees.`,
+        title: "Unterweisung zugewiesen",
+        description: `Unterweisung wurde ${selectedEmployeesForTraining.size} Mitarbeiter(n) zugewiesen.`,
       });
       setSelectedEmployeesForTraining(new Set());
       setSelectedTraining("");
@@ -119,8 +119,8 @@ export default function BulkAssignment() {
   const handleAssignSkillset = () => {
     if (selectedSkillset && selectedEmployeesForSkillset.size > 0) {
       toast({
-        title: "Skillset Assigned",
-        description: `Skillset assigned to ${selectedEmployeesForSkillset.size} employees.`,
+        title: "Skillset zugewiesen",
+        description: `Skillset wurde ${selectedEmployeesForSkillset.size} Mitarbeiter(n) zugewiesen.`,
       });
       setSelectedEmployeesForSkillset(new Set());
       setSelectedSkillset("");
@@ -130,9 +130,9 @@ export default function BulkAssignment() {
   return (
     <div className="space-y-6" data-testid="page-bulk-assignment">
       <div>
-        <h1 className="text-2xl font-semibold">Bulk Assignment</h1>
+        <h1 className="text-2xl font-semibold">Schnellzuweisung</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Quickly assign skills, trainings, or skillsets to multiple employees at once
+          Skills, Unterweisungen oder Skillsets schnell mehreren Mitarbeitern zuweisen
         </p>
       </div>
 
@@ -144,7 +144,7 @@ export default function BulkAssignment() {
           </TabsTrigger>
           <TabsTrigger value="trainings" className="flex items-center gap-1.5">
             <GraduationCap className="h-4 w-4" />
-            Trainings
+            Unterweisungen
           </TabsTrigger>
           <TabsTrigger value="skillsets" className="flex items-center gap-1.5">
             <Layers className="h-4 w-4" />
@@ -159,8 +159,8 @@ export default function BulkAssignment() {
             categories={categories}
             onAssign={(employees, skills) => {
               toast({
-                title: "Skills Assigned",
-                description: `${skills.length} skill(s) assigned to ${employees.length} employee(s).`,
+                title: "Skills zugewiesen",
+                description: `${skills.length} Skill(s) wurden ${employees.length} Mitarbeiter(n) zugewiesen.`,
               });
             }}
           />
@@ -173,7 +173,7 @@ export default function BulkAssignment() {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <GraduationCap className="h-4 w-4 text-muted-foreground" />
-                    <CardTitle className="text-sm font-medium">Select Training</CardTitle>
+                    <CardTitle className="text-sm font-medium">Unterweisung auswählen</CardTitle>
                   </div>
                 </div>
               </CardHeader>
@@ -181,7 +181,7 @@ export default function BulkAssignment() {
                 <div className="relative">
                   <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
-                    placeholder="Search trainings..."
+                    placeholder="Unterweisungen suchen..."
                     value={trainingSearchTerm}
                     onChange={(e) => setTrainingSearchTerm(e.target.value)}
                     className="pl-8"
@@ -208,7 +208,7 @@ export default function BulkAssignment() {
                             </Badge>
                             <span className="text-[10px] text-muted-foreground flex items-center gap-1">
                               <Calendar className="h-2.5 w-2.5" />
-                              {training.validityMonths} months
+                              {training.validityMonths} Monate
                             </span>
                           </div>
                         </div>
@@ -227,10 +227,10 @@ export default function BulkAssignment() {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Users className="h-4 w-4 text-muted-foreground" />
-                    <CardTitle className="text-sm font-medium">Select Employees</CardTitle>
+                    <CardTitle className="text-sm font-medium">Mitarbeiter auswählen</CardTitle>
                   </div>
                   <Badge variant="secondary" className="text-xs">
-                    {selectedEmployeesForTraining.size} selected
+                    {selectedEmployeesForTraining.size} ausgewählt
                   </Badge>
                 </div>
               </CardHeader>
@@ -238,7 +238,7 @@ export default function BulkAssignment() {
                 <div className="relative">
                   <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
-                    placeholder="Search employees..."
+                    placeholder="Mitarbeiter suchen..."
                     value={employeeSearchTerm}
                     onChange={(e) => setEmployeeSearchTerm(e.target.value)}
                     className="pl-8"
@@ -280,7 +280,7 @@ export default function BulkAssignment() {
                     disabled={!selectedTraining || selectedEmployeesForTraining.size === 0}
                   >
                     <Check className="h-4 w-4 mr-2" />
-                    Assign Training
+                    Unterweisung zuweisen
                   </Button>
                 </div>
               </CardContent>
@@ -295,7 +295,7 @@ export default function BulkAssignment() {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Layers className="h-4 w-4 text-muted-foreground" />
-                    <CardTitle className="text-sm font-medium">Select Skillset</CardTitle>
+                    <CardTitle className="text-sm font-medium">Skillset auswählen</CardTitle>
                   </div>
                 </div>
               </CardHeader>
@@ -303,7 +303,7 @@ export default function BulkAssignment() {
                 <div className="relative">
                   <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
-                    placeholder="Search skillsets..."
+                    placeholder="Skillsets suchen..."
                     value={skillsetSearchTerm}
                     onChange={(e) => setSkillsetSearchTerm(e.target.value)}
                     className="pl-8"
@@ -325,7 +325,7 @@ export default function BulkAssignment() {
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate">{skillset.name}</p>
                           <p className="text-[10px] text-muted-foreground">
-                            {skillset.skills} skills
+                            {skillset.skills} Skills
                           </p>
                         </div>
                         {selectedSkillset === skillset.id && (
@@ -343,10 +343,10 @@ export default function BulkAssignment() {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Users className="h-4 w-4 text-muted-foreground" />
-                    <CardTitle className="text-sm font-medium">Select Employees</CardTitle>
+                    <CardTitle className="text-sm font-medium">Mitarbeiter auswählen</CardTitle>
                   </div>
                   <Badge variant="secondary" className="text-xs">
-                    {selectedEmployeesForSkillset.size} selected
+                    {selectedEmployeesForSkillset.size} ausgewählt
                   </Badge>
                 </div>
               </CardHeader>
@@ -387,7 +387,7 @@ export default function BulkAssignment() {
                     disabled={!selectedSkillset || selectedEmployeesForSkillset.size === 0}
                   >
                     <Check className="h-4 w-4 mr-2" />
-                    Assign Skillset
+                    Skillset zuweisen
                   </Button>
                 </div>
               </CardContent>

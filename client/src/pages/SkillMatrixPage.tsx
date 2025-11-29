@@ -2,34 +2,34 @@ import { SkillMatrix } from "@/components/SkillMatrix";
 
 // todo: remove mock functionality
 const mockEmployees = [
-  { id: "1", firstName: "Marcus", lastName: "Bergmann", personnelNumber: "120001", costCenter: "Logistics" },
-  { id: "2", firstName: "Elena", lastName: "Richter", personnelNumber: "120002", costCenter: "Logistics" },
-  { id: "3", firstName: "David", lastName: "Fischer", personnelNumber: "120003", costCenter: "Production" },
-  { id: "4", firstName: "Julia", lastName: "Wagner", personnelNumber: "120004", costCenter: "Logistics" },
-  { id: "5", firstName: "Stefan", lastName: "Baumann", personnelNumber: "120005", costCenter: "Production" },
-  { id: "6", firstName: "Lisa", lastName: "Kramer", personnelNumber: "120006", costCenter: "Logistics" },
-  { id: "7", firstName: "Peter", lastName: "Hoffmann", personnelNumber: "120007", costCenter: "Production" },
+  { id: "1", firstName: "Marcus", lastName: "Bergmann", personnelNumber: "120001", costCenter: "Logistik" },
+  { id: "2", firstName: "Elena", lastName: "Richter", personnelNumber: "120002", costCenter: "Logistik" },
+  { id: "3", firstName: "David", lastName: "Fischer", personnelNumber: "120003", costCenter: "Produktion" },
+  { id: "4", firstName: "Julia", lastName: "Wagner", personnelNumber: "120004", costCenter: "Logistik" },
+  { id: "5", firstName: "Stefan", lastName: "Baumann", personnelNumber: "120005", costCenter: "Produktion" },
+  { id: "6", firstName: "Lisa", lastName: "Kramer", personnelNumber: "120006", costCenter: "Logistik" },
+  { id: "7", firstName: "Peter", lastName: "Hoffmann", personnelNumber: "120007", costCenter: "Produktion" },
   { id: "8", firstName: "Sarah", lastName: "Neumann", personnelNumber: "120008", costCenter: "IT" },
   { id: "9", firstName: "Michael", lastName: "Weber", personnelNumber: "120009", costCenter: "IT" },
-  { id: "10", firstName: "Sandra", lastName: "Mueller", personnelNumber: "120010", costCenter: "Logistics" },
+  { id: "10", firstName: "Sandra", lastName: "Mueller", personnelNumber: "120010", costCenter: "Logistik" },
 ];
 
 // todo: remove mock functionality
 const mockSkills = [
-  { id: "1", name: "Forklift", category: "Logistics" },
-  { id: "2", name: "Commissioning", category: "Logistics" },
-  { id: "3", name: "First Aid", category: "Safety" },
-  { id: "4", name: "Hazardous", category: "Safety" },
-  { id: "5", name: "Leadership", category: "Management" },
-  { id: "6", name: "Welding", category: "Production" },
-  { id: "7", name: "IT Systems", category: "IT" },
-  { id: "8", name: "Packaging", category: "Logistics" },
-  { id: "9", name: "Inventory", category: "Logistics" },
-  { id: "10", name: "Assembly", category: "Production" },
-  { id: "11", name: "Warehouse", category: "Logistics" },
-  { id: "12", name: "Cross-Docking", category: "Logistics" },
-  { id: "13", name: "Reach Truck", category: "Logistics" },
-  { id: "14", name: "Order Picker", category: "Logistics" },
+  { id: "1", name: "Gabelstapler", category: "Logistik" },
+  { id: "2", name: "Kommissionierung", category: "Logistik" },
+  { id: "3", name: "Erste Hilfe", category: "Sicherheit" },
+  { id: "4", name: "Gefahrstoffe", category: "Sicherheit" },
+  { id: "5", name: "Führung", category: "Management" },
+  { id: "6", name: "Schweißen", category: "Produktion" },
+  { id: "7", name: "IT-Systeme", category: "IT" },
+  { id: "8", name: "Verpackung", category: "Logistik" },
+  { id: "9", name: "Lagerverwaltung", category: "Logistik" },
+  { id: "10", name: "Montage", category: "Produktion" },
+  { id: "11", name: "Lagerarbeit", category: "Logistik" },
+  { id: "12", name: "Cross-Docking", category: "Logistik" },
+  { id: "13", name: "Schubmast", category: "Logistik" },
+  { id: "14", name: "Kommissionierer", category: "Logistik" },
   { id: "15", name: "RFID", category: "IT" },
 ];
 
@@ -65,15 +65,15 @@ const mockEmployeeSkills = [
   { employeeId: "10", skillId: "13", level: 3, maxLevel: 5 },
 ];
 
-const categories = ["Logistics", "Safety", "Production", "IT", "Management"];
+const categories = ["Logistik", "Sicherheit", "Produktion", "IT", "Management"];
 
 export default function SkillMatrixPage() {
   return (
     <div className="space-y-6" data-testid="page-skill-matrix">
       <div>
-        <h1 className="text-2xl font-semibold">Skill Matrix</h1>
+        <h1 className="text-2xl font-semibold">Qualifikations-Matrix</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          View and compare employee skills across the organization
+          Mitarbeiter-Skills in der Organisation vergleichen und anzeigen
         </p>
       </div>
 
@@ -82,7 +82,7 @@ export default function SkillMatrixPage() {
         skills={mockSkills}
         employeeSkills={mockEmployeeSkills}
         categories={categories}
-        onCellClick={(empId, skillId) => console.log(`Edit skill: Employee ${empId}, Skill ${skillId}`)}
+        onCellClick={(empId, skillId) => console.log(`Skill bearbeiten: Mitarbeiter ${empId}, Skill ${skillId}`)}
       />
     </div>
   );

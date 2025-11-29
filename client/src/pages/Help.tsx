@@ -25,54 +25,54 @@ import {
 
 const faqItems = [
   {
-    question: "How do I add a new skill to an employee?",
-    answer: "Navigate to the Employees page, click on an employee card, then go to the 'Skills' tab. Click 'Add Skill' to assign a new skill with a specific level. You can also use the Bulk Assignment feature to add skills to multiple employees at once.",
+    question: "Wie füge ich einem Mitarbeiter einen neuen Skill hinzu?",
+    answer: "Navigieren Sie zur Mitarbeiter-Seite, klicken Sie auf eine Mitarbeiterkarte und wechseln Sie zum Tab 'Skills'. Klicken Sie auf 'Skill hinzufügen', um einen neuen Skill mit einer bestimmten Stufe zuzuweisen. Sie können auch die Schnellzuweisung nutzen, um Skills mehreren Mitarbeitern gleichzeitig zuzuweisen.",
   },
   {
-    question: "What's the difference between Skills and Skillsets?",
-    answer: "Skills are individual qualifications (e.g., 'Forklift Operation', 'First Aid'). Skillsets are collections of skills that define a role or activity profile (e.g., 'Warehouse Operator' which might require multiple skills). Employees can have individual skills and be assigned to skillsets.",
+    question: "Was ist der Unterschied zwischen Skills und Skillsets?",
+    answer: "Skills sind einzelne Qualifikationen (z.B. 'Gabelstapler-Bedienung', 'Erste Hilfe'). Skillsets sind Sammlungen von Skills, die eine Rolle oder ein Tätigkeitsprofil definieren (z.B. 'Lagerist', der mehrere Skills erfordert). Mitarbeiter können einzelne Skills haben und Skillsets zugewiesen bekommen.",
   },
   {
-    question: "How does the qualification fit percentage work?",
-    answer: "The fit percentage compares an employee's actual skills (IST) against the required skills in their assigned skillset (SOLL). A skill is 'fulfilled' if the employee's level meets or exceeds the minimum required level. The percentage shows how many requirements are met.",
+    question: "Wie funktioniert der Qualifikations-Fit in Prozent?",
+    answer: "Der Fit-Prozentsatz vergleicht die tatsächlichen Skills eines Mitarbeiters (IST) mit den erforderlichen Skills im zugewiesenen Skillset (SOLL). Ein Skill gilt als 'erfüllt', wenn die Stufe des Mitarbeiters die Mindestanforderung erreicht oder überschreitet. Der Prozentsatz zeigt, wie viele Anforderungen erfüllt sind.",
   },
   {
-    question: "What do the training status colors mean?",
-    answer: "Green (Valid): Training is current and not expiring soon. Yellow (Expiring): Training will expire within 30 days. Red (Expired): Training has already expired. Blue (Pending): Training has been assigned but not yet completed.",
+    question: "Was bedeuten die Unterweisungs-Statusfarben?",
+    answer: "Grün (Gültig): Unterweisung ist aktuell und läuft nicht bald ab. Gelb (Bald ablaufend): Unterweisung läuft innerhalb von 30 Tagen ab. Rot (Abgelaufen): Unterweisung ist bereits abgelaufen. Blau (Ausstehend): Unterweisung wurde zugewiesen, aber noch nicht abgeschlossen.",
   },
   {
-    question: "How do I bulk assign trainings to employees?",
-    answer: "Go to the Bulk Assignment page, select the 'Trainings' tab. Choose a training from the list, select the employees you want to assign it to, and click 'Assign Training'. All selected employees will receive the training record.",
+    question: "Wie weise ich Unterweisungen mehreren Mitarbeitern zu?",
+    answer: "Gehen Sie zur Schnellzuweisungs-Seite und wählen Sie den Tab 'Unterweisungen'. Wählen Sie eine Unterweisung aus der Liste, markieren Sie die gewünschten Mitarbeiter und klicken Sie auf 'Unterweisung zuweisen'. Alle ausgewählten Mitarbeiter erhalten den Unterweisungseintrag.",
   },
   {
-    question: "What's the difference between VERIFIED and SELF_REPORTED skills?",
-    answer: "SELF_REPORTED skills are ones the employee has claimed themselves. VERIFIED skills have been confirmed by a manager or HR. Only verified skills are typically counted for official qualification checks and compliance requirements.",
+    question: "Was ist der Unterschied zwischen BESTÄTIGT und SELBSTEINSCHÄTZUNG?",
+    answer: "SELBSTEINSCHÄTZUNG-Skills wurden vom Mitarbeiter selbst angegeben. BESTÄTIGT-Skills wurden von einem Vorgesetzten oder der Personalabteilung verifiziert. Nur bestätigte Skills werden typischerweise für offizielle Qualifikationsprüfungen und Compliance-Anforderungen gezählt.",
   },
 ];
 
 const quickLinks = [
-  { title: "Skill Catalog", description: "Browse and manage all skills", icon: Award, href: "/skills" },
-  { title: "Employee Directory", description: "Find and manage employees", icon: Users, href: "/employees" },
-  { title: "Skillset Templates", description: "Define role profiles", icon: Layers, href: "/skillsets" },
-  { title: "Skill Matrix", description: "Overview of qualifications", icon: Grid3X3, href: "/matrix/skills" },
-  { title: "Training Matrix", description: "Track certifications", icon: GraduationCap, href: "/matrix/trainings" },
-  { title: "Bulk Assignment", description: "Mass updates", icon: Sparkles, href: "/bulk-assign" },
+  { title: "Skill-Katalog", description: "Skills durchsuchen und verwalten", icon: Award, href: "/skills" },
+  { title: "Mitarbeiterverzeichnis", description: "Mitarbeiter finden und verwalten", icon: Users, href: "/employees" },
+  { title: "Skillset-Vorlagen", description: "Tätigkeitsprofile definieren", icon: Layers, href: "/skillsets" },
+  { title: "Qualifikations-Matrix", description: "Übersicht der Qualifikationen", icon: Grid3X3, href: "/matrix/skills" },
+  { title: "Unterweisungs-Matrix", description: "Zertifizierungen verfolgen", icon: GraduationCap, href: "/matrix/trainings" },
+  { title: "Schnellzuweisung", description: "Massenaktualisierungen", icon: Sparkles, href: "/bulk-assign" },
 ];
 
 export default function Help() {
   return (
     <div className="space-y-6" data-testid="page-help">
       <div>
-        <h1 className="text-2xl font-semibold">Help Center</h1>
+        <h1 className="text-2xl font-semibold">Hilfe-Center</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Find answers and learn how to use QualifyPro
+          Antworten finden und lernen, wie Sie QualifyPro nutzen
         </p>
       </div>
 
       <div className="relative max-w-xl">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          placeholder="Search for help topics..."
+          placeholder="Nach Hilfethemen suchen..."
           className="pl-9"
           data-testid="input-search-help"
         />
@@ -84,7 +84,7 @@ export default function Help() {
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
                 <HelpCircle className="h-4 w-4" />
-                Frequently Asked Questions
+                Häufig gestellte Fragen
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -107,7 +107,7 @@ export default function Help() {
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
                 <BookOpen className="h-4 w-4" />
-                Quick Links
+                Schnellzugriff
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -133,41 +133,41 @@ export default function Help() {
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
                 <MessageCircle className="h-4 w-4" />
-                Contact Support
+                Support kontaktieren
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                Can't find what you're looking for? Our support team is here to help.
+                Nicht gefunden, was Sie suchen? Unser Support-Team hilft Ihnen gerne.
               </p>
               <Button className="w-full">
                 <Mail className="h-4 w-4 mr-2" />
-                Contact Support
+                Support kontaktieren
               </Button>
               <div className="text-center text-xs text-muted-foreground">
-                Average response time: 2-4 hours
+                Durchschnittliche Antwortzeit: 2-4 Stunden
               </div>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Resources</CardTitle>
+              <CardTitle className="text-base">Ressourcen</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               <Button variant="outline" className="w-full justify-start">
                 <BookOpen className="h-4 w-4 mr-2" />
-                User Guide
+                Benutzerhandbuch
                 <ExternalLink className="h-3 w-3 ml-auto" />
               </Button>
               <Button variant="outline" className="w-full justify-start">
                 <BookOpen className="h-4 w-4 mr-2" />
-                Video Tutorials
+                Video-Tutorials
                 <ExternalLink className="h-3 w-3 ml-auto" />
               </Button>
               <Button variant="outline" className="w-full justify-start">
                 <BookOpen className="h-4 w-4 mr-2" />
-                API Documentation
+                API-Dokumentation
                 <ExternalLink className="h-3 w-3 ml-auto" />
               </Button>
             </CardContent>
@@ -175,15 +175,15 @@ export default function Help() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">System Status</CardTitle>
+              <CardTitle className="text-base">Systemstatus</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="flex items-center gap-2">
                 <div className="h-2.5 w-2.5 rounded-full bg-green-500" />
-                <span className="text-sm">All systems operational</span>
+                <span className="text-sm">Alle Systeme funktionsfähig</span>
               </div>
               <p className="text-xs text-muted-foreground mt-2">
-                Last checked: Just now
+                Zuletzt geprüft: Gerade eben
               </p>
             </CardContent>
           </Card>

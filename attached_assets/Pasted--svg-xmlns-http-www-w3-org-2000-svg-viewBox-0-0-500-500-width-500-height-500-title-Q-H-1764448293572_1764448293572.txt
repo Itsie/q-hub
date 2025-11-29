@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500">
+  <title>Q-Hub Qualifikationsmanagement Logo</title>
+  <defs>
+    <style>
+      .cls-1 { fill: #003366; } /* Dunkelblau */
+      .cls-2 { fill: #ffffff; } /* Weiß */
+    </style>
+  </defs>
+  <g id="gears_compass">
+    <path class="cls-1" d="M250,150 c-55.2,0-100,44.8-100,100 s44.8,100,100,100 s100-44.8,100-100 S305.2,150,250,150 z M250,330 c-44.1,0-80-35.9-80-80 s35.9-80,80-80 s80,35.9,80,80 S294.1,330,250,330 z"/>
+    <path class="cls-1" d="M250,180 L250,140"/>
+    <path class="cls-1" d="M320,180 L340,150"/>
+    <path class="cls-1" d="M320,320 L340,350"/>
+    <path class="cls-1" d="M250,320 L250,360"/>
+    <path class="cls-1" d="M180,320 L160,350"/>
+    <path class="cls-1" d="M180,180 L160,150"/>
+    <path class="cls-1" d="M150,250 L120,250"/>
+    <path class="cls-1" d="M350,250 L380,250"/>
+    <path class="cls-1" d="M250,125 a15,15,0,1,1,15-15 a15,15,0,0,1,-15,15 z"/>
+    <path class="cls-1" d="M375,125 a15,15,0,1,1,15-15 a15,15,0,0,1,-15,15 z"/>
+    <path class="cls-1" d="M435,180 a15,15,0,1,1,15-15 a15,15,0,0,1,-15,15 z"/>
+    <path class="cls-1" d="M435,320 a15,15,0,1,1,15-15 a15,15,0,0,1,-15,15 z"/>
+    <path class="cls-1" d="M375,375 a15,15,0,1,1,15-15 a15,15,0,0,1,-15,15 z"/>
+    <path class="cls-1" d="M125,180 a15,15,0,1,1,15-15 a15,15,0,0,1,-15,15 z"/>
+    <path class="cls-1" d="M125,320 a15,15,0,1,1,15-15 a15,15,0,0,1,-15,15 z"/>
+    <path class="cls-1" d="M65,250 a15,15,0,1,1,15-15 a15,15,0,0,1,-15,15 z"/>
+    <path class="cls-2" d="M250,200 L220,280 L300,250 L250,200 z"/>
+    <path class="cls-1" d="M220,280 L280,340 M300,250 L340,300"/>
+  </g>
+  <g id="text_qhub">
+    <path class="cls-1" d="M160,400 c-20,0 -35,10 -35,30 s15,30,35,30 c10,0,20-5,25-15 l10,15 l15,-10 l-10,-15 c5,-5,10,-15,10,-25 c0,-20,-15,-30,-35,-30 z m0,45 c-10,0,-15,-5,-15,-15 s5,-15,15,-15 s15,5,15,15 s-5,15,-15,15 z"/>
+    <path class="cls-1" d="M225,430 h30 v10 h-30 z"/>
+    <path class="cls-1" d="M270,400 h15 v25 h30 v-25 h15 v60 h-15 v-25 h-30 v25 h-15 v-60 z"/>
+    <path class="cls-1" d="M340,435 h15 v25 h25 v-25 h15 v60 h-15 v-25 h-25 v25 h-15 v-60 z"/>
+    <path class="cls-1" d="M400,400 h15 v35 c0,10,5,15,15,15 s15,-5,15,-15 v-35 h15 v60 h-15 v-10 c-5,10,-10,15,-20,15 c-15,0,-25,-10,-25,-25 v-40 z"/>
+  </g>
+  <g id="text_qualifikationsmanagement">
+    <path class="cls-1" d="M100,470 v15 h10 v-15 h-5 v10 h-1 v-10 z"/>
+    <path class="cls-1" d="M120,470 v15 h15 v-15 h-5 v10 h-5 v-10 z"/>
+    <path class="cls-1" d="M145,470 l-5,10 h-5 l5,-10 h-10 l-5,15 h25 l5,-15 z m-3,5 l-2,5 l2,0 z"/>
+    <path class="cls-1" d="M175,470 v15 h10 v-15 h-5 v10 h-1 v-10 z"/>
+    <path class="cls-1" d="M195,470 v15 h5 v-5 h5 v5 h5 v-15 z m5,5 h5 v5 h-5 z"/>
+    <path class="cls-1" d="M220,470 v15 h5 v-5 h5 v5 h5 v-15 z m5,5 h5 v5 h-5 z"/>
+    <path class="cls-1" d="M245,470 v15 h15 v-15 h-5 v10 h-5 v-10 z"/>
+    <path class="cls-1" d="M270,470 v15 h5 v-5 h5 v5 h5 v-15 z m5,5 h5 v5 h-5 z"/>
+    <path class="cls-1" d="M295,470 v15 h5 v-5 h5 v5 h5 v-15 z m5,5 h5 v5 h-5 z"/>
+    <path class="cls-1" d="M320,470 l-5,10 h-5 l5,-10 h-10 l-5,15 h25 l5,-15 z m-3,5 l-2,5 l2,0 z"/>
+    <path class="cls-1" d="M350,470 v15 h5 v-5 h5 v5 h5 v-15 z m5,5 h5 v5 h-5 z"/>
+    <path class="cls-1" d="M375,470 l-5,10 h-5 l5,-10 h-10 l-5,15 h25 l5,-15 z m-3,5 l-2,5 l2,0 z"/>
+    <path class="cls-1" d="M400,470 v15 h15 v-15 h-5 v10 h-5 v-10 z"/>
+    <path class="cls-1" d="M425,470 v15 h15 v-15 h-5 v10 h-5 v-10 z"/>
+  </g>
+</svg>
