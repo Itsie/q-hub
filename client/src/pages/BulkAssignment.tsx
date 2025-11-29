@@ -187,7 +187,7 @@ export default function BulkAssignment() {
                     className="pl-8"
                   />
                 </div>
-                <ScrollArea className="h-[280px] pr-3">
+                <ScrollArea className="h-[calc(100vh-400px)] min-h-[280px] pr-3">
                   <div className="space-y-1">
                     {filteredTrainings.map((training) => (
                       <div
@@ -244,7 +244,7 @@ export default function BulkAssignment() {
                     className="pl-8"
                   />
                 </div>
-                <ScrollArea className="h-[220px] pr-3">
+                <ScrollArea className="h-[calc(100vh-460px)] min-h-[220px] pr-3">
                   <div className="space-y-1">
                     {filteredEmployeesForTraining.map((employee) => (
                       <div
@@ -309,7 +309,7 @@ export default function BulkAssignment() {
                     className="pl-8"
                   />
                 </div>
-                <ScrollArea className="h-[280px] pr-3">
+                <ScrollArea className="h-[calc(100vh-400px)] min-h-[280px] pr-3">
                   <div className="space-y-1">
                     {mockSkillsets.map((skillset) => (
                       <div
@@ -351,7 +351,7 @@ export default function BulkAssignment() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">
-                <ScrollArea className="h-[280px] pr-3">
+                <ScrollArea className="h-[calc(100vh-400px)] min-h-[280px] pr-3">
                   <div className="space-y-1">
                     {mockEmployees.map((employee) => (
                       <div

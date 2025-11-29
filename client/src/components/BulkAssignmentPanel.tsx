@@ -142,7 +142,7 @@ export function BulkAssignmentPanel({
               Alle abwählen
             </Button>
           </div>
-          <ScrollArea className="h-[300px] pr-3">
+          <ScrollArea className="h-[calc(100vh-380px)] min-h-[300px] pr-3">
             <div className="space-y-1">
               {filteredEmployees.map((employee) => (
                 <div
@@ -215,7 +215,7 @@ export function BulkAssignmentPanel({
               </SelectContent>
             </Select>
           </div>
-          <ScrollArea className="h-[240px] pr-3">
+          <ScrollArea className="h-[calc(100vh-440px)] min-h-[240px] pr-3">
             <div className="space-y-1">
               {filteredSkills.map((skill) => {
                 const isSelected = selectedSkills.has(skill.id);
