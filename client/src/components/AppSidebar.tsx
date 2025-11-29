@@ -22,6 +22,7 @@ import {
   Settings,
   HelpCircle,
   Sparkles,
+  Bot,
 } from "lucide-react";
 import { QHubLogo } from "./QHubLogo";
 
@@ -56,6 +57,11 @@ const actionNavItems = [
     title: "Schnellzuweisung",
     url: "/bulk-assign",
     icon: Sparkles,
+  },
+  {
+    title: "KI-Assistent",
+    url: "/ai-assistant",
+    icon: Bot,
   },
 ];
 
