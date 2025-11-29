@@ -14,6 +14,8 @@ import {
   TrendingUp,
   Clock,
   ChevronRight,
+  Building2,
+  UserX,
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -45,6 +47,14 @@ const mockTopSkills = [
   { id: "2", name: "Erste Hilfe", employees: 156, percentage: 63 },
   { id: "3", name: "Arbeitssicherheit", employees: 198, percentage: 80 },
   { id: "4", name: "Lagerverwaltung", employees: 67, percentage: 27 },
+];
+
+// todo: remove mock functionality
+const mockUnmaintainedByCostCenter = [
+  { id: "1", name: "Logistik", number: "100000", totalEmployees: 120, unmaintained: 18, percentage: 15 },
+  { id: "2", name: "Produktion", number: "200000", totalEmployees: 85, unmaintained: 12, percentage: 14 },
+  { id: "3", name: "IT", number: "300000", totalEmployees: 28, unmaintained: 3, percentage: 11 },
+  { id: "4", name: "Verwaltung", number: "400000", totalEmployees: 15, unmaintained: 5, percentage: 33 },
 ];
 
 export default function Dashboard() {
@@ -179,6 +189,61 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+          <div>
+            <CardTitle className="text-sm font-medium flex items-center gap-2">
+              <UserX className="h-4 w-4 text-red-500" />
+              Ungepflegte Mitarbeiter nach Kostenstelle
+            </CardTitle>
+            <p className="text-xs text-muted-foreground mt-1">
+              Mitarbeiter ohne vollständige Qualifikationsdaten
+            </p>
+          </div>
+          <Link href="/cost-centers">
+            <Button variant="ghost" size="sm" data-testid="link-view-cost-centers">
+              Kostenstellen
+              <ChevronRight className="h-4 w-4 ml-1" />
+            </Button>
+          </Link>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {mockUnmaintainedByCostCenter.map((cc) => (
+              <div
+                key={cc.id}
+                className="p-4 rounded-lg border bg-card"
+              >
+                <div className="flex items-center gap-2 mb-3">
+                  <Building2 className="h-4 w-4 text-muted-foreground" />
+                  <span className="font-medium text-sm">{cc.name}</span>
+                  <Badge variant="outline" className="text-[10px] font-mono ml-auto">
+                    {cc.number}
+                  </Badge>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-2xl font-bold text-red-500">{cc.unmaintained}</span>
+                    <span className="text-xs text-muted-foreground">
+                      von {cc.totalEmployees}
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-muted overflow-hidden">
+                    <div
+                      className="h-full bg-red-500 rounded-full transition-all"
+                      style={{ width: `${cc.percentage}%` }}
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {cc.percentage}% ungepflegt
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader className="pb-2">
