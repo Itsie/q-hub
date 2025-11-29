@@ -1,71 +1,35 @@
 interface QHubLogoProps {
   className?: string;
-  size?: "sm" | "md" | "lg";
+  showText?: boolean;
 }
 
-export function QHubLogo({ className = "", size = "md" }: QHubLogoProps) {
-  const sizeClasses = {
-    sm: "h-6 w-6",
-    md: "h-8 w-8",
-    lg: "h-12 w-12",
-  };
+export function QHubLogo({ className = "", showText = true }: QHubLogoProps) {
+  if (showText) {
+    return (
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 150" className={className}>
+        <g transform="translate(20, 25) scale(0.8)">
+          <path fill="#001e50" opacity="0.9" d="M50,0 L100,25 L50,50 L0,25 Z"/>
+          <path fill="#001e50" d="M0,25 L50,50 L50,100 L0,75 Z"/>
+          <path fill="#001e50" opacity="0.8" d="M50,50 L100,25 L100,65 L80,75 L80,60 L50,75 Z"/>
+          <path fill="#ccff00" d="M50,75 L80,60 L80,90 L50,105 Z"/>
+          <path fill="#ccff00" opacity="0.7" d="M80,60 L110,45 L110,75 L80,90 Z"/>
+          <path fill="#ccff00" opacity="0.5" d="M50,75 L80,60 L110,45 L80,60 Z"/>
+        </g>
+        <text x="130" y="75" fontSize="55" fill="#001e50" fontFamily="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" fontWeight="700">Q-Hub</text>
+        <text x="132" y="105" fontSize="16" fill="#6c757d" fontFamily="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" fontWeight="400" letterSpacing="1px">QUALIFICATION MANAGEMENT</text>
+      </svg>
+    );
+  }
 
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="100 100 300 300"
-      className={`${sizeClasses[size]} ${className}`}
-    >
-      <g id="gears_compass">
-        <path
-          className="fill-primary"
-          d="M250,150 c-55.2,0-100,44.8-100,100 s44.8,100,100,100 s100-44.8,100-100 S305.2,150,250,150 z M250,330 c-44.1,0-80-35.9-80-80 s35.9-80,80-80 s80,35.9,80,80 S294.1,330,250,330 z"
-        />
-        <path className="fill-primary" d="M250,180 L250,140" />
-        <path className="fill-primary" d="M320,180 L340,150" />
-        <path className="fill-primary" d="M320,320 L340,350" />
-        <path className="fill-primary" d="M250,320 L250,360" />
-        <path className="fill-primary" d="M180,320 L160,350" />
-        <path className="fill-primary" d="M180,180 L160,150" />
-        <path className="fill-primary" d="M150,250 L120,250" />
-        <path className="fill-primary" d="M350,250 L380,250" />
-        <path
-          className="fill-primary"
-          d="M250,125 a15,15,0,1,1,15-15 a15,15,0,0,1,-15,15 z"
-        />
-        <path
-          className="fill-primary"
-          d="M375,125 a15,15,0,1,1,15-15 a15,15,0,0,1,-15,15 z"
-        />
-        <path
-          className="fill-primary"
-          d="M435,180 a15,15,0,1,1,15-15 a15,15,0,0,1,-15,15 z"
-        />
-        <path
-          className="fill-primary"
-          d="M435,320 a15,15,0,1,1,15-15 a15,15,0,0,1,-15,15 z"
-        />
-        <path
-          className="fill-primary"
-          d="M375,375 a15,15,0,1,1,15-15 a15,15,0,0,1,-15,15 z"
-        />
-        <path
-          className="fill-primary"
-          d="M125,180 a15,15,0,1,1,15-15 a15,15,0,0,1,-15,15 z"
-        />
-        <path
-          className="fill-primary"
-          d="M125,320 a15,15,0,1,1,15-15 a15,15,0,0,1,-15,15 z"
-        />
-        <path
-          className="fill-primary"
-          d="M65,250 a15,15,0,1,1,15-15 a15,15,0,0,1,-15,15 z"
-        />
-        <path
-          className="fill-primary-foreground"
-          d="M250,200 L220,280 L300,250 L250,200 z"
-        />
-        <path className="fill-primary" d="M220,280 L280,340 M300,250 L340,300" />
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" className={className}>
+      <g transform="translate(10, 10)">
+        <path fill="#001e50" opacity="0.9" d="M50,0 L100,25 L50,50 L0,25 Z"/>
+        <path fill="#001e50" d="M0,25 L50,50 L50,100 L0,75 Z"/>
+        <path fill="#001e50" opacity="0.8" d="M50,50 L100,25 L100,65 L80,75 L80,60 L50,75 Z"/>
+        <path fill="#ccff00" d="M50,75 L80,60 L80,90 L50,105 Z"/>
+        <path fill="#ccff00" opacity="0.7" d="M80,60 L110,45 L110,75 L80,90 Z"/>
+        <path fill="#ccff00" opacity="0.5" d="M50,75 L80,60 L110,45 L80,60 Z"/>
       </g>
     </svg>
   );
