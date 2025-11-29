@@ -143,8 +143,8 @@ export default function Dashboard() {
                       variant="outline"
                       className={`text-xs ${
                         item.expiresIn <= 7
-                          ? "bg-red-500/10 text-red-400 border-red-500/30"
-                          : "bg-yellow-500/10 text-yellow-400 border-yellow-500/30"
+                          ? "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/30"
+                          : "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/30"
                       }`}
                     >
                       <Clock className="h-3 w-3 mr-1" />

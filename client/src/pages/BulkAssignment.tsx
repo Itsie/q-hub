@@ -198,7 +198,7 @@ export default function BulkAssignment() {
                         onClick={() => setSelectedTraining(training.id)}
                       >
                         <div className="h-8 w-8 rounded-md bg-cyan-500/10 flex items-center justify-center">
-                          <GraduationCap className="h-4 w-4 text-cyan-400" />
+                          <GraduationCap className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate">{training.name}</p>
@@ -320,7 +320,7 @@ export default function BulkAssignment() {
                         onClick={() => setSelectedSkillset(skillset.id)}
                       >
                         <div className="h-8 w-8 rounded-md bg-purple-500/10 flex items-center justify-center">
-                          <Layers className="h-4 w-4 text-purple-400" />
+                          <Layers className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate">{skillset.name}</p>

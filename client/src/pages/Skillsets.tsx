@@ -170,7 +170,7 @@ export default function Skillsets() {
               <DialogHeader>
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-md bg-purple-500/10">
-                    <Layers className="h-5 w-5 text-purple-400" />
+                    <Layers className="h-5 w-5 text-purple-600 dark:text-purple-400" />
                   </div>
                   <div>
                     <DialogTitle className="flex items-center gap-2">

@@ -36,7 +36,7 @@ export function SkillsetCard({
       <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2 p-4">
         <div className="flex items-center gap-2 min-w-0">
           <div className="p-2 rounded-md bg-purple-500/10">
-            <Layers className="h-4 w-4 text-purple-400" />
+            <Layers className="h-4 w-4 text-purple-600 dark:text-purple-400" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">

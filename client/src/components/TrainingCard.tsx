@@ -18,9 +18,9 @@ interface TrainingCardProps {
 }
 
 const priorityColors = {
-  high: "bg-red-500/20 text-red-400 border-red-500/30",
-  medium: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
-  low: "bg-green-500/20 text-green-400 border-green-500/30",
+  high: "bg-red-500/20 text-red-700 dark:text-red-400 border-red-500/30",
+  medium: "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 border-yellow-500/30",
+  low: "bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30",
 };
 
 export function TrainingCard({
@@ -43,7 +43,7 @@ export function TrainingCard({
       <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2 p-4">
         <div className="flex items-center gap-2 min-w-0">
           <div className="p-2 rounded-md bg-cyan-500/10">
-            <GraduationCap className="h-4 w-4 text-cyan-400" />
+            <GraduationCap className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
           </div>
           <div className="min-w-0">
             <p className="font-medium truncate">{name}</p>

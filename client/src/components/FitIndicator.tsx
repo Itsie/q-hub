@@ -8,9 +8,9 @@ interface FitIndicatorProps {
 
 export function FitIndicator({ percentage, showLabel = true, size = "default" }: FitIndicatorProps) {
   const getColor = () => {
-    if (percentage >= 80) return { bg: "bg-green-500", text: "text-green-400" };
-    if (percentage >= 60) return { bg: "bg-yellow-500", text: "text-yellow-400" };
-    return { bg: "bg-red-500", text: "text-red-400" };
+    if (percentage >= 80) return { bg: "bg-green-500", text: "text-green-700 dark:text-green-400" };
+    if (percentage >= 60) return { bg: "bg-yellow-500", text: "text-yellow-700 dark:text-yellow-400" };
+    return { bg: "bg-red-500", text: "text-red-700 dark:text-red-400" };
   };
 
   const sizeClasses = {

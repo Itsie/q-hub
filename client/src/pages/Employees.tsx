@@ -283,7 +283,7 @@ export default function Employees() {
                           className="flex items-center justify-between p-3 rounded-lg bg-muted/30"
                         >
                           <div className="flex items-center gap-3">
-                            <Layers className="h-4 w-4 text-purple-400" />
+                            <Layers className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                             <span className="font-medium text-sm">{skillset.name}</span>
                           </div>
                           <FitIndicator percentage={skillset.fit} size="sm" showLabel={false} />
@@ -307,7 +307,7 @@ export default function Employees() {
                           className="flex items-center justify-between p-3 rounded-lg bg-muted/30"
                         >
                           <div className="flex items-center gap-3">
-                            <GraduationCap className="h-4 w-4 text-cyan-400" />
+                            <GraduationCap className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
                             <span className="font-medium text-sm">{training.name}</span>
                           </div>
                           <StatusBadge status={training.status} />
