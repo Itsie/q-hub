@@ -1,0 +1,359 @@
+Du bist ein erfahrener Enterprise-Architekt, UX-/UI-Designer und Datenmodell-Experte. 
+Plane ein umfassendes Qualifikations-Management-System für ein großes Unternehmen mit folgenden Zielsetzungen:
+
+- Tätigkeitsbeschreibungen (Skillsets) abbilden
+- diese über Skills strukturieren
+- individuelle Skills auf Mitarbeiterebene erfassen
+- Soll-Ist-Vergleiche ermöglichen
+- Governance, Versionierung, Katalogverwaltung und Datenqualität sicherstellen
+- Kostenstellenstruktur als organisatorische Basis nutzen
+- saubere API-Anbindung für externe Systeme ermöglichen
+- klare Trennung „Können“, „Dürfen“, „Nicht dürfen“
+- effiziente Massenbearbeitung (Skills/Skillsets mehreren Mitarbeitern zuweisen)
+
+Das System ist ausschließlich für Qualifikationen da und NICHT für Schicht- oder Einsatzplanung.
+
+====================================================================
+1) ORGANISATORISCHE BASIS: KOSTENSTELLENMODELL
+====================================================================
+
+Nutze Kostenstellen als Organisationsstruktur:
+
+- Kostenstelle:
+  - id
+  - nummer (z. B. 120000)
+  - name
+  - istOberkostenstelle (boolean)
+  - parentKostenstelleId (optional; wenn gesetzt, ist dies eine Unterkostenstelle)
+
+- Mitarbeiter:
+  - id
+  - personalnummer
+  - vorname
+  - nachname
+  - kostenstelleId (verweist auf eine Unterkostenstelle)
+
+Das System muss in allen UI-Elementen nach Oberkostenstelle und Unterkostenstelle filterbar sein.
+
+====================================================================
+2) SKILLS (INDIVIDUELLE QUALIFIKATIONEN) + FLEXIBLE LEVEL
+====================================================================
+
+Baue ein sauberes, wiederverwendbares Skill-Modell:
+
+- SkillCategory (Geschäftsbereich)
+  - id
+  - name (z. B. "Logistik", "IT", "Produktion")
+  - beschreibung
+
+- Skill
+  - id
+  - name
+  - beschreibung
+  - categoryId
+  - gueltigkeitsdauerInMonaten (optional, wenn der Skill einem Zertifikat ähnelt)
+  - istGlobal: boolean
+  - gueltigFuerOberkostenstelleId (optional)
+  - gueltigFuerUnterkostenstellenIds[] (optional)
+
+- SkillLevelDefinition (Levelmodell pro Skill, flexibel)
+  - id
+  - skillId
+  - name (z. B. "sehr gut", "gut", "ungenügend" oder "Anfänger", "Experte" oder "Level 1–5")
+  - beschreibung
+  - sortOrder (1 = niedrigstes Level, n = höchstes Level)
+
+WICHTIG:
+- JEDER Skill hat sein eigenes Levelschema.
+- Die Anzahl der Level ist beliebig.
+- Die Bedeutung der Level ist frei definierbar:
+  - qualitative Einschätzung ("sehr gut", "ungenügend")
+  - Erfahrungsdauer ("unter 6 Monate", "6–24 Monate", "> 2 Jahre")
+  - numerische Skala (1–5, 1–10) oder Mischformen.
+- Das System muss diese Flexibilität unterstützen und Levels nur als geordnete Stufen mit Label und Beschreibung sehen, ohne Logik zu erzwingen.
+
+- MitarbeiterSkill (IST-Qualifikation)
+  - id
+  - mitarbeiterId
+  - skillId
+  - levelId (verweist auf SkillLevelDefinition)
+  - gueltigBis (optional)
+  - status: SELF_REPORTED oder VERIFIED
+  - bestaetigtDurchUserId (optional)
+  - bestaetigtAm (optional)
+  - quelle (z. B. "HR", "Vorgesetzter", "Unterweisungssystem")
+
+====================================================================
+3) SKILLSET-TEMPLATES UND INSTANZEN (TÄTIGKEITSBESCHREIBUNGEN)
+====================================================================
+
+Nutze eine zweistufige Architektur für Tätigkeitsbeschreibungen:
+
+A) SkillsetTemplate (globales Rollen-/Tätigkeitsprofil)
+  - id
+  - name
+  - beschreibung
+  - version
+  - gueltigAb
+  - gueltigBis (optional)
+
+B) SkillsetInstance (konkrete Anwendung eines Templates pro Kostenstelle)
+  - id
+  - templateId
+  - kostenstelleId
+  - name (kann das Template überschreiben)
+  - istAktiv: boolean
+
+C) SkillsetSkill (Anforderungen je Skillset-Instanz)
+  - id
+  - skillsetInstanceId
+  - skillId
+  - minLevelId (verweist auf SkillLevelDefinition des Skills)
+  - istPflicht: boolean
+  - gewichtung (z. B. 1–10)
+
+D) MitarbeiterSkillset (Zuweisung von Tätigkeitsprofilen an Mitarbeiter)
+  - id
+  - mitarbeiterId
+  - skillsetInstanceId
+  - aktivSeit
+  - aktivBis (optional)
+
+WICHTIG:
+- Ein Mitarbeiter kann sowohl:
+  - ein oder mehrere Skillsets zugewiesen bekommen (Tätigkeitsprofil/SOLL)
+  - als auch zusätzliche individuelle Skills (IST) besitzen, die nicht im Skillset stecken (z. B. Extrapotenzial).
+- Das System muss im Soll-Ist-Vergleich klar zeigen:
+  - Was vom Skillset gefordert ist.
+  - Was darüber hinaus als individueller Skill vorhanden ist.
+
+====================================================================
+4) SOLL-IST-VERGLEICH
+====================================================================
+
+Implementiere eine vollständige Fit-Logik:
+
+Für einen Mitarbeiter und ein SkillsetInstance:
+
+- Hole alle SkillsetSkill-Einträge (SOLL).
+- Vergleiche diese mit den vorhandenen MitarbeiterSkill-Einträgen (IST):
+  - Wenn Skill nicht vorhanden → Status "fehlt".
+  - Wenn Skill vorhanden, Level < minLevel → Status "Level zu niedrig".
+  - Wenn Skill vorhanden, Level >= minLevel → Status "erfüllt".
+
+Berücksichtige zusätzlich:
+- Unterweisungen (DÜRFEN): Pflichtunterweisungen im Skillset, Status: gültig / bald ablaufend / abgelaufen.
+- Einschränkungen (NICHT DÜRFEN): können dazu führen, dass das Skillset trotz erfüllter Skills/Unterweisungen nicht einsetzbar ist.
+
+Berechne:
+- Gesamt-Fit in %.
+- Pflicht-Fit (nur Pflicht-Skills und Pflichtunterweisungen).
+- Ampelstatus (z. B. grün = alles erfüllt, gelb = teilweise, rot = Pflichtanforderungen nicht erfüllt).
+- Liste der Details:
+  - erfüllte Anforderungen
+  - fehlende Skills
+  - Skills mit zu niedrigem Level
+  - fehlende/abgelaufene Unterweisungen
+  - widersprechende Einschränkungen
+
+====================================================================
+5) UNTERWEISUNGEN ("DÜRFEN") UND EINSCHRÄNKUNGEN ("NICHT DÜRFEN")
+====================================================================
+
+Eigenständige Modelle:
+
+Unterweisung:
+- id
+- name
+- beschreibung
+- gueltigkeitsdauerInMonaten
+
+MitarbeiterUnterweisung:
+- id
+- mitarbeiterId
+- unterweisungId
+- datumAbsolviert
+- gueltigBis
+- status: "gültig" | "bald ablaufend" | "abgelaufen"
+
+Einschränkung:
+- id
+- name
+- beschreibung
+- istSensibel (Steuerung Sichtbarkeit)
+
+MitarbeiterEinschraenkung:
+- id
+- mitarbeiterId
+- einschraenkungId
+- von
+- bis (optional)
+
+SkillsetInstance kann referenzieren:
+- Pflichunterweisungen
+- Ausschluss-Einschränkungen (z. B. "darf nicht schwer heben")
+
+====================================================================
+6) GOVERNANCE & DATENQUALITÄT
+====================================================================
+
+Definiere ein belastbares Governance-Modell:
+
+A) Skill Governance
+- Zentraler Skill-Katalog.
+- Neue Skills nur über Genehmigungsworkflow.
+- Verantwortliche je SkillCategory.
+- Mechanismen gegen Dubletten (Namensprüfung, Vorschläge ähnlicher Skills).
+- Regeln, ob Skills nur global oder auch kostenstellenspezifisch angelegt werden dürfen.
+
+B) Skillset-Template Governance
+- Änderungen an Templates erzeugen neue Version.
+- MitarbeiterSkillset verweist immer auf eine konkrete Version.
+- Historisierung: Welche Version war zu welchem Zeitpunkt gültig?
+
+C) Self-Assessment Governance
+- Mitarbeiter dürfen Skills mit Level vorschlagen (SELF_REPORTED).
+- Bestätigung durch Führungskraft/HR setzt Status auf VERIFIED.
+- UI kennzeichnet Self-Reported vs. Verified sichtbar (z. B. Icon/Farbcode).
+- Optionale Filter: "nur VERIFIED-Skills berücksichtigen".
+
+D) Audit & Nachvollziehbarkeit
+- Logging: Wer hat wann welchen Skill/Level/Skillset zugewiesen oder geändert?
+- Änderungsprotokolle für Audits.
+
+====================================================================
+7) UI/UX-KONZEPT (inkl. BULK-ZUWEISUNG)
+====================================================================
+
+Erstelle UI-Konzepte für:
+
+1. Skill-Katalog
+   - Liste aller Skills mit Kategorie, Gültigkeitsbereich, Status.
+   - Detailseite/Editor mit:
+     - Stammdaten.
+     - Leveldefinition (Name, Beschreibung, SortOrder).
+   - Governance-Informationen (Verantwortliche, letzte Änderung).
+
+2. Skillset-Template-Editor
+   - Versionierbarer Editor für Tätigkeitsbeschreibungen:
+     - Skills + Min-Level + Pflicht/optional + Gewichtung.
+     - Definition von Pflichtunterweisungen und Ausschluss-Einschränkungen.
+   - Preview: „So sieht das Soll-Profil aus“.
+
+3. Skillset-Instanz-Editor (pro Kostenstelle)
+   - Auswahl eines Templates.
+   - Optionale Anpassung:
+     - Weitere Skills ergänzen.
+     - Min-Level anpassen.
+     - Pflicht/optional ändern (mit Kennzeichnung der Abweichung vom Template).
+
+4. Mitarbeiter-Detailseite
+   - Tab "Skillsets":
+     - Liste aller SkillsetInstanzen, die dem Mitarbeiter zugewiesen sind.
+     - Aktionen: Skillset zuweisen/entfernen.
+   - Tab "Skills":
+     - Direkte (individuelle) Skills des Mitarbeiters:
+       - Skill, Level, Status (SELF_REPORTED/VERIFIED), Gültigkeit.
+       - Aktion: Skill hinzufügen, Level ändern.
+   - Tab "Qualifikations-Fit":
+     - Liste der Skillsets mit Fit-Wert (%), Ampelstatus.
+     - Detailansicht je Skillset mit SOLL-IST-Breakdown.
+
+5. Skill-Matrix
+   - Anzeigemodus „Skill vs. Mitarbeiter“:
+     - Filter:
+       - Oberkostenstelle, Unterkostenstelle, SkillCategory, einzelne Skills.
+     - Matrix:
+       - Y-Achse: Skills.
+       - X-Achse: Mitarbeiter.
+       - Zellen: Level (Badge/Label), ggf. farbcodiert nach Levelhöhe oder Status.
+   - Anzeigemodus „Skillset vs. Mitarbeiter“:
+     - Y-Achse: Skillsets.
+     - X-Achse: Mitarbeiter.
+     - Zellen: Fit-Wert + Ampelstatus, Tooltip mit Details.
+
+6. BULK-Zuweisung / Massenbearbeitung
+   - Spezieller Screen oder Modus:
+     - Auswahl von Mitarbeitern über:
+       - Kostenstelle, Oberkostenstelle, Filter (z. B. Rolle, Skillset).
+       - Mehrfach-Auswahl per Checkbox.
+     - Auswahl von einem oder mehreren Skills:
+       - inkl. gewünschtem Level (oder Standard-Level).
+       - optional Gültig-bis-Datum.
+       - Status (SELF_REPORTED oder VERIFIED, je nach Workflow).
+     - Aktion:
+       - Alle ausgewählten Mitarbeiter erhalten diesen/diese Skill(s) in einem Schritt.
+   - Typische Use-Cases:
+     - „Diese 20 Mitarbeiter haben heute dieselbe Unterweisung bekommen → Skill/Unterweisung in einem Rutsch eintragen.“
+     - „Neue Technologie-Einführung → allen aus Kostenstelle X den Skill 'Grundlagentraining durchgeführt' hinzufügen.“
+
+   - Optional: Bulk-Zuweisung von Skillsets:
+     - Mehrere Mitarbeiter auswählen.
+     - ein SkillsetInstance wählen.
+     - allen zuweisen.
+
+====================================================================
+8) API-KONZEPT (für externe Systeme)
+====================================================================
+
+Definiere fachliche Endpunkte (REST oder vergleichbar):
+
+- Mitarbeiter/Qualifikationen:
+  - GET /employees/{id}/skills
+  - GET /employees/{id}/skillsets
+  - GET /employees/{id}/qualification-fit (inkl. Fit je Skillset)
+
+- Suche:
+  - GET /employees/search?skillId=…&minLevelId=…&kostenstelleId=…&onlyVerified=true
+  - GET /employees/search-by-skillset?skillsetInstanceId=…
+
+- Matrizen:
+  - GET /matrix/skills?kostelleId=…&oberKostenstelleId=…
+  - GET /matrix/skillsets?kostelleId=…
+
+- Bulk-Operationen:
+  - POST /bulk/employee-skills
+    - Payload: listeMitarbeiterIds, listeSkillZuweisungen (skillId, levelId, gueltigBis, status).
+  - POST /bulk/employee-skillsets
+    - Payload: listeMitarbeiterIds, skillsetInstanceId
+
+====================================================================
+9) ERWARTETE ERGEBNISSE
+====================================================================
+
+Liefere:
+
+1. Vollständiges Datenmodell (Entitäten + Beziehungen), inkl.:
+   - Kostenstellen, Mitarbeiter, Skills, SkillLevelDefinition, MitarbeiterSkill,
+     SkillsetTemplates, SkillsetInstanzen, SkillsetSkill, MitarbeiterSkillset,
+     Unterweisungen, Einschränkungen.
+
+2. Beschreibung der Governance:
+   - Skill-Katalog-Governance
+   - Skillset-Versionierung
+   - Self-Assessment-Prozess
+   - Audit-/Logik
+
+3. Detaillierte Soll-Ist-Bewertungslogik.
+
+4. Rollenmodell:
+   - HR, Führungskraft, Mitarbeiter Self-Service, ggf. Viewer-Only-Rollen.
+
+5. UI-/Seitenstruktur mit Fokus auf:
+   - Skill-Katalog
+   - Skillset-Verwaltung
+   - Mitarbeiter-Qualifikationssicht
+   - Skill-/Skillset-Matrix
+   - Bulk-Zuweisung.
+
+6. Vorschlag für Technologie-Stack.
+
+7. Beispiel-Workflows:
+   - Neuen Skill anlegen und Level definieren.
+   - Neues Skillset-Template erstellen.
+   - Skillset pro Kostenstelle instanziieren.
+   - Mitarbeiter einem Skillset zuweisen.
+   - Skills/Skillsets in Bulk mehreren Mitarbeitern zuweisen.
+   - Self-Assessment durch Mitarbeiter und Freigabe durch Führungskraft.
+
+8. API-Konzept inkl. Bulk-Endpunkte.
