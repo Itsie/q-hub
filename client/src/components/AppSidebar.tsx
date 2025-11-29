@@ -99,9 +99,9 @@ export function AppSidebar() {
 
   return (
     <Sidebar>
-      <SidebarHeader className="p-4">
-        <Link href="/" className="flex justify-center">
-          <QHubLogo className="h-16 w-auto" showText={true} />
+      <SidebarHeader className="py-6 px-4">
+        <Link href="/" className="flex justify-center w-full">
+          <QHubLogo className="w-full max-w-[200px]" showText={true} />
         </Link>
       </SidebarHeader>
       <SidebarContent>
