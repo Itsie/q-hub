@@ -5,88 +5,58 @@ interface QHubLogoProps {
 
 export function QHubLogo({ className = "", showText = true }: QHubLogoProps) {
   const logo = (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" className="w-32 h-32">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 210" className="w-36 h-36">
+      <defs>
+        <linearGradient id="greenTopFace" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#e4ff55"/>
+          <stop offset="100%" stopColor="#c8f520"/>
+        </linearGradient>
+        <linearGradient id="greenLeftFace" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#9cc800"/>
+          <stop offset="100%" stopColor="#88b000"/>
+        </linearGradient>
+        <linearGradient id="greenRightFace" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#d0f030"/>
+          <stop offset="100%" stopColor="#b8e010"/>
+        </linearGradient>
+        <linearGradient id="blueTop" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#2a5a80"/>
+          <stop offset="100%" stopColor="#1e4a6d"/>
+        </linearGradient>
+      </defs>
+      
       {/* Outer dark blue 3D cube frame */}
-      {/* Top face of outer cube */}
-      <path 
-        d="M100,10 L180,55 L100,100 L20,55 Z" 
-        fill="#1a3a5c"
-      />
-      {/* Left face of outer cube */}
-      <path 
-        d="M20,55 L100,100 L100,190 L20,145 Z" 
-        fill="#0d2840"
-      />
-      {/* Right face of outer cube */}
-      <path 
-        d="M100,100 L180,55 L180,145 L100,190 Z" 
-        fill="#15304d"
-      />
+      <path d="M100,5 L190,50 L100,95 L10,50 Z" fill="url(#blueTop)"/>
+      <path d="M10,50 L100,95 L100,195 L10,150 Z" fill="#0d2840"/>
+      <path d="M100,95 L190,50 L190,150 L100,195 Z" fill="#163a55"/>
       
-      {/* Neon green Q shape - outer ring */}
-      {/* Top of Q ring */}
-      <path 
-        d="M100,25 L160,60 L100,95 L40,60 Z" 
-        fill="#c8f520"
-      />
-      {/* Left side of Q ring */}
-      <path 
-        d="M40,60 L100,95 L100,160 L40,125 Z" 
-        fill="#a8d810"
-      />
-      {/* Right side of Q ring */}
-      <path 
-        d="M100,95 L160,60 L160,125 L100,160 Z" 
-        fill="#b8e818"
-      />
+      {/* Green Q - hexagonal outer ring */}
+      {/* Top face of Q ring */}
+      <path d="M100,25 L155,55 L100,85 L45,55 Z" fill="url(#greenTopFace)"/>
+      {/* Left face of Q ring */}
+      <path d="M45,55 L100,85 L100,150 L45,120 Z" fill="url(#greenLeftFace)"/>
+      {/* Right face of Q ring */}
+      <path d="M100,85 L155,55 L155,120 L100,150 Z" fill="url(#greenRightFace)"/>
       
-      {/* Inner hexagonal hole - dark blue */}
-      {/* Top of inner hex */}
-      <path 
-        d="M100,50 L135,70 L100,90 L65,70 Z" 
-        fill="#0d2840"
-      />
-      {/* Left of inner hex */}
-      <path 
-        d="M65,70 L100,90 L100,130 L65,110 Z" 
-        fill="#081c30"
-      />
-      {/* Right of inner hex */}
-      <path 
-        d="M100,90 L135,70 L135,110 L100,130 Z" 
-        fill="#0a2238"
-      />
+      {/* Inner hexagonal hole (dark blue) */}
+      <path d="M100,48 L132,66 L100,84 L68,66 Z" fill="#0a1e30"/>
+      <path d="M68,66 L100,84 L100,122 L68,104 Z" fill="#061520"/>
+      <path d="M100,84 L132,66 L132,104 L100,122 Z" fill="#081a28"/>
       
-      {/* Small neon cube in center */}
-      {/* Top of small cube */}
-      <path 
-        d="M100,60 L120,72 L100,84 L80,72 Z" 
-        fill="#d4ff30"
-      />
-      {/* Left of small cube */}
-      <path 
-        d="M80,72 L100,84 L100,108 L80,96 Z" 
-        fill="#a8d810"
-      />
-      {/* Right of small cube */}
-      <path 
-        d="M100,84 L120,72 L120,96 L100,108 Z" 
-        fill="#b8e818"
-      />
+      {/* Small neon cube floating in center */}
+      <path d="M100,52 L122,64 L100,76 L78,64 Z" fill="#e8ff60"/>
+      <path d="M78,64 L100,76 L100,100 L78,88 Z" fill="#9cc800"/>
+      <path d="M100,76 L122,64 L122,88 L100,100 Z" fill="#c0e820"/>
       
-      {/* Q tail extending bottom right */}
-      <path 
-        d="M115,140 L155,118 L155,150 L145,155 L145,145 L125,157 L115,152 Z" 
-        fill="#c8f520"
-      />
-      <path 
-        d="M125,157 L145,145 L145,155 L155,150 L155,165 L125,182 Z" 
-        fill="#a8d810"
-      />
-      <path 
-        d="M145,155 L165,143 L165,158 L145,170 Z" 
-        fill="#b8e818"
-      />
+      {/* Q tail - step pattern going down-right */}
+      {/* First step - connects to ring */}
+      <path d="M115,135 L140,120 L140,140 L115,155 Z" fill="url(#greenTopFace)"/>
+      <path d="M115,155 L140,140 L140,160 L115,175 Z" fill="url(#greenLeftFace)"/>
+      
+      {/* Second step - extends further right */}
+      <path d="M140,140 L165,125 L165,145 L140,160 Z" fill="url(#greenTopFace)"/>
+      <path d="M140,160 L165,145 L165,175 L140,190 Z" fill="url(#greenLeftFace)"/>
+      <path d="M165,145 L180,137 L180,167 L165,175 Z" fill="url(#greenRightFace)"/>
     </svg>
   );
 
@@ -94,40 +64,61 @@ export function QHubLogo({ className = "", showText = true }: QHubLogoProps) {
     return (
       <div className={`flex flex-col items-center gap-3 ${className}`}>
         {logo}
-        <div className="text-center">
-          <h1 className="text-xl font-bold text-foreground tracking-tight">Q-Hub</h1>
-          <p className="text-[9px] text-muted-foreground tracking-widest uppercase">Qualifikationsmanagement</p>
+        <div className="text-center space-y-0.5">
+          <h1 className="text-2xl font-bold text-foreground tracking-tight">
+            Q-Hub
+          </h1>
+          <p className="text-sm text-muted-foreground tracking-wide">
+            Qualifikationsmanagement
+          </p>
         </div>
       </div>
     );
   }
 
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" className={className}>
-      {/* Outer dark blue 3D cube frame */}
-      <path d="M100,10 L180,55 L100,100 L20,55 Z" fill="#1a3a5c"/>
-      <path d="M20,55 L100,100 L100,190 L20,145 Z" fill="#0d2840"/>
-      <path d="M100,100 L180,55 L180,145 L100,190 Z" fill="#15304d"/>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 210" className={className}>
+      <defs>
+        <linearGradient id="greenTopFace2" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#e4ff55"/>
+          <stop offset="100%" stopColor="#c8f520"/>
+        </linearGradient>
+        <linearGradient id="greenLeftFace2" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#9cc800"/>
+          <stop offset="100%" stopColor="#88b000"/>
+        </linearGradient>
+        <linearGradient id="greenRightFace2" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#d0f030"/>
+          <stop offset="100%" stopColor="#b8e010"/>
+        </linearGradient>
+        <linearGradient id="blueTop2" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#2a5a80"/>
+          <stop offset="100%" stopColor="#1e4a6d"/>
+        </linearGradient>
+      </defs>
       
-      {/* Neon green Q shape */}
-      <path d="M100,25 L160,60 L100,95 L40,60 Z" fill="#c8f520"/>
-      <path d="M40,60 L100,95 L100,160 L40,125 Z" fill="#a8d810"/>
-      <path d="M100,95 L160,60 L160,125 L100,160 Z" fill="#b8e818"/>
+      <path d="M100,5 L190,50 L100,95 L10,50 Z" fill="url(#blueTop2)"/>
+      <path d="M10,50 L100,95 L100,195 L10,150 Z" fill="#0d2840"/>
+      <path d="M100,95 L190,50 L190,150 L100,195 Z" fill="#163a55"/>
       
-      {/* Inner hexagonal hole */}
-      <path d="M100,50 L135,70 L100,90 L65,70 Z" fill="#0d2840"/>
-      <path d="M65,70 L100,90 L100,130 L65,110 Z" fill="#081c30"/>
-      <path d="M100,90 L135,70 L135,110 L100,130 Z" fill="#0a2238"/>
+      <path d="M100,25 L155,55 L100,85 L45,55 Z" fill="url(#greenTopFace2)"/>
+      <path d="M45,55 L100,85 L100,150 L45,120 Z" fill="url(#greenLeftFace2)"/>
+      <path d="M100,85 L155,55 L155,120 L100,150 Z" fill="url(#greenRightFace2)"/>
       
-      {/* Small neon cube in center */}
-      <path d="M100,60 L120,72 L100,84 L80,72 Z" fill="#d4ff30"/>
-      <path d="M80,72 L100,84 L100,108 L80,96 Z" fill="#a8d810"/>
-      <path d="M100,84 L120,72 L120,96 L100,108 Z" fill="#b8e818"/>
+      <path d="M100,48 L132,66 L100,84 L68,66 Z" fill="#0a1e30"/>
+      <path d="M68,66 L100,84 L100,122 L68,104 Z" fill="#061520"/>
+      <path d="M100,84 L132,66 L132,104 L100,122 Z" fill="#081a28"/>
       
-      {/* Q tail */}
-      <path d="M115,140 L155,118 L155,150 L145,155 L145,145 L125,157 L115,152 Z" fill="#c8f520"/>
-      <path d="M125,157 L145,145 L145,155 L155,150 L155,165 L125,182 Z" fill="#a8d810"/>
-      <path d="M145,155 L165,143 L165,158 L145,170 Z" fill="#b8e818"/>
+      <path d="M100,52 L122,64 L100,76 L78,64 Z" fill="#e8ff60"/>
+      <path d="M78,64 L100,76 L100,100 L78,88 Z" fill="#9cc800"/>
+      <path d="M100,76 L122,64 L122,88 L100,100 Z" fill="#c0e820"/>
+      
+      <path d="M115,135 L140,120 L140,140 L115,155 Z" fill="url(#greenTopFace2)"/>
+      <path d="M115,155 L140,140 L140,160 L115,175 Z" fill="url(#greenLeftFace2)"/>
+      
+      <path d="M140,140 L165,125 L165,145 L140,160 Z" fill="url(#greenTopFace2)"/>
+      <path d="M140,160 L165,145 L165,175 L140,190 Z" fill="url(#greenLeftFace2)"/>
+      <path d="M165,145 L180,137 L180,167 L165,175 Z" fill="url(#greenRightFace2)"/>
     </svg>
   );
 }
