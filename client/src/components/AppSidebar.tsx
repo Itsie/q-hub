@@ -24,6 +24,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { QHubLogo } from "./QHubLogo";
 
 const mainNavItems = [
   {
@@ -100,11 +101,11 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader className="p-4">
         <Link href="/" className="flex items-center gap-2">
-          <div className="h-8 w-8 rounded-md bg-primary flex items-center justify-center">
-            <Award className="h-5 w-5 text-primary-foreground" />
+          <div className="h-8 w-8 rounded-md bg-primary flex items-center justify-center overflow-hidden">
+            <QHubLogo size="md" />
           </div>
           <div>
-            <h1 className="font-semibold text-sm">QualifyPro</h1>
+            <h1 className="font-semibold text-sm">Q-Hub</h1>
             <p className="text-[10px] text-muted-foreground">Qualifikationsmanagement</p>
           </div>
         </Link>
