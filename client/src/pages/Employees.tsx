@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Slider } from "@/components/ui/slider";
 import { EmployeeCard } from "@/components/EmployeeCard";
 import { EmployeeAvatar } from "@/components/EmployeeAvatar";
 import { SkillLevelBadge } from "@/components/SkillLevelBadge";
@@ -21,6 +22,7 @@ import {
   Edit2,
   Trash2,
   Loader2,
+  X,
 } from "lucide-react";
 import {
   Select,
@@ -35,9 +37,14 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import type { Skill, Training, JobProfile } from "@shared/schema";
 
 interface EmployeeSkill {
   id: string;
@@ -78,10 +85,24 @@ interface Employee {
   jobProfiles: EmployeeJobProfile[];
 }
 
+interface ExtendedJobProfile extends JobProfile {
+  skillRequirements: { skillId: string; requiredLevel: number; isMandatory: boolean }[];
+  trainingRequirements: { trainingId: string; isMandatory: boolean }[];
+}
+
 export default function Employees() {
+  const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCostCenter, setSelectedCostCenter] = useState("Alle");
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+  const [isAddSkillOpen, setIsAddSkillOpen] = useState(false);
+  const [isAddTrainingOpen, setIsAddTrainingOpen] = useState(false);
+  const [isAddJobProfileOpen, setIsAddJobProfileOpen] = useState(false);
+  const [newSkillId, setNewSkillId] = useState("");
+  const [newSkillLevel, setNewSkillLevel] = useState(1);
+  const [newTrainingId, setNewTrainingId] = useState("");
+  const [newTrainingDate, setNewTrainingDate] = useState("");
+  const [newJobProfileId, setNewJobProfileId] = useState("");
 
   const { data: employees = [], isLoading } = useQuery<Employee[]>({
     queryKey: ["/api/employees"],
@@ -89,6 +110,111 @@ export default function Employees() {
 
   const { data: costCenters = [] } = useQuery<{ id: string; name: string; code: string }[]>({
     queryKey: ["/api/cost-centers"],
+  });
+
+  const { data: skills = [] } = useQuery<Skill[]>({
+    queryKey: ["/api/skills"],
+  });
+
+  const { data: trainings = [] } = useQuery<Training[]>({
+    queryKey: ["/api/trainings"],
+  });
+
+  const { data: jobProfiles = [] } = useQuery<ExtendedJobProfile[]>({
+    queryKey: ["/api/job-profiles"],
+  });
+
+  const addSkillMutation = useMutation({
+    mutationFn: async ({ employeeId, skillId, level }: { employeeId: string; skillId: string; level: number }) => {
+      return apiRequest(`/api/employees/${employeeId}/skills`, {
+        method: "POST",
+        body: JSON.stringify({ skillId, level, isVerified: false }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      setIsAddSkillOpen(false);
+      setNewSkillId("");
+      setNewSkillLevel(1);
+      toast({ title: "Skill hinzugefügt" });
+    },
+    onError: () => {
+      toast({ title: "Fehler beim Hinzufügen", variant: "destructive" });
+    },
+  });
+
+  const removeSkillMutation = useMutation({
+    mutationFn: async ({ employeeId, skillId }: { employeeId: string; skillId: string }) => {
+      return apiRequest(`/api/employees/${employeeId}/skills/${skillId}`, {
+        method: "DELETE",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      toast({ title: "Skill entfernt" });
+    },
+    onError: () => {
+      toast({ title: "Fehler beim Entfernen des Skills", variant: "destructive" });
+    },
+  });
+
+  const addTrainingMutation = useMutation({
+    mutationFn: async ({ employeeId, trainingId, completedAt }: { employeeId: string; trainingId: string; completedAt: string }) => {
+      if (!completedAt) {
+        throw new Error("Abschlussdatum ist erforderlich");
+      }
+      
+      return apiRequest(`/api/employees/${employeeId}/trainings`, {
+        method: "POST",
+        body: JSON.stringify({
+          trainingId,
+          completedAt,
+        }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      setIsAddTrainingOpen(false);
+      setNewTrainingId("");
+      setNewTrainingDate("");
+      toast({ title: "Unterweisung hinzugefügt" });
+    },
+    onError: () => {
+      toast({ title: "Fehler beim Hinzufügen", variant: "destructive" });
+    },
+  });
+
+  const addJobProfileMutation = useMutation({
+    mutationFn: async ({ employeeId, jobProfileId }: { employeeId: string; jobProfileId: string }) => {
+      return apiRequest(`/api/employees/${employeeId}/job-profiles`, {
+        method: "POST",
+        body: JSON.stringify({ jobProfileId }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      setIsAddJobProfileOpen(false);
+      setNewJobProfileId("");
+      toast({ title: "Tätigkeit zugewiesen" });
+    },
+    onError: () => {
+      toast({ title: "Fehler beim Zuweisen", variant: "destructive" });
+    },
+  });
+
+  const removeJobProfileMutation = useMutation({
+    mutationFn: async ({ employeeId, jobProfileId }: { employeeId: string; jobProfileId: string }) => {
+      return apiRequest(`/api/employees/${employeeId}/job-profiles/${jobProfileId}`, {
+        method: "DELETE",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      toast({ title: "Tätigkeit entfernt" });
+    },
+    onError: () => {
+      toast({ title: "Fehler beim Entfernen der Tätigkeit", variant: "destructive" });
+    },
   });
 
   const costCenterOptions = ["Alle", ...costCenters.map(cc => cc.name)];
@@ -101,6 +227,26 @@ export default function Employees() {
       selectedCostCenter === "Alle" || emp.costCenter === selectedCostCenter;
     return matchesSearch && matchesCostCenter;
   });
+
+  const availableSkillsForEmployee = (employee: Employee) => {
+    const assignedSkillIds = employee.skills.map(s => s.skillId);
+    return skills.filter(s => !assignedSkillIds.includes(s.id));
+  };
+
+  const availableTrainingsForEmployee = (employee: Employee) => {
+    const assignedTrainingIds = employee.trainings.map(t => t.trainingId);
+    return trainings.filter(t => !assignedTrainingIds.includes(t.id));
+  };
+
+  const availableJobProfilesForEmployee = (employee: Employee) => {
+    const assignedJobProfileIds = employee.jobProfiles.map(jp => jp.jobProfileId);
+    return jobProfiles.filter(jp => !assignedJobProfileIds.includes(jp.id));
+  };
+
+  const getSelectedSkillMaxLevel = () => {
+    const skill = skills.find(s => s.id === newSkillId);
+    return skill?.maxLevel || 5;
+  };
 
   if (isLoading) {
     return (
@@ -234,8 +380,13 @@ export default function Employees() {
                   <TabsContent value="skills" className="mt-0">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-medium">Individuelle Skills (zusätzlich zur Tätigkeit)</h3>
-                        <Button variant="outline" size="sm">
+                        <h3 className="text-sm font-medium">Individuelle Skills</h3>
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => setIsAddSkillOpen(true)}
+                          disabled={availableSkillsForEmployee(selectedEmployee).length === 0}
+                        >
                           <Plus className="h-3.5 w-3.5 mr-1" />
                           Skill hinzufügen
                         </Button>
@@ -252,6 +403,22 @@ export default function Employees() {
                           <div className="flex items-center gap-2">
                             <SkillLevelBadge level={skill.level} maxLevel={skill.maxLevel} />
                             <StatusBadge status={skill.isVerified ? "verified" : "pending"} size="sm" />
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7"
+                              disabled={removeSkillMutation.isPending}
+                              onClick={() => removeSkillMutation.mutate({
+                                employeeId: selectedEmployee.id,
+                                skillId: skill.skillId,
+                              })}
+                            >
+                              {removeSkillMutation.isPending ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <X className="h-3.5 w-3.5" />
+                              )}
+                            </Button>
                           </div>
                         </div>
                       ))}
@@ -267,7 +434,12 @@ export default function Employees() {
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
                         <h3 className="text-sm font-medium">Zugewiesene Tätigkeitsbeschreibungen</h3>
-                        <Button variant="outline" size="sm">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setIsAddJobProfileOpen(true)}
+                          disabled={availableJobProfilesForEmployee(selectedEmployee).length === 0}
+                        >
                           <Plus className="h-3.5 w-3.5 mr-1" />
                           Tätigkeit zuweisen
                         </Button>
@@ -285,8 +457,21 @@ export default function Employees() {
                               </div>
                               <div className="flex items-center gap-2">
                                 <FitIndicator percentage={85} size="sm" showLabel={false} />
-                                <Button variant="ghost" size="icon" className="h-7 w-7">
-                                  <Trash2 className="h-3.5 w-3.5" />
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-7 w-7"
+                                  disabled={removeJobProfileMutation.isPending}
+                                  onClick={() => removeJobProfileMutation.mutate({
+                                    employeeId: selectedEmployee.id,
+                                    jobProfileId: jobProfile.jobProfileId,
+                                  })}
+                                >
+                                  {removeJobProfileMutation.isPending ? (
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                  ) : (
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  )}
                                 </Button>
                               </div>
                             </div>
@@ -308,7 +493,12 @@ export default function Employees() {
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
                         <h3 className="text-sm font-medium">Unterweisungen & Zertifikate</h3>
-                        <Button variant="outline" size="sm">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setIsAddTrainingOpen(true)}
+                          disabled={availableTrainingsForEmployee(selectedEmployee).length === 0}
+                        >
                           <Plus className="h-3.5 w-3.5 mr-1" />
                           Unterweisung hinzufügen
                         </Button>
@@ -361,6 +551,191 @@ export default function Employees() {
               </Tabs>
             </>
           )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isAddSkillOpen} onOpenChange={setIsAddSkillOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Skill hinzufügen</DialogTitle>
+            <DialogDescription>
+              Fügen Sie dem Mitarbeiter einen neuen Skill hinzu
+            </DialogDescription>
+          </DialogHeader>
+          {selectedEmployee && (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label>Skill auswählen</Label>
+                <Select value={newSkillId} onValueChange={setNewSkillId}>
+                  <SelectTrigger data-testid="select-skill">
+                    <SelectValue placeholder="Skill auswählen" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableSkillsForEmployee(selectedEmployee).map((skill) => (
+                      <SelectItem key={skill.id} value={skill.id}>
+                        {skill.name} ({skill.category})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              {newSkillId && (
+                <div className="space-y-2">
+                  <Label>Skill-Level: {newSkillLevel}/{getSelectedSkillMaxLevel()}</Label>
+                  <Slider
+                    value={[newSkillLevel]}
+                    min={1}
+                    max={getSelectedSkillMaxLevel()}
+                    step={1}
+                    onValueChange={([value]) => setNewSkillLevel(value)}
+                  />
+                </div>
+              )}
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsAddSkillOpen(false)}>
+              Abbrechen
+            </Button>
+            <Button
+              onClick={() => {
+                if (selectedEmployee && newSkillId) {
+                  addSkillMutation.mutate({
+                    employeeId: selectedEmployee.id,
+                    skillId: newSkillId,
+                    level: newSkillLevel,
+                  });
+                }
+              }}
+              disabled={!newSkillId || addSkillMutation.isPending}
+            >
+              {addSkillMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Hinzufügen
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isAddTrainingOpen} onOpenChange={setIsAddTrainingOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Unterweisung hinzufügen</DialogTitle>
+            <DialogDescription>
+              Dokumentieren Sie eine abgeschlossene Unterweisung
+            </DialogDescription>
+          </DialogHeader>
+          {selectedEmployee && (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label>Unterweisung auswählen</Label>
+                <Select value={newTrainingId} onValueChange={setNewTrainingId}>
+                  <SelectTrigger data-testid="select-training">
+                    <SelectValue placeholder="Unterweisung auswählen" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableTrainingsForEmployee(selectedEmployee).map((training) => (
+                      <SelectItem key={training.id} value={training.id}>
+                        {training.name} ({training.category})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Abschlussdatum</Label>
+                <Input
+                  type="date"
+                  value={newTrainingDate}
+                  onChange={(e) => setNewTrainingDate(e.target.value)}
+                  data-testid="input-training-date"
+                />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsAddTrainingOpen(false)}>
+              Abbrechen
+            </Button>
+            <Button
+              onClick={() => {
+                if (selectedEmployee && newTrainingId && newTrainingDate) {
+                  addTrainingMutation.mutate({
+                    employeeId: selectedEmployee.id,
+                    trainingId: newTrainingId,
+                    completedAt: newTrainingDate,
+                  });
+                }
+              }}
+              disabled={!newTrainingId || !newTrainingDate || addTrainingMutation.isPending}
+            >
+              {addTrainingMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Hinzufügen
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isAddJobProfileOpen} onOpenChange={setIsAddJobProfileOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Tätigkeit zuweisen</DialogTitle>
+            <DialogDescription>
+              Weisen Sie dem Mitarbeiter eine Tätigkeitsbeschreibung zu
+            </DialogDescription>
+          </DialogHeader>
+          {selectedEmployee && (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label>Tätigkeitsbeschreibung auswählen</Label>
+                <Select value={newJobProfileId} onValueChange={setNewJobProfileId}>
+                  <SelectTrigger data-testid="select-job-profile">
+                    <SelectValue placeholder="Tätigkeit auswählen" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableJobProfilesForEmployee(selectedEmployee).map((jp) => (
+                      <SelectItem key={jp.id} value={jp.id}>
+                        {jp.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              {newJobProfileId && (
+                <div className="p-3 rounded-lg bg-muted/30 text-sm">
+                  <p className="font-medium mb-2">Enthaltene Anforderungen:</p>
+                  {(() => {
+                    const jp = jobProfiles.find(p => p.id === newJobProfileId);
+                    if (!jp) return null;
+                    return (
+                      <div className="space-y-1 text-xs text-muted-foreground">
+                        <p>{jp.skillRequirements?.length || 0} Skills erforderlich</p>
+                        <p>{jp.trainingRequirements?.length || 0} Unterweisungen erforderlich</p>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsAddJobProfileOpen(false)}>
+              Abbrechen
+            </Button>
+            <Button
+              onClick={() => {
+                if (selectedEmployee && newJobProfileId) {
+                  addJobProfileMutation.mutate({
+                    employeeId: selectedEmployee.id,
+                    jobProfileId: newJobProfileId,
+                  });
+                }
+              }}
+              disabled={!newJobProfileId || addJobProfileMutation.isPending}
+            >
+              {addJobProfileMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Zuweisen
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

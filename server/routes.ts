@@ -206,16 +206,57 @@ export async function registerRoutes(
   app.delete("/api/employees/:employeeId/skills/:skillId", async (req, res) => {
     const skills = await storage.getEmployeeSkills(req.params.employeeId);
     const skill = skills.find(s => s.skillId === req.params.skillId);
-    if (skill) {
-      await storage.deleteEmployeeSkill(skill.id);
+    if (!skill) {
+      return res.status(404).json({ error: "Skill-Zuweisung nicht gefunden" });
     }
+    await storage.deleteEmployeeSkill(skill.id);
     res.status(204).send();
   });
 
   app.post("/api/employees/:id/trainings", async (req, res) => {
+    const { trainingId, completedAt } = req.body;
+    
+    if (!trainingId) {
+      return res.status(400).json({ error: "trainingId ist erforderlich" });
+    }
+    
+    const training = await storage.getTraining(trainingId);
+    if (!training) {
+      return res.status(404).json({ error: "Unterweisung nicht gefunden" });
+    }
+    
+    let expiresAt: string | null = null;
+    let status: "valid" | "expiring" | "expired" | "pending" = "pending";
+    
+    if (completedAt) {
+      const completedDate = new Date(completedAt);
+      if (isNaN(completedDate.getTime())) {
+        return res.status(400).json({ error: "Ungültiges Abschlussdatum" });
+      }
+      
+      const validityMonths = training.validityMonths || 12;
+      const expiryDate = new Date(completedDate);
+      expiryDate.setMonth(expiryDate.getMonth() + validityMonths);
+      expiresAt = expiryDate.toISOString().split('T')[0];
+      
+      const now = new Date();
+      const daysUntilExpiry = Math.floor((expiryDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+      
+      if (daysUntilExpiry < 0) {
+        status = "expired";
+      } else if (daysUntilExpiry <= 30) {
+        status = "expiring";
+      } else {
+        status = "valid";
+      }
+    }
+    
     const employeeTraining = await storage.createEmployeeTraining({
       employeeId: req.params.id,
-      ...req.body
+      trainingId,
+      completedAt: completedAt || null,
+      expiresAt,
+      status
     });
     res.status(201).json(employeeTraining);
   });
@@ -235,7 +276,10 @@ export async function registerRoutes(
   });
 
   app.delete("/api/employees/:employeeId/job-profiles/:jobProfileId", async (req, res) => {
-    await storage.removeJobProfileFromEmployee(req.params.employeeId, req.params.jobProfileId);
+    const deleted = await storage.removeJobProfileFromEmployee(req.params.employeeId, req.params.jobProfileId);
+    if (!deleted) {
+      return res.status(404).json({ error: "Tätigkeitszuweisung nicht gefunden" });
+    }
     res.status(204).send();
   });
 
