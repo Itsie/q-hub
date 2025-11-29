@@ -23,29 +23,13 @@ import {
   HelpCircle,
   Sparkles,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { QHubLogo } from "./QHubLogo";
 
-const mainNavItems = [
+const overviewNavItems = [
   {
     title: "Dashboard",
     url: "/",
     icon: LayoutDashboard,
-  },
-  {
-    title: "Mitarbeiter",
-    url: "/employees",
-    icon: Users,
-  },
-  {
-    title: "Qualifikationen",
-    url: "/skills",
-    icon: Award,
-  },
-  {
-    title: "Tätigkeitsbeschreibungen",
-    url: "/skillsets",
-    icon: Layers,
   },
 ];
 
@@ -62,17 +46,34 @@ const matrixNavItems = [
   },
 ];
 
-const adminNavItems = [
-  {
-    title: "Kostenstellen",
-    url: "/cost-centers",
-    icon: Building2,
-  },
+const actionNavItems = [
   {
     title: "Schnellzuweisung",
     url: "/bulk-assign",
     icon: Sparkles,
-    badge: "Neu",
+  },
+];
+
+const adminNavItems = [
+  {
+    title: "Mitarbeiter",
+    url: "/employees",
+    icon: Users,
+  },
+  {
+    title: "Qualifikationen",
+    url: "/skills",
+    icon: Award,
+  },
+  {
+    title: "Tätigkeitsbeschreibungen",
+    url: "/skillsets",
+    icon: Layers,
+  },
+  {
+    title: "Kostenstellen",
+    url: "/cost-centers",
+    icon: Building2,
   },
 ];
 
@@ -106,10 +107,10 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Hauptmenü</SidebarGroupLabel>
+          <SidebarGroupLabel>Übersicht</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {mainNavItems.map((item) => (
+              {overviewNavItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={isActive(item.url)}>
                     <Link href={item.url} data-testid={`nav-${item.title.toLowerCase()}`}>
@@ -124,10 +125,28 @@ export function AppSidebar() {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Matrix-Ansichten</SidebarGroupLabel>
+          <SidebarGroupLabel>Matrizen</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {matrixNavItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild isActive={isActive(item.url)}>
+                    <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, '-')}`}>
+                      <item.icon className="h-4 w-4" />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel>Aktionen</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {actionNavItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={isActive(item.url)}>
                     <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, '-')}`}>
@@ -150,12 +169,7 @@ export function AppSidebar() {
                   <SidebarMenuButton asChild isActive={isActive(item.url)}>
                     <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, '-')}`}>
                       <item.icon className="h-4 w-4" />
-                      <span className="flex-1">{item.title}</span>
-                      {"badge" in item && item.badge && (
-                        <Badge variant="secondary" className="text-[9px] px-1.5 py-0">
-                          {item.badge}
-                        </Badge>
-                      )}
+                      <span>{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
