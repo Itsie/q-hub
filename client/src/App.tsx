@@ -3,26 +3,71 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { AppSidebar } from "@/components/AppSidebar";
+import { ScrollArea } from "@/components/ui/scroll-area";
+
+import Dashboard from "@/pages/Dashboard";
+import Employees from "@/pages/Employees";
+import Skills from "@/pages/Skills";
+import Skillsets from "@/pages/Skillsets";
+import SkillMatrixPage from "@/pages/SkillMatrixPage";
+import TrainingMatrixPage from "@/pages/TrainingMatrixPage";
+import BulkAssignment from "@/pages/BulkAssignment";
+import CostCenters from "@/pages/CostCenters";
+import Settings from "@/pages/Settings";
+import Help from "@/pages/Help";
 import NotFound from "@/pages/not-found";
 
 function Router() {
   return (
     <Switch>
-      {/* Add pages below */}
-      {/* <Route path="/" component={Home}/> */}
-      {/* Fallback to 404 */}
+      <Route path="/" component={Dashboard} />
+      <Route path="/employees" component={Employees} />
+      <Route path="/skills" component={Skills} />
+      <Route path="/skillsets" component={Skillsets} />
+      <Route path="/matrix/skills" component={SkillMatrixPage} />
+      <Route path="/matrix/trainings" component={TrainingMatrixPage} />
+      <Route path="/bulk-assign" component={BulkAssignment} />
+      <Route path="/cost-centers" component={CostCenters} />
+      <Route path="/settings" component={Settings} />
+      <Route path="/help" component={Help} />
       <Route component={NotFound} />
     </Switch>
   );
 }
 
 function App() {
+  const style = {
+    "--sidebar-width": "16rem",
+    "--sidebar-width-icon": "3rem",
+  };
+
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
+      <ThemeProvider>
+        <TooltipProvider>
+          <SidebarProvider style={style as React.CSSProperties}>
+            <div className="flex h-screen w-full">
+              <AppSidebar />
+              <SidebarInset className="flex flex-col flex-1 overflow-hidden">
+                <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b px-4">
+                  <SidebarTrigger data-testid="button-sidebar-toggle" />
+                  <ThemeToggle />
+                </header>
+                <ScrollArea className="flex-1">
+                  <main className="p-6">
+                    <Router />
+                  </main>
+                </ScrollArea>
+              </SidebarInset>
+            </div>
+          </SidebarProvider>
+          <Toaster />
+        </TooltipProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }
