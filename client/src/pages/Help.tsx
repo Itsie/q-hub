@@ -1,5 +1,4 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -14,7 +13,6 @@ import {
   BookOpen,
   MessageCircle,
   Mail,
-  ExternalLink,
   Award,
   Users,
   Layers,
@@ -25,28 +23,135 @@ import {
 
 const faqItems = [
   {
-    question: "Wie füge ich einem Mitarbeiter eine neue Qualifikation hinzu?",
-    answer: "Navigieren Sie zur Mitarbeiter-Seite, klicken Sie auf eine Mitarbeiterkarte und wechseln Sie zum Tab 'Qualifikationen'. Klicken Sie auf 'Qualifikation hinzufügen', um eine neue Qualifikation mit einer bestimmten Stufe zuzuweisen. Sie können auch die Schnellzuweisung nutzen, um Qualifikationen mehreren Mitarbeitern gleichzeitig zuzuweisen.",
+    category: "Grundlagen",
+    questions: [
+      {
+        question: "Was ist Q-Hub?",
+        answer: "Q-Hub ist eine Webanwendung zur Verwaltung von Mitarbeiterqualifikationen. Sie ermöglicht die Erfassung, Verwaltung und Auswertung von Qualifikationen, Unterweisungen und Tätigkeitsbeschreibungen für alle Mitarbeiter in Ihrer Organisation.",
+      },
+      {
+        question: "Wie melde ich mich bei Q-Hub an?",
+        answer: "Die Anmeldung erfolgt über Ihre VW Cloud-IP Zugangsdaten. Öffnen Sie Q-Hub und Sie werden automatisch über das zentrale Authentifizierungssystem angemeldet. Bei Problemen wenden Sie sich an Ihre IT-Abteilung.",
+      },
+      {
+        question: "Welche Benutzerrollen gibt es?",
+        answer: "Es gibt verschiedene Rollen: HR-Administrator (Vollzugriff auf alle Funktionen), Abteilungsleiter (Zugriff auf eigene Kostenstelle), und Mitarbeiter (Einsicht in eigene Qualifikationen). Die Rollenzuweisung erfolgt durch die IT-Abteilung.",
+      },
+    ],
   },
   {
-    question: "Was ist der Unterschied zwischen Qualifikationen und Tätigkeitsbeschreibungen?",
-    answer: "Qualifikationen sind einzelne Fähigkeiten (z.B. 'Gabelstapler-Bedienung', 'Erste Hilfe'). Tätigkeitsbeschreibungen sind Sammlungen von Qualifikationen, die eine Rolle oder ein Tätigkeitsprofil definieren (z.B. 'Lagerist', der mehrere Qualifikationen erfordert). Mitarbeiter können einzelne Qualifikationen haben und Tätigkeitsbeschreibungen zugewiesen bekommen.",
+    category: "Qualifikationen",
+    questions: [
+      {
+        question: "Wie füge ich einem Mitarbeiter eine neue Qualifikation hinzu?",
+        answer: "Navigieren Sie zur Mitarbeiter-Seite, klicken Sie auf eine Mitarbeiterkarte und wechseln Sie zum Tab 'Qualifikationen'. Klicken Sie auf 'Qualifikation hinzufügen', um eine neue Qualifikation mit einer bestimmten Stufe zuzuweisen. Sie können auch die Schnellzuweisung nutzen, um Qualifikationen mehreren Mitarbeitern gleichzeitig zuzuweisen.",
+      },
+      {
+        question: "Was bedeuten die Qualifikationsstufen 1-5?",
+        answer: "Die Stufen beschreiben den Kompetenzgrad: Stufe 1 = Grundkenntnisse, Stufe 2 = Erweiterte Kenntnisse, Stufe 3 = Fortgeschritten, Stufe 4 = Experte, Stufe 5 = Spezialist/Ausbilder. Die genaue Definition kann je nach Qualifikation variieren.",
+      },
+      {
+        question: "Was ist der Unterschied zwischen BESTÄTIGT und SELBSTEINSCHÄTZUNG?",
+        answer: "SELBSTEINSCHÄTZUNG-Qualifikationen wurden vom Mitarbeiter selbst angegeben. BESTÄTIGT-Qualifikationen wurden von einem Vorgesetzten oder der Personalabteilung verifiziert. Nur bestätigte Qualifikationen werden typischerweise für offizielle Qualifikationsprüfungen und Compliance-Anforderungen gezählt.",
+      },
+      {
+        question: "Wie kann ich eine Qualifikation bearbeiten oder löschen?",
+        answer: "Öffnen Sie das Mitarbeiterprofil und wechseln Sie zum Tab 'Qualifikationen'. Klicken Sie auf das Bearbeiten-Symbol neben der Qualifikation, um die Stufe anzupassen oder den Status zu ändern. Zum Löschen klicken Sie auf das Papierkorb-Symbol.",
+      },
+      {
+        question: "Was passiert, wenn eine Qualifikation abläuft?",
+        answer: "Qualifikationen mit Ablaufdatum werden 30 Tage vor Ablauf als 'Bald ablaufend' (gelb) markiert. Nach Ablauf erscheinen sie als 'Abgelaufen' (rot). Sie erhalten Benachrichtigungen, wenn diese Option in den Einstellungen aktiviert ist.",
+      },
+    ],
   },
   {
-    question: "Wie funktioniert der Qualifikations-Fit in Prozent?",
-    answer: "Der Fit-Prozentsatz vergleicht die tatsächlichen Qualifikationen eines Mitarbeiters (IST) mit den erforderlichen Qualifikationen in der zugewiesenen Tätigkeitsbeschreibung (SOLL). Eine Qualifikation gilt als 'erfüllt', wenn die Stufe des Mitarbeiters die Mindestanforderung erreicht oder überschreitet. Der Prozentsatz zeigt, wie viele Anforderungen erfüllt sind.",
+    category: "Tätigkeitsbeschreibungen",
+    questions: [
+      {
+        question: "Was ist der Unterschied zwischen Qualifikationen und Tätigkeitsbeschreibungen?",
+        answer: "Qualifikationen sind einzelne Fähigkeiten (z.B. 'Gabelstapler-Bedienung', 'Erste Hilfe'). Tätigkeitsbeschreibungen sind Sammlungen von Qualifikationen, die eine Rolle oder ein Tätigkeitsprofil definieren (z.B. 'Lagerist', der mehrere Qualifikationen erfordert). Mitarbeiter können einzelne Qualifikationen haben und Tätigkeitsbeschreibungen zugewiesen bekommen.",
+      },
+      {
+        question: "Wie funktioniert der Qualifikations-Fit in Prozent?",
+        answer: "Der Fit-Prozentsatz vergleicht die tatsächlichen Qualifikationen eines Mitarbeiters (IST) mit den erforderlichen Qualifikationen in der zugewiesenen Tätigkeitsbeschreibung (SOLL). Eine Qualifikation gilt als 'erfüllt', wenn die Stufe des Mitarbeiters die Mindestanforderung erreicht oder überschreitet. Der Prozentsatz zeigt, wie viele Anforderungen erfüllt sind.",
+      },
+      {
+        question: "Wie erstelle ich eine neue Tätigkeitsbeschreibung?",
+        answer: "Gehen Sie zur Verwaltung > Tätigkeitsbeschreibungen und klicken Sie auf 'Neue Tätigkeitsbeschreibung'. Geben Sie einen Namen und eine Beschreibung ein, dann fügen Sie die erforderlichen Qualifikationen mit Mindeststufen hinzu. Aktivieren Sie die Tätigkeitsbeschreibung, um sie Mitarbeitern zuweisen zu können.",
+      },
+      {
+        question: "Kann ein Mitarbeiter mehrere Tätigkeitsbeschreibungen haben?",
+        answer: "Ja, ein Mitarbeiter kann mehreren Tätigkeitsbeschreibungen zugeordnet sein. Dies ist nützlich für Mitarbeiter mit vielseitigen Aufgaben oder bei Vertretungsregelungen. Der Fit-Prozentsatz wird für jede Tätigkeitsbeschreibung separat berechnet.",
+      },
+    ],
   },
   {
-    question: "Was bedeuten die Unterweisungs-Statusfarben?",
-    answer: "Grün (Gültig): Unterweisung ist aktuell und läuft nicht bald ab. Gelb (Bald ablaufend): Unterweisung läuft innerhalb von 30 Tagen ab. Rot (Abgelaufen): Unterweisung ist bereits abgelaufen. Blau (Ausstehend): Unterweisung wurde zugewiesen, aber noch nicht abgeschlossen.",
+    category: "Unterweisungen",
+    questions: [
+      {
+        question: "Was bedeuten die Unterweisungs-Statusfarben?",
+        answer: "Grün (Gültig): Unterweisung ist aktuell und läuft nicht bald ab. Gelb (Bald ablaufend): Unterweisung läuft innerhalb von 30 Tagen ab. Rot (Abgelaufen): Unterweisung ist bereits abgelaufen. Blau (Ausstehend): Unterweisung wurde zugewiesen, aber noch nicht abgeschlossen.",
+      },
+      {
+        question: "Wie weise ich Unterweisungen mehreren Mitarbeitern zu?",
+        answer: "Gehen Sie zur Schnellzuweisungs-Seite und wählen Sie den Tab 'Unterweisungen'. Wählen Sie eine Unterweisung aus der Liste, markieren Sie die gewünschten Mitarbeiter und klicken Sie auf 'Unterweisung zuweisen'. Alle ausgewählten Mitarbeiter erhalten den Unterweisungseintrag.",
+      },
+      {
+        question: "Wie dokumentiere ich eine abgeschlossene Unterweisung?",
+        answer: "Öffnen Sie das Mitarbeiterprofil und wechseln Sie zum Tab 'Unterweisungen'. Finden Sie die ausstehende Unterweisung und klicken Sie auf 'Als abgeschlossen markieren'. Geben Sie das Datum der Durchführung ein. Das Ablaufdatum wird automatisch basierend auf der Gültigkeitsdauer berechnet.",
+      },
+      {
+        question: "Wie erkenne ich, welche Mitarbeiter Unterweisungen benötigen?",
+        answer: "Das Dashboard zeigt eine Übersicht der bald ablaufenden und abgelaufenen Unterweisungen. In der Unterweisungs-Matrix sehen Sie alle Mitarbeiter und deren Unterweisungsstatus auf einen Blick. Rote und gelbe Einträge erfordern Ihre Aufmerksamkeit.",
+      },
+    ],
   },
   {
-    question: "Wie weise ich Unterweisungen mehreren Mitarbeitern zu?",
-    answer: "Gehen Sie zur Schnellzuweisungs-Seite und wählen Sie den Tab 'Unterweisungen'. Wählen Sie eine Unterweisung aus der Liste, markieren Sie die gewünschten Mitarbeiter und klicken Sie auf 'Unterweisung zuweisen'. Alle ausgewählten Mitarbeiter erhalten den Unterweisungseintrag.",
+    category: "Matrix-Ansichten",
+    questions: [
+      {
+        question: "Wie nutze ich die Qualifikations-Matrix?",
+        answer: "Die Qualifikations-Matrix zeigt alle Mitarbeiter (Zeilen) und alle Qualifikationen (Spalten) in einer Übersicht. Sie können nach Mitarbeitern suchen und nach Kategorien filtern. Klicken Sie auf eine Zelle, um die Qualifikation zu bearbeiten oder hinzuzufügen.",
+      },
+      {
+        question: "Wie nutze ich die Unterweisungs-Matrix?",
+        answer: "Die Unterweisungs-Matrix funktioniert ähnlich wie die Qualifikations-Matrix, zeigt aber den Status von Unterweisungen. Die Farben geben den Status an (grün = gültig, gelb = bald ablaufend, rot = abgelaufen, blau = ausstehend). Sie können direkt in der Matrix Unterweisungen dokumentieren.",
+      },
+      {
+        question: "Kann ich die Matrix-Daten exportieren?",
+        answer: "Ja, über Einstellungen > Daten & Export können Sie die Qualifikations-Matrix und Unterweisungsberichte als Datei exportieren. Die Daten werden im Excel-kompatiblen Format heruntergeladen.",
+      },
+    ],
   },
   {
-    question: "Was ist der Unterschied zwischen BESTÄTIGT und SELBSTEINSCHÄTZUNG?",
-    answer: "SELBSTEINSCHÄTZUNG-Qualifikationen wurden vom Mitarbeiter selbst angegeben. BESTÄTIGT-Qualifikationen wurden von einem Vorgesetzten oder der Personalabteilung verifiziert. Nur bestätigte Qualifikationen werden typischerweise für offizielle Qualifikationsprüfungen und Compliance-Anforderungen gezählt.",
+    category: "Schnellzuweisung",
+    questions: [
+      {
+        question: "Wann sollte ich die Schnellzuweisung nutzen?",
+        answer: "Die Schnellzuweisung ist ideal für Massenaktualisierungen: z.B. wenn eine neue Pflichtunterweisung für alle Mitarbeiter einer Abteilung durchgeführt wurde, oder wenn mehrere neue Mitarbeiter dieselben Grundqualifikationen benötigen.",
+      },
+      {
+        question: "Kann ich Zuweisungen rückgängig machen?",
+        answer: "Einzelne Zuweisungen können im jeweiligen Mitarbeiterprofil bearbeitet oder gelöscht werden. Eine Massen-Rückgängig-Funktion ist aus Sicherheitsgründen nicht verfügbar. Prüfen Sie Ihre Auswahl daher sorgfältig vor dem Zuweisen.",
+      },
+    ],
+  },
+  {
+    category: "Kostenstellen",
+    questions: [
+      {
+        question: "Was sind Kostenstellen in Q-Hub?",
+        answer: "Kostenstellen repräsentieren Ihre Organisationsstruktur (Abteilungen, Teams, Bereiche). Jeder Mitarbeiter ist einer Kostenstelle zugeordnet. Dies ermöglicht die Filterung und Auswertung von Qualifikationen nach Organisationseinheiten.",
+      },
+      {
+        question: "Wie werden Kostenstellen verwaltet?",
+        answer: "Kostenstellen werden unter Verwaltung > Kostenstellen gepflegt. Sie können eine hierarchische Struktur mit übergeordneten und untergeordneten Kostenstellen abbilden. Die Kostenstellennummer dient als eindeutige Kennung.",
+      },
+      {
+        question: "Was bedeutet 'Ungepflegte Mitarbeiter'?",
+        answer: "Ungepflegte Mitarbeiter sind Mitarbeiter ohne zugewiesene Qualifikationen oder ohne Tätigkeitsbeschreibung. Das Dashboard zeigt diese pro Kostenstelle an, damit Sie erkennen, wo Qualifikationsdaten noch erfasst werden müssen.",
+      },
+    ],
   },
 ];
 
@@ -88,16 +193,23 @@ export default function Help() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <Accordion type="single" collapsible className="w-full">
-                {faqItems.map((item, index) => (
-                  <AccordionItem key={index} value={`item-${index}`}>
-                    <AccordionTrigger className="text-sm text-left">
-                      {item.question}
-                    </AccordionTrigger>
-                    <AccordionContent className="text-sm text-muted-foreground">
-                      {item.answer}
-                    </AccordionContent>
-                  </AccordionItem>
+              <Accordion type="multiple" className="w-full">
+                {faqItems.map((category, catIndex) => (
+                  <div key={catIndex} className={catIndex > 0 ? "mt-6" : ""}>
+                    <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
+                      {category.category}
+                    </h3>
+                    {category.questions.map((item, index) => (
+                      <AccordionItem key={`${catIndex}-${index}`} value={`item-${catIndex}-${index}`}>
+                        <AccordionTrigger className="text-sm text-left">
+                          {item.question}
+                        </AccordionTrigger>
+                        <AccordionContent className="text-sm text-muted-foreground">
+                          {item.answer}
+                        </AccordionContent>
+                      </AccordionItem>
+                    ))}
+                  </div>
                 ))}
               </Accordion>
             </CardContent>
@@ -147,44 +259,6 @@ export default function Help() {
               <div className="text-center text-xs text-muted-foreground">
                 Durchschnittliche Antwortzeit: 2-4 Stunden
               </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Ressourcen</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <Button variant="outline" className="w-full justify-start">
-                <BookOpen className="h-4 w-4 mr-2" />
-                Benutzerhandbuch
-                <ExternalLink className="h-3 w-3 ml-auto" />
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <BookOpen className="h-4 w-4 mr-2" />
-                Video-Tutorials
-                <ExternalLink className="h-3 w-3 ml-auto" />
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <BookOpen className="h-4 w-4 mr-2" />
-                API-Dokumentation
-                <ExternalLink className="h-3 w-3 ml-auto" />
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Systemstatus</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-2">
-                <div className="h-2.5 w-2.5 rounded-full bg-green-500" />
-                <span className="text-sm">Alle Systeme funktionsfähig</span>
-              </div>
-              <p className="text-xs text-muted-foreground mt-2">
-                Zuletzt geprüft: Gerade eben
-              </p>
             </CardContent>
           </Card>
         </div>
