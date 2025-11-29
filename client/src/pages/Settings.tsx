@@ -8,15 +8,12 @@ import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useTheme } from "@/components/ThemeProvider";
 import {
-  Settings as SettingsIcon,
   User,
   Bell,
-  Shield,
   Database,
   Palette,
   Globe,
   Save,
-  Key,
 } from "lucide-react";
 import {
   Select,
@@ -134,40 +131,6 @@ export default function Settings() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <Shield className="h-4 w-4" />
-                Sicherheit
-              </CardTitle>
-              <CardDescription>
-                Sicherheitseinstellungen verwalten
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label>Passwort ändern</Label>
-                <div className="flex gap-2">
-                  <Input type="password" placeholder="Aktuelles Passwort" />
-                  <Input type="password" placeholder="Neues Passwort" />
-                  <Button variant="outline">
-                    <Key className="h-4 w-4 mr-2" />
-                    Aktualisieren
-                  </Button>
-                </div>
-              </div>
-              <Separator />
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium">Zwei-Faktor-Authentifizierung</p>
-                  <p className="text-xs text-muted-foreground">
-                    Zusätzliche Sicherheitsebene hinzufügen
-                  </p>
-                </div>
-                <Button variant="outline" size="sm">Aktivieren</Button>
-              </div>
-            </CardContent>
-          </Card>
         </div>
 
         <div className="space-y-6">
