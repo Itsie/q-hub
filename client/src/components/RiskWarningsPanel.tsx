@@ -92,6 +92,10 @@ export function RiskWarningsPanel({ costCenterId, compact = false }: RiskWarning
               )}
             </div>
           </div>
+          <CardDescription className="text-xs">
+            Kritische Skills, die nur von wenigen Mitarbeitern beherrscht werden. 
+            Bei Ausfall dieser Personen droht Wissensverlust.
+          </CardDescription>
         </CardHeader>
         <CardContent className="pt-0">
           <p className="text-sm text-muted-foreground">
