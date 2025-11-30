@@ -26,6 +26,7 @@ import {
   ClipboardList,
   AlertTriangle,
   CheckSquare,
+  Search,
 } from "lucide-react";
 import { QHubLogo } from "./QHubLogo";
 
@@ -44,6 +45,11 @@ const overviewNavItems = [
     title: "Mitarbeiter",
     url: "/employees",
     icon: Users,
+  },
+  {
+    title: "Expertensuche",
+    url: "/search",
+    icon: Search,
   },
 ];
 
