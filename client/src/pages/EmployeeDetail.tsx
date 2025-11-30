@@ -1,0 +1,984 @@
+import { useState, useEffect } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useRoute, useLocation } from "wouter";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
+import { EmployeeAvatar } from "@/components/EmployeeAvatar";
+import { SkillLevelBadge } from "@/components/SkillLevelBadge";
+import { StatusBadge } from "@/components/StatusBadge";
+import { FitIndicator } from "@/components/FitIndicator";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import {
+  ArrowLeft,
+  User,
+  Briefcase,
+  Award,
+  GraduationCap,
+  Building2,
+  Mail,
+  Hash,
+  Layers,
+  Plus,
+  Edit2,
+  X,
+  Loader2,
+  Sparkles,
+  TrendingUp,
+  AlertTriangle,
+  CheckCircle,
+  Calendar,
+  Clock,
+  Star,
+  Target,
+  Bot,
+} from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import type { Skill, Training, JobProfile } from "@shared/schema";
+
+interface EmployeeSkill {
+  id: string;
+  skillId: string;
+  name: string;
+  level: number;
+  maxLevel: number;
+  isVerified: boolean;
+}
+
+interface EmployeeTraining {
+  id: string;
+  trainingId: string;
+  name: string;
+  status: "valid" | "expiring" | "expired" | "pending";
+  completedAt: string | null;
+  expiresAt: string | null;
+}
+
+interface EmployeeJobProfile {
+  id: string;
+  jobProfileId: string;
+  name: string;
+}
+
+interface Employee {
+  id: string;
+  firstName: string;
+  lastName: string;
+  personnelNumber: string;
+  costCenter: string | null;
+  costCenterId: string | null;
+  department: string | null;
+  email: string | null;
+  isActive: boolean;
+  skills: EmployeeSkill[];
+  trainings: EmployeeTraining[];
+  jobProfiles: EmployeeJobProfile[];
+}
+
+interface ExtendedJobProfile extends JobProfile {
+  skillRequirements: { skillId: string; requiredLevel: number; isMandatory: boolean; skillName?: string }[];
+  trainingRequirements: { trainingId: string; isMandatory: boolean; trainingName?: string }[];
+}
+
+interface AIRecommendation {
+  type: "skill" | "training" | "profile";
+  title: string;
+  description: string;
+  priority: "high" | "medium" | "low";
+  action?: string;
+}
+
+export default function EmployeeDetail() {
+  const { toast } = useToast();
+  const [, setLocation] = useLocation();
+  const [, params] = useRoute("/employees/:id");
+  const employeeId = params?.id;
+
+  const [activeTab, setActiveTab] = useState("uebersicht");
+  const [isAddSkillOpen, setIsAddSkillOpen] = useState(false);
+  const [isAddTrainingOpen, setIsAddTrainingOpen] = useState(false);
+  const [isAddJobProfileOpen, setIsAddJobProfileOpen] = useState(false);
+  const [isEditSkillOpen, setIsEditSkillOpen] = useState(false);
+  const [editingSkill, setEditingSkill] = useState<EmployeeSkill | null>(null);
+  const [editSkillLevel, setEditSkillLevel] = useState(1);
+  const [newSkillId, setNewSkillId] = useState("");
+  const [newSkillLevel, setNewSkillLevel] = useState(1);
+  const [newTrainingId, setNewTrainingId] = useState("");
+  const [newTrainingDate, setNewTrainingDate] = useState("");
+  const [newJobProfileId, setNewJobProfileId] = useState("");
+
+  const { data: employees = [] } = useQuery<Employee[]>({
+    queryKey: ["/api/employees"],
+  });
+
+  const { data: skills = [] } = useQuery<Skill[]>({
+    queryKey: ["/api/skills"],
+  });
+
+  const { data: trainings = [] } = useQuery<Training[]>({
+    queryKey: ["/api/trainings"],
+  });
+
+  const { data: jobProfiles = [] } = useQuery<ExtendedJobProfile[]>({
+    queryKey: ["/api/job-profiles"],
+  });
+
+  const employee = employees.find(e => e.id === employeeId);
+
+  const addSkillMutation = useMutation({
+    mutationFn: async (data: { skillId: string; level: number }) => {
+      return apiRequest("POST", `/api/employees/${employeeId}/skills`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      setIsAddSkillOpen(false);
+      setNewSkillId("");
+      setNewSkillLevel(1);
+      toast({ title: "Qualifikation hinzugefügt" });
+    },
+    onError: () => {
+      toast({ title: "Fehler beim Hinzufügen", variant: "destructive" });
+    },
+  });
+
+  const updateSkillMutation = useMutation({
+    mutationFn: async (data: { employeeSkillId: string; level: number }) => {
+      return apiRequest("PATCH", `/api/employees/${employeeId}/skills/${data.employeeSkillId}`, { level: data.level });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      setIsEditSkillOpen(false);
+      setEditingSkill(null);
+      toast({ title: "Qualifikation aktualisiert" });
+    },
+    onError: () => {
+      toast({ title: "Fehler beim Aktualisieren", variant: "destructive" });
+    },
+  });
+
+  const deleteSkillMutation = useMutation({
+    mutationFn: async (employeeSkillId: string) => {
+      return apiRequest("DELETE", `/api/employees/${employeeId}/skills/${employeeSkillId}`, undefined);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      toast({ title: "Qualifikation entfernt" });
+    },
+    onError: () => {
+      toast({ title: "Fehler beim Entfernen", variant: "destructive" });
+    },
+  });
+
+  const addTrainingMutation = useMutation({
+    mutationFn: async (data: { trainingId: string; completedAt: string }) => {
+      return apiRequest("POST", `/api/employees/${employeeId}/trainings`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      setIsAddTrainingOpen(false);
+      setNewTrainingId("");
+      setNewTrainingDate("");
+      toast({ title: "Unterweisung hinzugefügt" });
+    },
+    onError: () => {
+      toast({ title: "Fehler beim Hinzufügen", variant: "destructive" });
+    },
+  });
+
+  const deleteTrainingMutation = useMutation({
+    mutationFn: async (employeeTrainingId: string) => {
+      return apiRequest("DELETE", `/api/employees/${employeeId}/trainings/${employeeTrainingId}`, undefined);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      toast({ title: "Unterweisung entfernt" });
+    },
+    onError: () => {
+      toast({ title: "Fehler beim Entfernen", variant: "destructive" });
+    },
+  });
+
+  const addJobProfileMutation = useMutation({
+    mutationFn: async (data: { jobProfileId: string }) => {
+      return apiRequest("POST", `/api/employees/${employeeId}/job-profiles`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      setIsAddJobProfileOpen(false);
+      setNewJobProfileId("");
+      toast({ title: "Tätigkeitsprofil zugewiesen" });
+    },
+    onError: () => {
+      toast({ title: "Fehler beim Zuweisen", variant: "destructive" });
+    },
+  });
+
+  const deleteJobProfileMutation = useMutation({
+    mutationFn: async (employeeJobProfileId: string) => {
+      return apiRequest("DELETE", `/api/employees/${employeeId}/job-profiles/${employeeJobProfileId}`, undefined);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      toast({ title: "Tätigkeitsprofil entfernt" });
+    },
+    onError: () => {
+      toast({ title: "Fehler beim Entfernen", variant: "destructive" });
+    },
+  });
+
+  const handleOpenEditSkill = (skill: EmployeeSkill) => {
+    setEditingSkill(skill);
+    setEditSkillLevel(skill.level);
+    setIsEditSkillOpen(true);
+  };
+
+  if (!employee) {
+    return (
+      <div className="flex items-center justify-center h-64" data-testid="page-employee-detail-loading">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  const availableSkills = skills.filter(
+    s => !employee.skills.some(es => es.skillId === s.id)
+  );
+  const availableTrainings = trainings.filter(
+    t => !employee.trainings.some(et => et.trainingId === t.id)
+  );
+  const availableJobProfiles = jobProfiles.filter(
+    jp => !employee.jobProfiles.some(ejp => ejp.jobProfileId === jp.id)
+  );
+
+  const calculateProfileFit = (profile: ExtendedJobProfile): number => {
+    if (!profile.skillRequirements || profile.skillRequirements.length === 0) return 100;
+    
+    let fulfilled = 0;
+    let total = profile.skillRequirements.length;
+    
+    profile.skillRequirements.forEach(req => {
+      const empSkill = employee.skills.find(s => s.skillId === req.skillId);
+      if (empSkill && empSkill.level >= req.requiredLevel) {
+        fulfilled++;
+      }
+    });
+    
+    return Math.round((fulfilled / total) * 100);
+  };
+
+  const generateAIRecommendations = (): AIRecommendation[] => {
+    const recommendations: AIRecommendation[] = [];
+
+    const expiringTrainings = employee.trainings.filter(t => t.status === "expiring");
+    const expiredTrainings = employee.trainings.filter(t => t.status === "expired");
+
+    if (expiredTrainings.length > 0) {
+      recommendations.push({
+        type: "training",
+        title: "Abgelaufene Unterweisungen erneuern",
+        description: `${expiredTrainings.length} Unterweisung(en) sind abgelaufen und müssen dringend erneuert werden: ${expiredTrainings.map(t => t.name).join(", ")}`,
+        priority: "high",
+        action: "Unterweisungen planen",
+      });
+    }
+
+    if (expiringTrainings.length > 0) {
+      recommendations.push({
+        type: "training",
+        title: "Unterweisungen bald fällig",
+        description: `${expiringTrainings.length} Unterweisung(en) laufen demnächst ab: ${expiringTrainings.map(t => t.name).join(", ")}`,
+        priority: "medium",
+        action: "Termine planen",
+      });
+    }
+
+    employee.jobProfiles.forEach(ejp => {
+      const profile = jobProfiles.find(jp => jp.id === ejp.jobProfileId);
+      if (profile?.skillRequirements) {
+        profile.skillRequirements.forEach(req => {
+          const empSkill = employee.skills.find(s => s.skillId === req.skillId);
+          if (!empSkill) {
+            const skillInfo = skills.find(s => s.id === req.skillId);
+            recommendations.push({
+              type: "skill",
+              title: `Fehlende Qualifikation: ${skillInfo?.name || req.skillId}`,
+              description: `Für das Profil "${profile.name}" wird diese Qualifikation benötigt (mindestens Level ${req.requiredLevel})`,
+              priority: req.isMandatory ? "high" : "medium",
+              action: "Qualifikation hinzufügen",
+            });
+          } else if (empSkill.level < req.requiredLevel) {
+            recommendations.push({
+              type: "skill",
+              title: `Qualifikation verbessern: ${empSkill.name}`,
+              description: `Aktuelles Level ${empSkill.level}/${empSkill.maxLevel}, benötigt wird Level ${req.requiredLevel} für "${profile.name}"`,
+              priority: req.isMandatory ? "high" : "low",
+              action: "Level erhöhen",
+            });
+          }
+        });
+      }
+    });
+
+    const unverifiedSkills = employee.skills.filter(s => !s.isVerified);
+    if (unverifiedSkills.length > 0) {
+      recommendations.push({
+        type: "skill",
+        title: "Selbst gemeldete Qualifikationen verifizieren",
+        description: `${unverifiedSkills.length} Qualifikation(en) sind noch nicht durch einen Vorgesetzten bestätigt`,
+        priority: "low",
+        action: "Qualifikationen prüfen",
+      });
+    }
+
+    return recommendations.slice(0, 5);
+  };
+
+  const aiRecommendations = generateAIRecommendations();
+
+  const getStatusCounts = () => {
+    const validTrainings = employee.trainings.filter(t => t.status === "valid").length;
+    const expiringTrainings = employee.trainings.filter(t => t.status === "expiring").length;
+    const expiredTrainings = employee.trainings.filter(t => t.status === "expired").length;
+    const pendingTrainings = employee.trainings.filter(t => t.status === "pending").length;
+    return { valid: validTrainings, expiring: expiringTrainings, expired: expiredTrainings, pending: pendingTrainings };
+  };
+
+  const statusCounts = getStatusCounts();
+
+  return (
+    <div className="space-y-6" data-testid="page-employee-detail">
+      <div className="flex items-center gap-4">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setLocation("/employees")}
+          data-testid="button-back-to-employees"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+        <div>
+          <h1 className="text-2xl font-semibold">Mitarbeiter-Akte</h1>
+          <p className="text-sm text-muted-foreground">
+            Detailansicht und Verwaltung
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <Card className="lg:col-span-1">
+          <CardContent className="pt-6">
+            <div className="flex flex-col items-center text-center">
+              <EmployeeAvatar
+                firstName={employee.firstName}
+                lastName={employee.lastName}
+                size="lg"
+              />
+              <h2 className="text-xl font-semibold mt-4">
+                {employee.firstName} {employee.lastName}
+              </h2>
+              <p className="text-sm text-muted-foreground font-mono">
+                {employee.personnelNumber}
+              </p>
+              <Badge
+                variant={employee.isActive ? "default" : "secondary"}
+                className="mt-2"
+              >
+                {employee.isActive ? "Aktiv" : "Inaktiv"}
+              </Badge>
+            </div>
+
+            <Separator className="my-6" />
+
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <Building2 className="h-4 w-4 text-muted-foreground" />
+                <div>
+                  <p className="text-xs text-muted-foreground">Kostenstelle</p>
+                  <p className="text-sm font-medium">{employee.costCenter || "-"}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <Briefcase className="h-4 w-4 text-muted-foreground" />
+                <div>
+                  <p className="text-xs text-muted-foreground">Abteilung</p>
+                  <p className="text-sm font-medium">{employee.department || "-"}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <Mail className="h-4 w-4 text-muted-foreground" />
+                <div>
+                  <p className="text-xs text-muted-foreground">E-Mail</p>
+                  <p className="text-sm font-medium">{employee.email || "-"}</p>
+                </div>
+              </div>
+            </div>
+
+            <Separator className="my-6" />
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="p-3 rounded-lg bg-muted/30 text-center">
+                <Award className="h-5 w-5 mx-auto text-blue-500" />
+                <p className="text-2xl font-bold mt-1">{employee.skills.length}</p>
+                <p className="text-xs text-muted-foreground">Qualifikationen</p>
+              </div>
+              <div className="p-3 rounded-lg bg-muted/30 text-center">
+                <GraduationCap className="h-5 w-5 mx-auto text-cyan-500" />
+                <p className="text-2xl font-bold mt-1">{employee.trainings.length}</p>
+                <p className="text-xs text-muted-foreground">Unterweisungen</p>
+              </div>
+              <div className="p-3 rounded-lg bg-muted/30 text-center">
+                <Layers className="h-5 w-5 mx-auto text-purple-500" />
+                <p className="text-2xl font-bold mt-1">{employee.jobProfiles.length}</p>
+                <p className="text-xs text-muted-foreground">Tätigkeitsprofile</p>
+              </div>
+              <div className="p-3 rounded-lg bg-muted/30 text-center">
+                <CheckCircle className="h-5 w-5 mx-auto text-green-500" />
+                <p className="text-2xl font-bold mt-1">{statusCounts.valid}</p>
+                <p className="text-xs text-muted-foreground">Gültige Unterw.</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="lg:col-span-2 space-y-6">
+          {aiRecommendations.length > 0 && (
+            <Card className="border-primary/20 bg-primary/5">
+              <CardHeader className="flex flex-row items-center gap-2 pb-2">
+                <div className="p-2 rounded-md bg-primary/10">
+                  <Bot className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <CardTitle className="text-base">KI-Empfehlungen</CardTitle>
+                  <p className="text-xs text-muted-foreground">
+                    Basierend auf Profil-Anforderungen und Status
+                  </p>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-2">
+                <div className="space-y-3">
+                  {aiRecommendations.map((rec, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-start gap-3 p-3 rounded-lg bg-background border"
+                    >
+                      <div className={`p-1.5 rounded-md ${
+                        rec.priority === "high" ? "bg-red-500/10" :
+                        rec.priority === "medium" ? "bg-yellow-500/10" : "bg-green-500/10"
+                      }`}>
+                        {rec.type === "skill" ? (
+                          <Award className={`h-4 w-4 ${
+                            rec.priority === "high" ? "text-red-600" :
+                            rec.priority === "medium" ? "text-yellow-600" : "text-green-600"
+                          }`} />
+                        ) : rec.type === "training" ? (
+                          <GraduationCap className={`h-4 w-4 ${
+                            rec.priority === "high" ? "text-red-600" :
+                            rec.priority === "medium" ? "text-yellow-600" : "text-green-600"
+                          }`} />
+                        ) : (
+                          <Layers className={`h-4 w-4 ${
+                            rec.priority === "high" ? "text-red-600" :
+                            rec.priority === "medium" ? "text-yellow-600" : "text-green-600"
+                          }`} />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-medium">{rec.title}</p>
+                          <Badge
+                            variant="outline"
+                            className={`text-[10px] ${
+                              rec.priority === "high" ? "border-red-500/50 text-red-600" :
+                              rec.priority === "medium" ? "border-yellow-500/50 text-yellow-600" :
+                              "border-green-500/50 text-green-600"
+                            }`}
+                          >
+                            {rec.priority === "high" ? "Dringend" : rec.priority === "medium" ? "Mittel" : "Niedrig"}
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          {rec.description}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          <Card>
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
+              <CardHeader className="pb-0">
+                <TabsList className="w-full justify-start">
+                  <TabsTrigger value="uebersicht" data-testid="tab-overview">
+                    <Target className="h-4 w-4 mr-2" />
+                    Übersicht
+                  </TabsTrigger>
+                  <TabsTrigger value="qualifikationen" data-testid="tab-skills">
+                    <Award className="h-4 w-4 mr-2" />
+                    Qualifikationen ({employee.skills.length})
+                  </TabsTrigger>
+                  <TabsTrigger value="unterweisungen" data-testid="tab-trainings">
+                    <GraduationCap className="h-4 w-4 mr-2" />
+                    Unterweisungen ({employee.trainings.length})
+                  </TabsTrigger>
+                  <TabsTrigger value="profile" data-testid="tab-profiles">
+                    <Layers className="h-4 w-4 mr-2" />
+                    Tätigkeitsprofile ({employee.jobProfiles.length})
+                  </TabsTrigger>
+                </TabsList>
+              </CardHeader>
+
+              <CardContent className="pt-6">
+                <TabsContent value="uebersicht" className="mt-0 space-y-6">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="p-4 rounded-lg border bg-green-500/5 border-green-500/20">
+                      <div className="flex items-center gap-2 mb-2">
+                        <CheckCircle className="h-4 w-4 text-green-600" />
+                        <span className="text-sm font-medium text-green-700 dark:text-green-400">Gültig</span>
+                      </div>
+                      <p className="text-2xl font-bold">{statusCounts.valid}</p>
+                    </div>
+                    <div className="p-4 rounded-lg border bg-yellow-500/5 border-yellow-500/20">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Clock className="h-4 w-4 text-yellow-600" />
+                        <span className="text-sm font-medium text-yellow-700 dark:text-yellow-400">Läuft ab</span>
+                      </div>
+                      <p className="text-2xl font-bold">{statusCounts.expiring}</p>
+                    </div>
+                    <div className="p-4 rounded-lg border bg-red-500/5 border-red-500/20">
+                      <div className="flex items-center gap-2 mb-2">
+                        <AlertTriangle className="h-4 w-4 text-red-600" />
+                        <span className="text-sm font-medium text-red-700 dark:text-red-400">Abgelaufen</span>
+                      </div>
+                      <p className="text-2xl font-bold">{statusCounts.expired}</p>
+                    </div>
+                    <div className="p-4 rounded-lg border bg-muted/50">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Calendar className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm font-medium">Ausstehend</span>
+                      </div>
+                      <p className="text-2xl font-bold">{statusCounts.pending}</p>
+                    </div>
+                  </div>
+
+                  {employee.jobProfiles.length > 0 && (
+                    <div>
+                      <h3 className="text-sm font-medium mb-3">Zugewiesene Tätigkeitsprofile</h3>
+                      <div className="space-y-3">
+                        {employee.jobProfiles.map(ejp => {
+                          const profile = jobProfiles.find(jp => jp.id === ejp.jobProfileId);
+                          const fit = profile ? calculateProfileFit(profile) : 0;
+                          return (
+                            <div
+                              key={ejp.id}
+                              className="p-4 rounded-lg border flex items-center justify-between"
+                            >
+                              <div className="flex items-center gap-3">
+                                <div className="p-2 rounded-md bg-purple-500/10">
+                                  <Layers className="h-4 w-4 text-purple-600" />
+                                </div>
+                                <div>
+                                  <p className="font-medium">{ejp.name}</p>
+                                  <p className="text-xs text-muted-foreground">
+                                    {profile?.skillRequirements?.length || 0} Skills, {profile?.trainingRequirements?.length || 0} Unterweisungen
+                                  </p>
+                                </div>
+                              </div>
+                              <FitIndicator percentage={fit} size="sm" />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </TabsContent>
+
+                <TabsContent value="qualifikationen" className="mt-0 space-y-4">
+                  <div className="flex justify-end">
+                    <Button onClick={() => setIsAddSkillOpen(true)} data-testid="button-add-skill">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Qualifikation hinzufügen
+                    </Button>
+                  </div>
+                  
+                  {employee.skills.length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground">
+                      Keine Qualifikationen zugewiesen
+                    </div>
+                  ) : (
+                    <div className="grid gap-3">
+                      {employee.skills.map(skill => (
+                        <div
+                          key={skill.id}
+                          className="p-4 rounded-lg border flex items-center justify-between"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-md bg-blue-500/10">
+                              <Award className="h-4 w-4 text-blue-600" />
+                            </div>
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <p className="font-medium">{skill.name}</p>
+                                {skill.isVerified ? (
+                                  <Badge variant="outline" className="text-[10px] border-green-500/50 text-green-600">
+                                    <CheckCircle className="h-2.5 w-2.5 mr-1" />
+                                    Verifiziert
+                                  </Badge>
+                                ) : (
+                                  <Badge variant="outline" className="text-[10px]">
+                                    Selbst gemeldet
+                                  </Badge>
+                                )}
+                              </div>
+                              <SkillLevelBadge level={skill.level} maxLevel={skill.maxLevel} />
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleOpenEditSkill(skill)}
+                              data-testid={`button-edit-skill-${skill.id}`}
+                            >
+                              <Edit2 className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => deleteSkillMutation.mutate(skill.id)}
+                              data-testid={`button-delete-skill-${skill.id}`}
+                            >
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </TabsContent>
+
+                <TabsContent value="unterweisungen" className="mt-0 space-y-4">
+                  <div className="flex justify-end">
+                    <Button onClick={() => setIsAddTrainingOpen(true)} data-testid="button-add-training">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Unterweisung hinzufügen
+                    </Button>
+                  </div>
+                  
+                  {employee.trainings.length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground">
+                      Keine Unterweisungen zugewiesen
+                    </div>
+                  ) : (
+                    <div className="grid gap-3">
+                      {employee.trainings.map(training => (
+                        <div
+                          key={training.id}
+                          className="p-4 rounded-lg border flex items-center justify-between"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-md bg-cyan-500/10">
+                              <GraduationCap className="h-4 w-4 text-cyan-600" />
+                            </div>
+                            <div>
+                              <p className="font-medium">{training.name}</p>
+                              <div className="flex items-center gap-2 mt-1">
+                                <StatusBadge status={training.status} />
+                                {training.expiresAt && (
+                                  <span className="text-xs text-muted-foreground">
+                                    Ablauf: {new Date(training.expiresAt).toLocaleDateString("de-DE")}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => deleteTrainingMutation.mutate(training.id)}
+                            data-testid={`button-delete-training-${training.id}`}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </TabsContent>
+
+                <TabsContent value="profile" className="mt-0 space-y-4">
+                  <div className="flex justify-end">
+                    <Button onClick={() => setIsAddJobProfileOpen(true)} data-testid="button-add-profile">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Tätigkeitsprofil zuweisen
+                    </Button>
+                  </div>
+                  
+                  {employee.jobProfiles.length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground">
+                      Keine Tätigkeitsprofile zugewiesen
+                    </div>
+                  ) : (
+                    <div className="grid gap-3">
+                      {employee.jobProfiles.map(ejp => {
+                        const profile = jobProfiles.find(jp => jp.id === ejp.jobProfileId);
+                        const fit = profile ? calculateProfileFit(profile) : 0;
+                        return (
+                          <div
+                            key={ejp.id}
+                            className="p-4 rounded-lg border"
+                          >
+                            <div className="flex items-center justify-between mb-4">
+                              <div className="flex items-center gap-3">
+                                <div className="p-2 rounded-md bg-purple-500/10">
+                                  <Layers className="h-4 w-4 text-purple-600" />
+                                </div>
+                                <div>
+                                  <p className="font-medium">{ejp.name}</p>
+                                  <p className="text-xs text-muted-foreground">
+                                    Profilerfüllung: {fit}%
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <FitIndicator percentage={fit} size="sm" />
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => deleteJobProfileMutation.mutate(ejp.id)}
+                                  data-testid={`button-delete-profile-${ejp.id}`}
+                                >
+                                  <X className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </div>
+                            
+                            {profile?.skillRequirements && profile.skillRequirements.length > 0 && (
+                              <div className="space-y-2">
+                                <p className="text-xs font-medium text-muted-foreground">Skill-Anforderungen</p>
+                                <div className="flex flex-wrap gap-2">
+                                  {profile.skillRequirements.map((req, idx) => {
+                                    const empSkill = employee.skills.find(s => s.skillId === req.skillId);
+                                    const fulfilled = empSkill && empSkill.level >= req.requiredLevel;
+                                    const skillName = req.skillName || skills.find(s => s.id === req.skillId)?.name || req.skillId;
+                                    return (
+                                      <Badge
+                                        key={idx}
+                                        variant="outline"
+                                        className={`text-xs ${
+                                          fulfilled
+                                            ? "border-green-500/50 bg-green-500/10 text-green-700"
+                                            : "border-red-500/50 bg-red-500/10 text-red-700"
+                                        }`}
+                                      >
+                                        {fulfilled ? <CheckCircle className="h-3 w-3 mr-1" /> : <AlertTriangle className="h-3 w-3 mr-1" />}
+                                        {skillName} (Level {req.requiredLevel})
+                                      </Badge>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </TabsContent>
+              </CardContent>
+            </Tabs>
+          </Card>
+        </div>
+      </div>
+
+      <Dialog open={isAddSkillOpen} onOpenChange={setIsAddSkillOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Qualifikation hinzufügen</DialogTitle>
+            <DialogDescription>Wählen Sie eine Qualifikation und das Level</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Qualifikation</Label>
+              <Select value={newSkillId} onValueChange={setNewSkillId}>
+                <SelectTrigger data-testid="select-skill">
+                  <SelectValue placeholder="Qualifikation auswählen" />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableSkills.map(skill => (
+                    <SelectItem key={skill.id} value={skill.id}>
+                      {skill.name} ({skill.category})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Level: {newSkillLevel}</Label>
+              <Slider
+                value={[newSkillLevel]}
+                onValueChange={([val]) => setNewSkillLevel(val)}
+                min={1}
+                max={skills.find(s => s.id === newSkillId)?.maxLevel || 5}
+                step={1}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsAddSkillOpen(false)}>
+              Abbrechen
+            </Button>
+            <Button
+              onClick={() => addSkillMutation.mutate({ skillId: newSkillId, level: newSkillLevel })}
+              disabled={!newSkillId || addSkillMutation.isPending}
+            >
+              {addSkillMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Hinzufügen
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isEditSkillOpen} onOpenChange={setIsEditSkillOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Qualifikation bearbeiten</DialogTitle>
+            <DialogDescription>Level für {editingSkill?.name} anpassen</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Level: {editSkillLevel}</Label>
+              <Slider
+                value={[editSkillLevel]}
+                onValueChange={([val]) => setEditSkillLevel(val)}
+                min={1}
+                max={editingSkill?.maxLevel || 5}
+                step={1}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsEditSkillOpen(false)}>
+              Abbrechen
+            </Button>
+            <Button
+              onClick={() => editingSkill && updateSkillMutation.mutate({ employeeSkillId: editingSkill.id, level: editSkillLevel })}
+              disabled={updateSkillMutation.isPending}
+            >
+              {updateSkillMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Speichern
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isAddTrainingOpen} onOpenChange={setIsAddTrainingOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Unterweisung hinzufügen</DialogTitle>
+            <DialogDescription>Wählen Sie eine Unterweisung und das Abschlussdatum</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Unterweisung</Label>
+              <Select value={newTrainingId} onValueChange={setNewTrainingId}>
+                <SelectTrigger data-testid="select-training">
+                  <SelectValue placeholder="Unterweisung auswählen" />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableTrainings.map(training => (
+                    <SelectItem key={training.id} value={training.id}>
+                      {training.name} ({training.category})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Abschlussdatum</Label>
+              <Input
+                type="date"
+                value={newTrainingDate}
+                onChange={e => setNewTrainingDate(e.target.value)}
+                data-testid="input-training-date"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsAddTrainingOpen(false)}>
+              Abbrechen
+            </Button>
+            <Button
+              onClick={() => addTrainingMutation.mutate({ trainingId: newTrainingId, completedAt: newTrainingDate })}
+              disabled={!newTrainingId || !newTrainingDate || addTrainingMutation.isPending}
+            >
+              {addTrainingMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Hinzufügen
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isAddJobProfileOpen} onOpenChange={setIsAddJobProfileOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Tätigkeitsprofil zuweisen</DialogTitle>
+            <DialogDescription>Wählen Sie ein Tätigkeitsprofil</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Tätigkeitsprofil</Label>
+              <Select value={newJobProfileId} onValueChange={setNewJobProfileId}>
+                <SelectTrigger data-testid="select-job-profile">
+                  <SelectValue placeholder="Tätigkeitsprofil auswählen" />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableJobProfiles.map(profile => (
+                    <SelectItem key={profile.id} value={profile.id}>
+                      {profile.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsAddJobProfileOpen(false)}>
+              Abbrechen
+            </Button>
+            <Button
+              onClick={() => addJobProfileMutation.mutate({ jobProfileId: newJobProfileId })}
+              disabled={!newJobProfileId || addJobProfileMutation.isPending}
+            >
+              {addJobProfileMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Zuweisen
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

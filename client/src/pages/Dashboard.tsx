@@ -261,7 +261,7 @@ export default function Dashboard() {
           color="success"
         />
         <StatCard
-          title="Tätigkeitsbeschreibungen"
+          title="Tätigkeitsprofile"
           value={stats.jobProfiles}
           subtitle="Profile definiert"
           icon={Layers}

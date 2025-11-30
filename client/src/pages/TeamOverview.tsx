@@ -348,7 +348,7 @@ export default function TeamOverview() {
                   <TableHead className="w-12">Status</TableHead>
                   <TableHead>Mitarbeiter</TableHead>
                   <TableHead>Kostenstelle</TableHead>
-                  <TableHead>Tätigkeitsbeschreibung</TableHead>
+                  <TableHead>Tätigkeitsprofil</TableHead>
                   <TableHead className="text-center">Skills</TableHead>
                   <TableHead className="text-center">Unterweisungen</TableHead>
                   <TableHead>Probleme</TableHead>

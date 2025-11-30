@@ -75,21 +75,21 @@ export function TrainingCard({
         )}
         <div className="flex flex-wrap gap-2">
           <Badge variant="outline" className={`text-[10px] ${priorityColors[priority]} border`}>
-            {priority.charAt(0).toUpperCase() + priority.slice(1)} Priority
+            {priority === "high" ? "Hoch" : priority === "medium" ? "Mittel" : "Niedrig"}
           </Badge>
           <Badge variant="outline" className="text-[10px]">
             <Clock className="h-2.5 w-2.5 mr-1" />
-            Valid {validityMonths} months
+            {validityMonths} Monate gültig
           </Badge>
         </div>
         <div className="flex items-center justify-between mt-3">
           <div className="flex items-center gap-1 text-xs text-muted-foreground">
             <Users className="h-3 w-3" />
-            <span>{employeeCount} assigned</span>
+            <span>{employeeCount} zugewiesen</span>
           </div>
           {completionRate !== undefined && (
             <span className="text-xs text-muted-foreground">
-              {completionRate}% complete
+              {completionRate}% abgeschlossen
             </span>
           )}
         </div>

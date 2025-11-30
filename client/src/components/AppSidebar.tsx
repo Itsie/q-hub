@@ -48,7 +48,7 @@ const overviewNavItems = [
 
 const planNavItems = [
   {
-    title: "Tätigkeitsbeschreibungen",
+    title: "Tätigkeitsprofile",
     url: "/job-profiles",
     icon: Layers,
   },

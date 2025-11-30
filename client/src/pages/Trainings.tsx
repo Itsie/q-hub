@@ -57,15 +57,12 @@ export default function Trainings() {
 
   const createMutation = useMutation({
     mutationFn: async (training: typeof newTraining) => {
-      return apiRequest("/api/trainings", {
-        method: "POST",
-        body: JSON.stringify({
-          name: training.name,
-          category: training.category,
-          description: training.description || null,
-          validityMonths: training.validityMonths,
-          isActive: true,
-        }),
+      return apiRequest("POST", "/api/trainings", {
+        name: training.name,
+        category: training.category,
+        description: training.description || null,
+        validityMonths: training.validityMonths,
+        isActive: true,
       });
     },
     onSuccess: () => {
@@ -155,7 +152,6 @@ export default function Trainings() {
             category={training.category}
             validityMonths={training.validityMonths || 12}
             priority="medium"
-            isRequired={true}
             employeeCount={0}
             completionRate={0}
             onEdit={() => console.log("Unterweisung bearbeiten:", training.id)}

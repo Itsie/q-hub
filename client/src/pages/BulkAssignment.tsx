@@ -119,8 +119,8 @@ export default function BulkAssignment() {
   const handleAssignSkillset = () => {
     if (selectedSkillset && selectedEmployeesForSkillset.size > 0) {
       toast({
-        title: "Tätigkeitsbeschreibung zugewiesen",
-        description: `Tätigkeitsbeschreibung wurde ${selectedEmployeesForSkillset.size} Mitarbeiter(n) zugewiesen.`,
+        title: "Tätigkeitsprofil zugewiesen",
+        description: `Tätigkeitsprofil wurde ${selectedEmployeesForSkillset.size} Mitarbeiter(n) zugewiesen.`,
       });
       setSelectedEmployeesForSkillset(new Set());
       setSelectedSkillset("");
@@ -132,7 +132,7 @@ export default function BulkAssignment() {
       <div>
         <h1 className="text-2xl font-semibold">Schnellzuweisung</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Qualifikationen, Unterweisungen oder Tätigkeitsbeschreibungen schnell mehreren Mitarbeitern zuweisen
+          Qualifikationen, Unterweisungen oder Tätigkeitsprofile schnell mehreren Mitarbeitern zuweisen
         </p>
       </div>
 
@@ -148,7 +148,7 @@ export default function BulkAssignment() {
           </TabsTrigger>
           <TabsTrigger value="skillsets" className="flex items-center gap-1.5">
             <Layers className="h-4 w-4" />
-            Tätigkeitsbeschreibungen
+            Tätigkeitsprofile
           </TabsTrigger>
         </TabsList>
 
@@ -295,7 +295,7 @@ export default function BulkAssignment() {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Layers className="h-4 w-4 text-muted-foreground" />
-                    <CardTitle className="text-sm font-medium">Tätigkeitsbeschreibung auswählen</CardTitle>
+                    <CardTitle className="text-sm font-medium">Tätigkeitsprofil auswählen</CardTitle>
                   </div>
                 </div>
               </CardHeader>
@@ -303,7 +303,7 @@ export default function BulkAssignment() {
                 <div className="relative">
                   <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
-                    placeholder="Tätigkeitsbeschreibungen suchen..."
+                    placeholder="Tätigkeitsprofile suchen..."
                     value={skillsetSearchTerm}
                     onChange={(e) => setSkillsetSearchTerm(e.target.value)}
                     className="pl-8"
@@ -387,7 +387,7 @@ export default function BulkAssignment() {
                     disabled={!selectedSkillset || selectedEmployeesForSkillset.size === 0}
                   >
                     <Check className="h-4 w-4 mr-2" />
-                    Tätigkeitsbeschreibung zuweisen
+                    Tätigkeitsprofil zuweisen
                   </Button>
                 </div>
               </CardContent>

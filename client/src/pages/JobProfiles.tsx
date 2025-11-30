@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -68,6 +68,7 @@ interface JobProfile {
 export default function JobProfiles() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedProfileFilter, setSelectedProfileFilter] = useState("all");
   const [selectedProfile, setSelectedProfile] = useState<JobProfile | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingProfile, setEditingProfile] = useState<JobProfile | null>(null);
@@ -110,7 +111,7 @@ export default function JobProfiles() {
       queryClient.invalidateQueries({ queryKey: ["/api/job-profiles"] });
       setIsEditDialogOpen(false);
       setEditingProfile(null);
-      toast({ title: "Tätigkeitsbeschreibung erstellt" });
+      toast({ title: "Tätigkeitsprofil erstellt" });
     },
     onError: () => {
       toast({ title: "Fehler beim Erstellen", variant: "destructive" });
@@ -138,16 +139,47 @@ export default function JobProfiles() {
       queryClient.invalidateQueries({ queryKey: ["/api/job-profiles"] });
       setIsEditDialogOpen(false);
       setEditingProfile(null);
-      toast({ title: "Tätigkeitsbeschreibung aktualisiert" });
+      toast({ title: "Tätigkeitsprofil aktualisiert" });
     },
     onError: () => {
       toast({ title: "Fehler beim Aktualisieren", variant: "destructive" });
     },
   });
 
-  const filteredProfiles = jobProfiles.filter((profile) =>
-    profile.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const skillCategoryMap = useMemo(() => {
+    const map = new Map<string, string>();
+    skills.forEach(s => map.set(s.id, s.category));
+    return map;
+  }, [skills]);
+
+  const profileCategories = useMemo(() => {
+    const categories = new Set<string>();
+    jobProfiles.forEach(profile => {
+      profile.skillRequirements.forEach(sr => {
+        const category = skillCategoryMap.get(sr.skillId);
+        if (category) categories.add(category);
+      });
+    });
+    return Array.from(categories).sort();
+  }, [jobProfiles, skillCategoryMap]);
+
+  useEffect(() => {
+    if (selectedProfileFilter !== "all" && !profileCategories.includes(selectedProfileFilter)) {
+      setSelectedProfileFilter("all");
+    }
+  }, [profileCategories, selectedProfileFilter]);
+
+  const filteredProfiles = useMemo(() => {
+    return jobProfiles.filter((profile) => {
+      const matchesSearch = profile.name.toLowerCase().includes(searchTerm.toLowerCase());
+      if (selectedProfileFilter === "all") return matchesSearch;
+      
+      const hasCategory = profile.skillRequirements.some(sr => {
+        return skillCategoryMap.get(sr.skillId) === selectedProfileFilter;
+      });
+      return matchesSearch && hasCategory;
+    });
+  }, [jobProfiles, searchTerm, selectedProfileFilter, skillCategoryMap]);
 
   const skillCategories = useMemo(() => {
     const cats = new Set(skills.map(s => s.category));
@@ -306,14 +338,14 @@ export default function JobProfiles() {
     <div className="space-y-6" data-testid="page-job-profiles">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Tätigkeitsbeschreibungen</h1>
+          <h1 className="text-2xl font-semibold">Tätigkeitsprofile</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Anforderungsprofile mit Skills und Unterweisungen definieren
           </p>
         </div>
         <Button onClick={() => openEditDialog()} data-testid="button-create-profile">
           <Plus className="h-4 w-4 mr-2" />
-          Neue Tätigkeitsbeschreibung
+          Neues Tätigkeitsprofil
         </Button>
       </div>
 
@@ -321,13 +353,25 @@ export default function JobProfiles() {
         <div className="relative flex-1 min-w-[200px] max-w-md">
           <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Tätigkeitsbeschreibungen suchen..."
+            placeholder="Tätigkeitsprofile suchen..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-8"
             data-testid="input-search-profiles"
           />
         </div>
+        <Select value={selectedProfileFilter} onValueChange={setSelectedProfileFilter}>
+          <SelectTrigger className="w-[180px]" data-testid="select-profile-category">
+            <Filter className="h-4 w-4 mr-2" />
+            <SelectValue placeholder="Bereich" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Alle Bereiche</SelectItem>
+            {profileCategories.map((cat) => (
+              <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <Badge variant="secondary" className="text-xs">
           {filteredProfiles.length} Profile
         </Badge>
@@ -419,7 +463,7 @@ export default function JobProfiles() {
 
       <Dialog open={!!selectedProfile} onOpenChange={() => setSelectedProfile(null)}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
-          <DialogDescription className="sr-only">Details zur ausgewählten Tätigkeitsbeschreibung</DialogDescription>
+          <DialogDescription className="sr-only">Details zum ausgewählten Tätigkeitsprofil</DialogDescription>
           {selectedProfile && (
             <>
               <DialogHeader>
@@ -512,14 +556,14 @@ export default function JobProfiles() {
 
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="max-w-5xl max-h-[85vh] overflow-hidden flex flex-col">
-          <DialogDescription className="sr-only">Tätigkeitsbeschreibung bearbeiten oder erstellen</DialogDescription>
+          <DialogDescription className="sr-only">Tätigkeitsprofil bearbeiten oder erstellen</DialogDescription>
           {editingProfile && (
             <>
               <DialogHeader>
                 <DialogTitle>
                   {!editingProfile.id
-                    ? "Neue Tätigkeitsbeschreibung"
-                    : "Tätigkeitsbeschreibung bearbeiten"}
+                    ? "Neues Tätigkeitsprofil"
+                    : "Tätigkeitsprofil bearbeiten"}
                 </DialogTitle>
               </DialogHeader>
 

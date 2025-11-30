@@ -13,6 +13,7 @@ import { GlobalSearch } from "@/components/GlobalSearch";
 import Dashboard from "@/pages/Dashboard";
 import TeamOverview from "@/pages/TeamOverview";
 import Employees from "@/pages/Employees";
+import EmployeeDetail from "@/pages/EmployeeDetail";
 import Skills from "@/pages/Skills";
 import JobProfiles from "@/pages/JobProfiles";
 import Trainings from "@/pages/Trainings";
@@ -31,6 +32,7 @@ function Router() {
       <Route path="/" component={Dashboard} />
       <Route path="/team" component={TeamOverview} />
       <Route path="/employees" component={Employees} />
+      <Route path="/employees/:id" component={EmployeeDetail} />
       <Route path="/skills" component={Skills} />
       <Route path="/job-profiles" component={JobProfiles} />
       <Route path="/trainings" component={Trainings} />

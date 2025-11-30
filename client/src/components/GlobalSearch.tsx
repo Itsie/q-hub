@@ -65,7 +65,7 @@ const navigationItems = [
   { title: "Mitarbeiter", url: "/employees", icon: Users, keywords: ["mitarbeiter", "personal", "angestellte"] },
   { title: "Qualifikationen", url: "/skills", icon: Award, keywords: ["skills", "fähigkeiten", "kompetenzen"] },
   { title: "Unterweisungen", url: "/trainings", icon: GraduationCap, keywords: ["schulungen", "kurse", "training"] },
-  { title: "Tätigkeitsbeschreibungen", url: "/job-profiles", icon: Layers, keywords: ["profile", "tätigkeiten", "jobs"] },
+  { title: "Tätigkeitsprofile", url: "/job-profiles", icon: Layers, keywords: ["profile", "tätigkeiten", "jobs"] },
   { title: "Qualifikations-Matrix", url: "/matrix/skills", icon: Grid3X3, keywords: ["matrix", "skill-matrix"] },
   { title: "Unterweisungs-Matrix", url: "/matrix/trainings", icon: Grid3X3, keywords: ["matrix", "training-matrix"] },
   { title: "Schnellzuweisung", url: "/bulk-assign", icon: Sparkles, keywords: ["bulk", "masse", "zuweisung"] },
@@ -154,7 +154,7 @@ export function GlobalSearch() {
               <CommandItem
                 key={employee.id}
                 value={`${employee.firstName} ${employee.lastName} ${employee.personnelNumber}`}
-                onSelect={() => handleSelect("/employees")}
+                onSelect={() => handleSelect(`/employees/${employee.id}`)}
               >
                 <div className="mr-2">
                   <EmployeeAvatar
@@ -233,7 +233,7 @@ export function GlobalSearch() {
 
           <CommandSeparator />
 
-          <CommandGroup heading="Tätigkeitsbeschreibungen">
+          <CommandGroup heading="Tätigkeitsprofile">
             {jobProfiles.slice(0, 5).map((profile) => (
               <CommandItem
                 key={profile.id}
