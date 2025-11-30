@@ -213,6 +213,20 @@ export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({ id: tru
 export type InsertAuditLog = z.infer<typeof insertAuditLogSchema>;
 export type AuditLog = typeof auditLogs.$inferSelect;
 
+export const projects = pgTable("projects", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  ownerId: varchar("owner_id").notNull(),
+  status: text("status").notNull().default("open"),
+  requiredSkills: text("required_skills"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertProjectSchema = createInsertSchema(projects).omit({ id: true, createdAt: true });
+export type InsertProject = z.infer<typeof insertProjectSchema>;
+export type Project = typeof projects.$inferSelect;
+
 export interface SkillRiskEmployee {
   id: string;
   firstName: string;
