@@ -1,12 +1,11 @@
-import { useState } from "react";
+import { useState, useRef, useCallback, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { EmployeeAvatar } from "./EmployeeAvatar";
 import { SkillLevelBadge } from "./SkillLevelBadge";
-import { Search, Filter, RotateCcw, Download } from "lucide-react";
+import { Search, Filter, RotateCcw, Download, Loader2, Check } from "lucide-react";
 import { exportToCSV } from "@/lib/export";
 import {
   Select,
@@ -15,6 +14,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 interface Employee {
   id: string;
@@ -28,9 +35,11 @@ interface Skill {
   id: string;
   name: string;
   category: string;
+  maxLevel?: number;
 }
 
 interface EmployeeSkill {
+  id: string;
   employeeId: string;
   skillId: string;
   level: number;
@@ -45,6 +54,126 @@ interface SkillMatrixProps {
   onCellClick?: (employeeId: string, skillId: string) => void;
 }
 
+const ROW_HEIGHT = 56;
+const COLUMN_WIDTH = 100;
+const EMPLOYEE_COLUMN_WIDTH = 200;
+
+interface CellEditorProps {
+  employeeSkill: EmployeeSkill | undefined;
+  employeeId: string;
+  skillId: string;
+  maxLevel: number;
+  onClose: () => void;
+}
+
+function CellEditor({ employeeSkill, employeeId, skillId, maxLevel, onClose }: CellEditorProps) {
+  const [selectedLevel, setSelectedLevel] = useState<number>(employeeSkill?.level || 1);
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  const updateMutation = useMutation({
+    mutationFn: async (newLevel: number) => {
+      if (!employeeSkill) {
+        return apiRequest("POST", `/api/employees/${employeeId}/skills`, {
+          skillId,
+          level: newLevel,
+          isVerified: false,
+        });
+      }
+      return apiRequest("PATCH", `/api/employees/${employeeId}/skills/${employeeSkill.id}`, {
+        level: newLevel,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/employees", employeeId] });
+      setShowSuccess(true);
+      setTimeout(() => {
+        setShowSuccess(false);
+        onClose();
+      }, 800);
+    },
+  });
+
+  const handleLevelSelect = (level: number) => {
+    setSelectedLevel(level);
+    updateMutation.mutate(level);
+  };
+
+  return (
+    <div className="p-2 space-y-2">
+      <p className="text-xs font-medium text-muted-foreground mb-2">Level wählen:</p>
+      <div className="flex gap-1">
+        {Array.from({ length: maxLevel }, (_, i) => i + 1).map((level) => (
+          <Button
+            key={level}
+            size="sm"
+            variant={selectedLevel === level ? "default" : "outline"}
+            className="w-8 h-8 p-0"
+            onClick={() => handleLevelSelect(level)}
+            disabled={updateMutation.isPending}
+            data-testid={`button-level-${level}`}
+          >
+            {updateMutation.isPending && selectedLevel === level ? (
+              <Loader2 className="h-3 w-3 animate-spin" />
+            ) : showSuccess && selectedLevel === level ? (
+              <Check className="h-3 w-3 text-green-500" />
+            ) : (
+              level
+            )}
+          </Button>
+        ))}
+      </div>
+      {updateMutation.isError && (
+        <p className="text-xs text-destructive">Fehler beim Speichern</p>
+      )}
+    </div>
+  );
+}
+
+interface VirtualCellProps {
+  employeeSkill: EmployeeSkill | undefined;
+  skill: Skill;
+  employeeId: string;
+  isUpdating: boolean;
+}
+
+function VirtualCell({ employeeSkill, skill, employeeId, isUpdating }: VirtualCellProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const maxLevel = skill.maxLevel || 5;
+
+  return (
+    <Popover open={isOpen} onOpenChange={setIsOpen}>
+      <PopoverTrigger asChild>
+        <div
+          className={`flex items-center justify-center h-full cursor-pointer hover:bg-muted/50 transition-all ${
+            isUpdating ? "animate-pulse bg-primary/10" : ""
+          }`}
+          data-testid={`cell-${employeeId}-${skill.id}`}
+        >
+          {employeeSkill ? (
+            <SkillLevelBadge
+              level={employeeSkill.level}
+              maxLevel={employeeSkill.maxLevel}
+              size="sm"
+            />
+          ) : (
+            <span className="text-xs text-muted-foreground/50">-</span>
+          )}
+        </div>
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-0" align="center">
+        <CellEditor
+          employeeSkill={employeeSkill}
+          employeeId={employeeId}
+          skillId={skill.id}
+          maxLevel={maxLevel}
+          onClose={() => setIsOpen(false)}
+        />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 export function SkillMatrix({
   employees,
   skills,
@@ -54,22 +183,59 @@ export function SkillMatrix({
 }: SkillMatrixProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [updatingCells, setUpdatingCells] = useState<Set<string>>(new Set());
 
-  const filteredEmployees = employees.filter(
-    (emp) =>
-      `${emp.firstName} ${emp.lastName}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      emp.personnelNumber.includes(searchTerm)
+  const parentRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+
+  const filteredEmployees = useMemo(() => 
+    employees.filter(
+      (emp) =>
+        `${emp.firstName} ${emp.lastName}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        emp.personnelNumber.includes(searchTerm)
+    ),
+    [employees, searchTerm]
   );
 
-  const filteredSkills = skills.filter(
-    (skill) => selectedCategory === "all" || skill.category === selectedCategory
+  const filteredSkills = useMemo(() => 
+    skills.filter(
+      (skill) => selectedCategory === "all" || skill.category === selectedCategory
+    ),
+    [skills, selectedCategory]
   );
 
-  const getSkillLevel = (employeeId: string, skillId: string) => {
-    return employeeSkills.find(
-      (es) => es.employeeId === employeeId && es.skillId === skillId
-    );
-  };
+  const skillLookup = useMemo(() => {
+    const map = new Map<string, EmployeeSkill>();
+    employeeSkills.forEach((es) => {
+      map.set(`${es.employeeId}-${es.skillId}`, es);
+    });
+    return map;
+  }, [employeeSkills]);
+
+  const getSkillLevel = useCallback((employeeId: string, skillId: string) => {
+    return skillLookup.get(`${employeeId}-${skillId}`);
+  }, [skillLookup]);
+
+  const rowVirtualizer = useVirtualizer({
+    count: filteredEmployees.length,
+    getScrollElement: () => parentRef.current,
+    estimateSize: () => ROW_HEIGHT,
+    overscan: 5,
+  });
+
+  const columnVirtualizer = useVirtualizer({
+    horizontal: true,
+    count: filteredSkills.length,
+    getScrollElement: () => parentRef.current,
+    estimateSize: () => COLUMN_WIDTH,
+    overscan: 3,
+  });
+
+  const handleScroll = useCallback(() => {
+    if (parentRef.current && headerRef.current) {
+      headerRef.current.scrollLeft = parentRef.current.scrollLeft;
+    }
+  }, []);
 
   const resetFilters = () => {
     setSearchTerm("");
@@ -104,6 +270,9 @@ export function SkillMatrix({
 
     exportToCSV(exportData, columns, "qualifikations-matrix");
   };
+
+  const totalWidth = EMPLOYEE_COLUMN_WIDTH + filteredSkills.length * COLUMN_WIDTH;
+  const totalHeight = filteredEmployees.length * ROW_HEIGHT;
 
   return (
     <Card data-testid="skill-matrix">
@@ -151,39 +320,66 @@ export function SkillMatrix({
         </div>
       </CardHeader>
       <CardContent className="p-0">
-        <ScrollArea className="w-full">
-          <div className="min-w-max">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="border-b bg-muted/50">
-                  <th className="sticky left-0 z-20 bg-muted/95 backdrop-blur-sm p-3 text-left min-w-[200px]">
-                    <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                      Mitarbeiter
-                    </span>
-                  </th>
-                  {filteredSkills.map((skill) => (
-                    <th key={skill.id} className="p-2 text-center min-w-[100px]">
-                      <div className="flex flex-col items-center gap-1">
-                        <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide truncate max-w-[90px]">
-                          {skill.name}
-                        </span>
-                        <Badge variant="outline" className="text-[9px] px-1">
-                          {skill.category}
-                        </Badge>
-                      </div>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {filteredEmployees.map((employee, idx) => (
-                  <tr
-                    key={employee.id}
-                    className={`border-b transition-colors hover:bg-muted/30 ${
-                      idx % 2 === 0 ? "" : "bg-muted/10"
-                    }`}
+        <div className="border-t">
+          <div 
+            ref={headerRef}
+            className="overflow-hidden border-b bg-muted/50"
+            style={{ marginLeft: EMPLOYEE_COLUMN_WIDTH }}
+          >
+            <div 
+              className="flex"
+              style={{ width: filteredSkills.length * COLUMN_WIDTH }}
+            >
+              {columnVirtualizer.getVirtualItems().map((virtualColumn) => {
+                const skill = filteredSkills[virtualColumn.index];
+                return (
+                  <div
+                    key={skill.id}
+                    className="flex-shrink-0 p-2 text-center border-l"
+                    style={{
+                      width: COLUMN_WIDTH,
+                      transform: `translateX(${virtualColumn.start}px)`,
+                      position: "absolute",
+                    }}
                   >
-                    <td className="sticky left-0 z-10 bg-card p-3">
+                    <div className="flex flex-col items-center gap-1">
+                      <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide truncate max-w-[90px]">
+                        {skill.name}
+                      </span>
+                      <Badge variant="outline" className="text-[9px] px-1">
+                        {skill.category}
+                      </Badge>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex">
+            <div 
+              className="flex-shrink-0 overflow-hidden bg-card"
+              style={{ width: EMPLOYEE_COLUMN_WIDTH }}
+            >
+              <div
+                style={{
+                  height: rowVirtualizer.getTotalSize(),
+                  position: "relative",
+                }}
+              >
+                {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+                  const employee = filteredEmployees[virtualRow.index];
+                  return (
+                    <div
+                      key={employee.id}
+                      className={`absolute left-0 right-0 flex items-center p-3 border-b ${
+                        virtualRow.index % 2 === 0 ? "" : "bg-muted/10"
+                      }`}
+                      style={{
+                        height: ROW_HEIGHT,
+                        transform: `translateY(${virtualRow.start}px)`,
+                      }}
+                    >
                       <div className="flex items-center gap-2">
                         <EmployeeAvatar
                           firstName={employee.firstName}
@@ -196,41 +392,62 @@ export function SkillMatrix({
                           </p>
                           <p className="text-xs text-muted-foreground">
                             <span className="font-mono">{employee.personnelNumber}</span>
-                            <span className="mx-1">|</span>
-                            {employee.costCenter}
                           </p>
                         </div>
                       </div>
-                    </td>
-                    {filteredSkills.map((skill) => {
-                      const skillLevel = getSkillLevel(employee.id, skill.id);
-                      return (
-                        <td
-                          key={skill.id}
-                          className="p-2 text-center cursor-pointer hover:bg-muted/50 transition-colors"
-                          onClick={() => onCellClick?.(employee.id, skill.id)}
-                        >
-                          {skillLevel ? (
-                            <div className="flex justify-center">
-                              <SkillLevelBadge
-                                level={skillLevel.level}
-                                maxLevel={skillLevel.maxLevel}
-                                size="sm"
-                              />
-                            </div>
-                          ) : (
-                            <span className="text-xs text-muted-foreground/50">-</span>
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div
+              ref={parentRef}
+              className="flex-1 overflow-auto"
+              style={{ maxHeight: 500 }}
+              onScroll={handleScroll}
+            >
+              <div
+                style={{
+                  width: columnVirtualizer.getTotalSize(),
+                  height: rowVirtualizer.getTotalSize(),
+                  position: "relative",
+                }}
+              >
+                {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+                  const employee = filteredEmployees[virtualRow.index];
+                  return columnVirtualizer.getVirtualItems().map((virtualColumn) => {
+                    const skill = filteredSkills[virtualColumn.index];
+                    const employeeSkill = getSkillLevel(employee.id, skill.id);
+                    const cellKey = `${employee.id}-${skill.id}`;
+                    const isUpdating = updatingCells.has(cellKey);
+
+                    return (
+                      <div
+                        key={cellKey}
+                        className={`absolute border-l border-b ${
+                          virtualRow.index % 2 === 0 ? "" : "bg-muted/10"
+                        }`}
+                        style={{
+                          width: COLUMN_WIDTH,
+                          height: ROW_HEIGHT,
+                          transform: `translateX(${virtualColumn.start}px) translateY(${virtualRow.start}px)`,
+                        }}
+                      >
+                        <VirtualCell
+                          employeeSkill={employeeSkill}
+                          skill={skill}
+                          employeeId={employee.id}
+                          isUpdating={isUpdating}
+                        />
+                      </div>
+                    );
+                  });
+                })}
+              </div>
+            </div>
           </div>
-          <ScrollBar orientation="horizontal" />
-        </ScrollArea>
+        </div>
       </CardContent>
     </Card>
   );

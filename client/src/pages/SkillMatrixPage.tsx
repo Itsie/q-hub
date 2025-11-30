@@ -66,6 +66,7 @@ export default function SkillMatrixPage() {
       id: skill.id,
       name: skill.name,
       category: skill.category,
+      maxLevel: skill.maxLevel,
     }));
   }, [skills]);
 
@@ -74,6 +75,7 @@ export default function SkillMatrixPage() {
       emp.skills.map(s => {
         const skill = skills.find(sk => sk.id === s.skillId);
         return {
+          id: s.id,
           employeeId: emp.id,
           skillId: s.skillId,
           level: s.level,
