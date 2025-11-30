@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SkillMatrix } from "@/components/SkillMatrix";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useTour } from "@/hooks/useTour";
 
 interface Employee {
   id: string;
@@ -34,6 +35,8 @@ interface CostCenter {
 }
 
 export default function SkillMatrixPage() {
+  useTour("skillMatrix");
+
   const { data: employees = [], isLoading: loadingEmployees } = useQuery<Employee[]>({
     queryKey: ["/api/employees"],
   });

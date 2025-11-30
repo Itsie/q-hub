@@ -30,8 +30,13 @@ import {
   FileText,
   Zap,
   Building2,
+  PlayCircle,
+  RotateCcw,
 } from "lucide-react";
 import { useState } from "react";
+import { useLocation } from "wouter";
+import { startTour, resetAllTours, type TourKey } from "@/lib/tours";
+import { useToast } from "@/hooks/use-toast";
 
 const faqItems = [
   {
@@ -183,8 +188,16 @@ const quickLinks = [
   { title: "Schnellzuweisung", description: "Massenaktualisierungen", icon: Sparkles, href: "/bulk-assign" },
 ];
 
+const tourItems = [
+  { key: "dashboard" as TourKey, title: "Dashboard", description: "Übersicht und Aktionszentrum", href: "/" },
+  { key: "skillMatrix" as TourKey, title: "Qualifikations-Matrix", description: "Matrix-Ansicht und Filter", href: "/matrix/skills" },
+  { key: "marketplace" as TourKey, title: "Talent-Marktplatz", description: "Projektbasiertes Matching", href: "/marketplace" },
+];
+
 export default function Help() {
   const [openCategories, setOpenCategories] = useState<Set<string>>(new Set());
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
 
   const toggleCategory = (category: string) => {
     const newOpen = new Set(openCategories);
@@ -194,6 +207,18 @@ export default function Help() {
       newOpen.add(category);
     }
     setOpenCategories(newOpen);
+  };
+
+  const handleStartTour = (tourKey: TourKey, href: string) => {
+    setLocation(href);
+    setTimeout(() => {
+      startTour(tourKey);
+    }, 500);
+  };
+
+  const handleResetAllTours = () => {
+    resetAllTours();
+    toast({ title: "Alle Tutorials zurückgesetzt", description: "Die Tutorials werden beim nächsten Besuch der Seiten erneut angezeigt." });
   };
 
   return (
@@ -295,6 +320,47 @@ export default function Help() {
         </div>
 
         <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <PlayCircle className="h-4 w-4" />
+                Interaktive Tutorials
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <p className="text-sm text-muted-foreground">
+                Starten Sie eine geführte Tour durch die wichtigsten Funktionen.
+              </p>
+              <div className="space-y-2">
+                {tourItems.map((tour) => (
+                  <Button
+                    key={tour.key}
+                    variant="outline"
+                    className="w-full justify-start"
+                    onClick={() => handleStartTour(tour.key, tour.href)}
+                    data-testid={`button-tour-${tour.key}`}
+                  >
+                    <PlayCircle className="h-4 w-4 mr-2" />
+                    <div className="text-left">
+                      <div className="text-sm">{tour.title}</div>
+                      <div className="text-xs text-muted-foreground">{tour.description}</div>
+                    </div>
+                  </Button>
+                ))}
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full text-muted-foreground"
+                onClick={handleResetAllTours}
+                data-testid="button-reset-all-tours"
+              >
+                <RotateCcw className="h-4 w-4 mr-2" />
+                Alle Tutorials zurücksetzen
+              </Button>
+            </CardContent>
+          </Card>
+
           <Card>
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">

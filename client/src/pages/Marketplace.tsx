@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { EmployeeAvatar } from "@/components/EmployeeAvatar";
 import { useToast } from "@/hooks/use-toast";
+import { useTour } from "@/hooks/useTour";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
   Briefcase,
@@ -58,6 +59,8 @@ interface AIProjectSuggestion {
 }
 
 export default function Marketplace() {
+  useTour("marketplace");
+  
   const { toast } = useToast();
   const [projectDescription, setProjectDescription] = useState("");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);

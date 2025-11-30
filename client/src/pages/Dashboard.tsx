@@ -9,6 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RiskWarningsPanel } from "@/components/RiskWarningsPanel";
+import { useTour } from "@/hooks/useTour";
 import {
   Users,
   Award,
@@ -90,6 +91,8 @@ interface JobProfile {
 }
 
 export default function Dashboard() {
+  useTour("dashboard");
+
   const { data: employees = [], isLoading: loadingEmployees } = useQuery<Employee[]>({
     queryKey: ["/api/employees"],
   });
