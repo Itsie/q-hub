@@ -12,8 +12,23 @@ import {
   type EmployeeTraining, type InsertEmployeeTraining,
   type SkillLevel, type InsertSkillLevel,
   type SkillHistory, type InsertSkillHistory,
+  users,
+  costCenters,
+  skills,
+  trainings,
+  employees,
+  jobProfiles,
+  jobProfileSkillRequirements,
+  jobProfileTrainingRequirements,
+  employeeJobProfiles,
+  employeeSkills,
+  employeeTrainings,
+  skillLevels,
+  skillHistory,
 } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { db } from "./db";
+import { eq, and, desc } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -82,6 +97,270 @@ export interface IStorage {
   getSkillHistory(employeeId: string): Promise<SkillHistory[]>;
   getSkillHistoryForSkill(employeeId: string, skillId: string): Promise<SkillHistory[]>;
   createSkillHistory(history: InsertSkillHistory): Promise<SkillHistory>;
+}
+
+export class DatabaseStorage implements IStorage {
+  async getUser(id: string): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.id, id));
+    return result[0];
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.username, username));
+    return result[0];
+  }
+
+  async createUser(user: InsertUser): Promise<User> {
+    const result = await db.insert(users).values(user).returning();
+    return result[0];
+  }
+
+  async getCostCenters(): Promise<CostCenter[]> {
+    return db.select().from(costCenters);
+  }
+
+  async getCostCenter(id: string): Promise<CostCenter | undefined> {
+    const result = await db.select().from(costCenters).where(eq(costCenters.id, id));
+    return result[0];
+  }
+
+  async createCostCenter(costCenter: InsertCostCenter): Promise<CostCenter> {
+    const result = await db.insert(costCenters).values(costCenter).returning();
+    return result[0];
+  }
+
+  async updateCostCenter(id: string, costCenter: Partial<InsertCostCenter>): Promise<CostCenter | undefined> {
+    const result = await db.update(costCenters).set(costCenter).where(eq(costCenters.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteCostCenter(id: string): Promise<boolean> {
+    const result = await db.delete(costCenters).where(eq(costCenters.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async getSkills(): Promise<Skill[]> {
+    return db.select().from(skills);
+  }
+
+  async getSkill(id: string): Promise<Skill | undefined> {
+    const result = await db.select().from(skills).where(eq(skills.id, id));
+    return result[0];
+  }
+
+  async createSkill(skill: InsertSkill): Promise<Skill> {
+    const result = await db.insert(skills).values(skill).returning();
+    return result[0];
+  }
+
+  async updateSkill(id: string, skill: Partial<InsertSkill>): Promise<Skill | undefined> {
+    const result = await db.update(skills).set(skill).where(eq(skills.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteSkill(id: string): Promise<boolean> {
+    const result = await db.delete(skills).where(eq(skills.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async getTrainings(): Promise<Training[]> {
+    return db.select().from(trainings);
+  }
+
+  async getTraining(id: string): Promise<Training | undefined> {
+    const result = await db.select().from(trainings).where(eq(trainings.id, id));
+    return result[0];
+  }
+
+  async createTraining(training: InsertTraining): Promise<Training> {
+    const result = await db.insert(trainings).values(training).returning();
+    return result[0];
+  }
+
+  async updateTraining(id: string, training: Partial<InsertTraining>): Promise<Training | undefined> {
+    const result = await db.update(trainings).set(training).where(eq(trainings.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteTraining(id: string): Promise<boolean> {
+    const result = await db.delete(trainings).where(eq(trainings.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async getEmployees(): Promise<Employee[]> {
+    return db.select().from(employees);
+  }
+
+  async getEmployee(id: string): Promise<Employee | undefined> {
+    const result = await db.select().from(employees).where(eq(employees.id, id));
+    return result[0];
+  }
+
+  async createEmployee(employee: InsertEmployee): Promise<Employee> {
+    const result = await db.insert(employees).values(employee).returning();
+    return result[0];
+  }
+
+  async updateEmployee(id: string, employee: Partial<InsertEmployee>): Promise<Employee | undefined> {
+    const result = await db.update(employees).set(employee).where(eq(employees.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteEmployee(id: string): Promise<boolean> {
+    const result = await db.delete(employees).where(eq(employees.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async getJobProfiles(): Promise<JobProfile[]> {
+    return db.select().from(jobProfiles);
+  }
+
+  async getJobProfile(id: string): Promise<JobProfile | undefined> {
+    const result = await db.select().from(jobProfiles).where(eq(jobProfiles.id, id));
+    return result[0];
+  }
+
+  async createJobProfile(jobProfile: InsertJobProfile): Promise<JobProfile> {
+    const result = await db.insert(jobProfiles).values(jobProfile).returning();
+    return result[0];
+  }
+
+  async updateJobProfile(id: string, jobProfile: Partial<InsertJobProfile>): Promise<JobProfile | undefined> {
+    const result = await db.update(jobProfiles).set(jobProfile).where(eq(jobProfiles.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteJobProfile(id: string): Promise<boolean> {
+    const result = await db.delete(jobProfiles).where(eq(jobProfiles.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async getJobProfileSkillRequirements(jobProfileId: string): Promise<JobProfileSkillRequirement[]> {
+    return db.select().from(jobProfileSkillRequirements).where(eq(jobProfileSkillRequirements.jobProfileId, jobProfileId));
+  }
+
+  async createJobProfileSkillRequirement(requirement: InsertJobProfileSkillRequirement): Promise<JobProfileSkillRequirement> {
+    const result = await db.insert(jobProfileSkillRequirements).values(requirement).returning();
+    return result[0];
+  }
+
+  async deleteJobProfileSkillRequirements(jobProfileId: string): Promise<boolean> {
+    const result = await db.delete(jobProfileSkillRequirements).where(eq(jobProfileSkillRequirements.jobProfileId, jobProfileId)).returning();
+    return result.length > 0;
+  }
+
+  async getJobProfileTrainingRequirements(jobProfileId: string): Promise<JobProfileTrainingRequirement[]> {
+    return db.select().from(jobProfileTrainingRequirements).where(eq(jobProfileTrainingRequirements.jobProfileId, jobProfileId));
+  }
+
+  async createJobProfileTrainingRequirement(requirement: InsertJobProfileTrainingRequirement): Promise<JobProfileTrainingRequirement> {
+    const result = await db.insert(jobProfileTrainingRequirements).values(requirement).returning();
+    return result[0];
+  }
+
+  async deleteJobProfileTrainingRequirements(jobProfileId: string): Promise<boolean> {
+    const result = await db.delete(jobProfileTrainingRequirements).where(eq(jobProfileTrainingRequirements.jobProfileId, jobProfileId)).returning();
+    return result.length > 0;
+  }
+
+  async getEmployeeJobProfiles(employeeId: string): Promise<EmployeeJobProfile[]> {
+    return db.select().from(employeeJobProfiles).where(eq(employeeJobProfiles.employeeId, employeeId));
+  }
+
+  async assignJobProfileToEmployee(assignment: InsertEmployeeJobProfile): Promise<EmployeeJobProfile> {
+    const result = await db.insert(employeeJobProfiles).values(assignment).returning();
+    return result[0];
+  }
+
+  async removeJobProfileFromEmployee(employeeId: string, jobProfileId: string): Promise<boolean> {
+    const result = await db.delete(employeeJobProfiles)
+      .where(and(eq(employeeJobProfiles.employeeId, employeeId), eq(employeeJobProfiles.jobProfileId, jobProfileId)))
+      .returning();
+    return result.length > 0;
+  }
+
+  async getEmployeeSkills(employeeId: string): Promise<EmployeeSkill[]> {
+    return db.select().from(employeeSkills).where(eq(employeeSkills.employeeId, employeeId));
+  }
+
+  async createEmployeeSkill(employeeSkill: InsertEmployeeSkill): Promise<EmployeeSkill> {
+    const result = await db.insert(employeeSkills).values(employeeSkill).returning();
+    return result[0];
+  }
+
+  async updateEmployeeSkill(id: string, employeeSkill: Partial<InsertEmployeeSkill>): Promise<EmployeeSkill | undefined> {
+    const result = await db.update(employeeSkills).set(employeeSkill).where(eq(employeeSkills.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteEmployeeSkill(id: string): Promise<boolean> {
+    const result = await db.delete(employeeSkills).where(eq(employeeSkills.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async getEmployeeTrainings(employeeId: string): Promise<EmployeeTraining[]> {
+    return db.select().from(employeeTrainings).where(eq(employeeTrainings.employeeId, employeeId));
+  }
+
+  async createEmployeeTraining(employeeTraining: InsertEmployeeTraining): Promise<EmployeeTraining> {
+    const result = await db.insert(employeeTrainings).values(employeeTraining).returning();
+    return result[0];
+  }
+
+  async updateEmployeeTraining(id: string, employeeTraining: Partial<InsertEmployeeTraining>): Promise<EmployeeTraining | undefined> {
+    const result = await db.update(employeeTrainings).set(employeeTraining).where(eq(employeeTrainings.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteEmployeeTraining(id: string): Promise<boolean> {
+    const result = await db.delete(employeeTrainings).where(eq(employeeTrainings.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async getSkillLevels(skillId: string): Promise<SkillLevel[]> {
+    return db.select().from(skillLevels).where(eq(skillLevels.skillId, skillId));
+  }
+
+  async getAllSkillLevels(): Promise<SkillLevel[]> {
+    return db.select().from(skillLevels);
+  }
+
+  async createSkillLevel(skillLevel: InsertSkillLevel): Promise<SkillLevel> {
+    const result = await db.insert(skillLevels).values(skillLevel).returning();
+    return result[0];
+  }
+
+  async updateSkillLevel(id: string, skillLevel: Partial<InsertSkillLevel>): Promise<SkillLevel | undefined> {
+    const result = await db.update(skillLevels).set(skillLevel).where(eq(skillLevels.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteSkillLevel(id: string): Promise<boolean> {
+    const result = await db.delete(skillLevels).where(eq(skillLevels.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async deleteSkillLevelsForSkill(skillId: string): Promise<boolean> {
+    const result = await db.delete(skillLevels).where(eq(skillLevels.skillId, skillId)).returning();
+    return result.length > 0;
+  }
+
+  async getSkillHistory(employeeId: string): Promise<SkillHistory[]> {
+    return db.select().from(skillHistory)
+      .where(eq(skillHistory.employeeId, employeeId))
+      .orderBy(desc(skillHistory.changedAt));
+  }
+
+  async getSkillHistoryForSkill(employeeId: string, skillId: string): Promise<SkillHistory[]> {
+    return db.select().from(skillHistory)
+      .where(and(eq(skillHistory.employeeId, employeeId), eq(skillHistory.skillId, skillId)))
+      .orderBy(desc(skillHistory.changedAt));
+  }
+
+  async createSkillHistory(history: InsertSkillHistory): Promise<SkillHistory> {
+    const result = await db.insert(skillHistory).values(history).returning();
+    return result[0];
+  }
 }
 
 export class MemStorage implements IStorage {
@@ -880,4 +1159,4 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
