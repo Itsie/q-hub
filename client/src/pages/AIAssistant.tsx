@@ -20,6 +20,9 @@ import {
   Search,
   AlertTriangle,
   CheckCircle2,
+  Target,
+  Briefcase,
+  TrendingUp,
 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -30,14 +33,58 @@ interface ChatMessage {
   timestamp: Date;
 }
 
+const quickActions = [
+  {
+    id: "expert-search",
+    title: "Experten finden",
+    description: "Mitarbeiter mit bestimmten Qualifikationen suchen",
+    icon: Search,
+    prompt: "Finde alle Mitarbeiter mit ",
+    color: "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400",
+  },
+  {
+    id: "project-matching",
+    title: "Team zusammenstellen",
+    description: "Beste Kandidaten für ein Projekt finden",
+    icon: Briefcase,
+    prompt: "Ich brauche Mitarbeiter für folgendes Projekt: ",
+    color: "bg-purple-500/10 border-purple-500/30 text-purple-600 dark:text-purple-400",
+  },
+  {
+    id: "skill-gap",
+    title: "Lücken analysieren",
+    description: "Fehlende Qualifikationen im Team aufdecken",
+    icon: Target,
+    prompt: "Zeige mir alle Qualifikationslücken in ",
+    color: "bg-orange-500/10 border-orange-500/30 text-orange-600 dark:text-orange-400",
+  },
+  {
+    id: "compliance",
+    title: "Compliance prüfen",
+    description: "Ablaufende Unterweisungen und Zertifikate",
+    icon: AlertTriangle,
+    prompt: "Welche Compliance-Probleme gibt es aktuell?",
+    color: "bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400",
+  },
+];
+
 const promptExamples = [
   {
-    category: "Qualifikationen",
-    icon: Sparkles,
+    category: "Expertensuche",
+    icon: Search,
     prompts: [
       "Welche Mitarbeiter haben Gabelstapler-Qualifikation Stufe 4 oder höher?",
-      "Wer benötigt eine Auffrischung der Erste-Hilfe-Qualifikation?",
-      "Erstelle eine Übersicht aller Schweißer-Qualifikationen im Team.",
+      "Finde alle mit Schweißer-Zertifikat WIG und MAG.",
+      "Wer hat Kranführer-Schein und ist in der Fertigung?",
+    ],
+  },
+  {
+    category: "Projektbesetzung",
+    icon: Briefcase,
+    prompts: [
+      "Ich brauche 3 Mitarbeiter für Schweißarbeiten an einer neuen Produktionsanlage.",
+      "Stelle ein Team für den Umbau im Lager zusammen - benötigt werden Stapler und Kran.",
+      "Wer kann kurzfristig bei Qualitätsprüfungen aushelfen?",
     ],
   },
   {
@@ -50,21 +97,12 @@ const promptExamples = [
     ],
   },
   {
-    category: "Anforderungsanalyse",
-    icon: Search,
-    prompts: [
-      "Ich brauche jemanden für Gabelstapler-Arbeiten im Lager B.",
-      "Wer kann kurzfristig in der Fertigung aushelfen?",
-      "Finde Mitarbeiter für den Gefahrgut-Transport.",
-    ],
-  },
-  {
-    category: "Compliance",
-    icon: AlertTriangle,
+    category: "Lückenanalyse",
+    icon: TrendingUp,
     prompts: [
       "Gibt es Mitarbeiter mit kritischen Qualifikationslücken?",
-      "Welche Sicherheitsunterweisungen sind überfällig?",
-      "Erstelle einen Compliance-Bericht für die Logistik-Abteilung.",
+      "Welche Skills fehlen im Team für das Tätigkeitsprofil Produktionsmitarbeiter?",
+      "Erstelle einen Qualifikations-Report für die Fertigung.",
     ],
   },
 ];
@@ -191,11 +229,31 @@ export default function AIAssistant() {
                   <ScrollArea className="flex-1 pr-4">
                     <div className="space-y-4">
                       {messages.length === 0 && (
-                        <div className="text-center text-muted-foreground py-12">
-                          <Bot className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                          <p className="text-sm">
-                            Stellen Sie eine Frage zu Qualifikationen, Unterweisungen oder Mitarbeitern.
-                          </p>
+                        <div className="py-4">
+                          <div className="text-center mb-6">
+                            <Bot className="h-10 w-10 mx-auto mb-3 text-primary opacity-70" />
+                            <p className="text-sm text-muted-foreground">
+                              Ihr intelligenter Assistent für Qualifikationsmanagement
+                            </p>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            {quickActions.map((action) => (
+                              <button
+                                key={action.id}
+                                className={`p-3 rounded-lg border text-left hover-elevate transition-colors ${action.color}`}
+                                onClick={() => {
+                                  setChatInput(action.prompt);
+                                }}
+                                data-testid={`quick-action-${action.id}`}
+                              >
+                                <action.icon className="h-4 w-4 mb-1.5" />
+                                <p className="text-xs font-medium">{action.title}</p>
+                                <p className="text-[10px] opacity-70 leading-tight mt-0.5">
+                                  {action.description}
+                                </p>
+                              </button>
+                            ))}
+                          </div>
                         </div>
                       )}
                       {messages.map((msg, idx) => (
@@ -289,25 +347,29 @@ export default function AIAssistant() {
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base flex items-center gap-2">
                     <Sparkles className="h-4 w-4" />
-                    Funktionen
+                    Alle Funktionen
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm text-muted-foreground">
                   <div className="flex items-start gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400 mt-0.5" />
-                    <span>Qualifikationsabfragen</span>
+                    <Search className="h-4 w-4 text-blue-500 mt-0.5" />
+                    <span>Expertensuche nach Skills</span>
                   </div>
                   <div className="flex items-start gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400 mt-0.5" />
+                    <Briefcase className="h-4 w-4 text-purple-500 mt-0.5" />
+                    <span>Projektbesetzung & Teambuilding</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <Target className="h-4 w-4 text-orange-500 mt-0.5" />
+                    <span>Qualifikationslücken analysieren</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <AlertTriangle className="h-4 w-4 text-red-500 mt-0.5" />
+                    <span>Compliance-Prüfung</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <ClipboardList className="h-4 w-4 text-green-500 mt-0.5" />
                     <span>Unterweisungsstatus prüfen</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400 mt-0.5" />
-                    <span>Mitarbeitersuche nach Skills</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400 mt-0.5" />
-                    <span>Compliance-Berichte</span>
                   </div>
                 </CardContent>
               </Card>
