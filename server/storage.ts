@@ -15,6 +15,7 @@ import {
   type SkillLevel, type InsertSkillLevel,
   type SkillHistory, type InsertSkillHistory,
   type AuditLog, type InsertAuditLog,
+  type Project, type InsertProject,
   type RiskAnalysisResult, type SkillRisk, type SkillRiskEmployee, type SuccessorCandidate,
   users,
   costCenters,
@@ -32,6 +33,7 @@ import {
   skillLevels,
   skillHistory,
   auditLogs,
+  projects,
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
@@ -121,6 +123,10 @@ export interface IStorage {
   deleteEmployeeRestriction(id: string): Promise<boolean>;
 
   getRiskAnalysis(costCenterId?: string): Promise<RiskAnalysisResult>;
+
+  createProject(project: InsertProject): Promise<Project>;
+  getOpenProjects(): Promise<Project[]>;
+  updateProject(id: string, project: Partial<InsertProject>): Promise<Project | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -561,6 +567,20 @@ export class DatabaseStorage implements IStorage {
       risks
     };
   }
+
+  async createProject(project: InsertProject): Promise<Project> {
+    const result = await db.insert(projects).values(project).returning();
+    return result[0];
+  }
+
+  async getOpenProjects(): Promise<Project[]> {
+    return db.select().from(projects).where(eq(projects.status, "open"));
+  }
+
+  async updateProject(id: string, project: Partial<InsertProject>): Promise<Project | undefined> {
+    const result = await db.update(projects).set(project).where(eq(projects.id, id)).returning();
+    return result[0];
+  }
 }
 
 export class MemStorage implements IStorage {
@@ -580,6 +600,7 @@ export class MemStorage implements IStorage {
   private skillLevels: Map<string, SkillLevel>;
   private skillHistoryRecords: Map<string, SkillHistory>;
   private auditLogRecords: Map<string, AuditLog>;
+  private projectRecords: Map<string, Project>;
 
   constructor() {
     this.users = new Map();
@@ -598,6 +619,7 @@ export class MemStorage implements IStorage {
     this.skillLevels = new Map();
     this.skillHistoryRecords = new Map();
     this.auditLogRecords = new Map();
+    this.projectRecords = new Map();
     
     this.seedData();
   }
@@ -1589,6 +1611,33 @@ export class MemStorage implements IStorage {
       warningRisks: risks.filter(r => r.riskLevel === "warning").length,
       risks
     };
+  }
+
+  async createProject(project: InsertProject): Promise<Project> {
+    const id = randomUUID();
+    const newProject: Project = {
+      id,
+      title: project.title,
+      description: project.description,
+      ownerId: project.ownerId,
+      status: project.status || "open",
+      requiredSkills: project.requiredSkills || null,
+      createdAt: new Date(),
+    };
+    this.projectRecords.set(id, newProject);
+    return newProject;
+  }
+
+  async getOpenProjects(): Promise<Project[]> {
+    return Array.from(this.projectRecords.values()).filter(p => p.status === "open");
+  }
+
+  async updateProject(id: string, project: Partial<InsertProject>): Promise<Project | undefined> {
+    const existing = this.projectRecords.get(id);
+    if (!existing) return undefined;
+    const updated = { ...existing, ...project };
+    this.projectRecords.set(id, updated);
+    return updated;
   }
 }
 
