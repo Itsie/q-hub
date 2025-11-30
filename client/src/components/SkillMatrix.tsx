@@ -201,7 +201,9 @@ export function SkillMatrix({
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedJobProfile, setSelectedJobProfile] = useState<string>("all");
+  const [selectedSkillIds, setSelectedSkillIds] = useState<string[]>([]);
   const [jobProfileSearchOpen, setJobProfileSearchOpen] = useState(false);
+  const [skillSearchOpen, setSkillSearchOpen] = useState(false);
   const [updatingCells, setUpdatingCells] = useState<Set<string>>(new Set());
   const [matrixHeight, setMatrixHeight] = useState(500);
 
@@ -240,9 +242,13 @@ export function SkillMatrix({
 
   const filteredSkills = useMemo(() => 
     skills.filter(
-      (skill) => selectedCategory === "all" || skill.category === selectedCategory
+      (skill) => {
+        const matchesCategory = selectedCategory === "all" || skill.category === selectedCategory;
+        const matchesSkillFilter = selectedSkillIds.length === 0 || selectedSkillIds.includes(skill.id);
+        return matchesCategory && matchesSkillFilter;
+      }
     ),
-    [skills, selectedCategory]
+    [skills, selectedCategory, selectedSkillIds]
   );
 
   const skillLookup = useMemo(() => {
@@ -287,6 +293,7 @@ export function SkillMatrix({
     setSearchTerm("");
     setSelectedCategory("all");
     setSelectedJobProfile("all");
+    setSelectedSkillIds([]);
   };
 
   const handleExport = () => {
@@ -413,6 +420,66 @@ export function SkillMatrix({
                         >
                           <Check className={`mr-2 h-4 w-4 ${selectedJobProfile === jp.id ? "opacity-100" : "opacity-0"}`} />
                           {jp.name}
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
+            <Popover open={skillSearchOpen} onOpenChange={setSkillSearchOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  aria-expanded={skillSearchOpen}
+                  className="w-56 justify-between"
+                  data-testid="select-skills"
+                >
+                  <div className="flex items-center gap-2 truncate">
+                    <Filter className="h-4 w-4 shrink-0" />
+                    <span className="truncate">
+                      {selectedSkillIds.length === 0 
+                        ? "Qualifikationen filtern" 
+                        : `${selectedSkillIds.length} ausgewählt`}
+                    </span>
+                  </div>
+                  {selectedSkillIds.length > 0 ? (
+                    <X 
+                      className="h-4 w-4 shrink-0 opacity-50 hover:opacity-100" 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedSkillIds([]);
+                      }}
+                    />
+                  ) : (
+                    <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-64 p-0" align="start">
+                <Command>
+                  <CommandInput placeholder="Qualifikation suchen..." data-testid="input-search-skill" />
+                  <CommandList className="max-h-64">
+                    <CommandEmpty>Keine Qualifikation gefunden.</CommandEmpty>
+                    <CommandGroup>
+                      {skills.map((skill) => (
+                        <CommandItem
+                          key={skill.id}
+                          value={skill.name}
+                          onSelect={() => {
+                            setSelectedSkillIds(prev => 
+                              prev.includes(skill.id) 
+                                ? prev.filter(id => id !== skill.id)
+                                : [...prev, skill.id]
+                            );
+                          }}
+                        >
+                          <Check className={`mr-2 h-4 w-4 ${selectedSkillIds.includes(skill.id) ? "opacity-100" : "opacity-0"}`} />
+                          <div className="flex flex-col">
+                            <span>{skill.name}</span>
+                            <span className="text-xs text-muted-foreground">{skill.category}</span>
+                          </div>
                         </CommandItem>
                       ))}
                     </CommandGroup>
