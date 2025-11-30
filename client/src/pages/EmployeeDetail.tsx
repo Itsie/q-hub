@@ -46,6 +46,7 @@ import {
   AlertTriangle,
   CheckCircle,
   Calendar,
+  CalendarPlus,
   Clock,
   Star,
   Target,
@@ -62,6 +63,7 @@ import {
   Upload,
   ExternalLink,
 } from "lucide-react";
+import { downloadICS, createTrainingEvent } from "@/lib/icsGenerator";
 import {
   Dialog,
   DialogContent,
@@ -1090,14 +1092,34 @@ export default function EmployeeDetail() {
                               </div>
                             </div>
                           </div>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => deleteTrainingMutation.mutate(training.id)}
-                            data-testid={`button-delete-training-${training.id}`}
-                          >
-                            <X className="h-4 w-4" />
-                          </Button>
+                          <div className="flex items-center gap-1">
+                            {training.expiresAt && (
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => {
+                                  const event = createTrainingEvent(
+                                    training.name,
+                                    `${employee.firstName} ${employee.lastName}`,
+                                    training.expiresAt!
+                                  );
+                                  downloadICS(event, `${training.name.replace(/[^a-zA-Z0-9]/g, '_')}_Erinnerung.ics`);
+                                }}
+                                title="Zum Kalender hinzufügen"
+                                data-testid={`button-calendar-training-${training.id}`}
+                              >
+                                <CalendarPlus className="h-4 w-4 text-cyan-600" />
+                              </Button>
+                            )}
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => deleteTrainingMutation.mutate(training.id)}
+                              data-testid={`button-delete-training-${training.id}`}
+                            >
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </div>
                         </div>
                       ))}
                     </div>
