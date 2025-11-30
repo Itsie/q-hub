@@ -12,7 +12,10 @@ import {
   Clock,
   Calendar,
   Loader2,
+  BookOpen,
+  FilterX,
 } from "lucide-react";
+import { EmptyState } from "@/components/EmptyState";
 import {
   Select,
   SelectContent,
@@ -142,23 +145,44 @@ export default function Trainings() {
         </Badge>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {filteredTrainings.map((training) => (
-          <TrainingCard
-            key={training.id}
-            id={training.id}
-            name={training.name}
-            description={training.description || ""}
-            category={training.category}
-            validityMonths={training.validityMonths || 12}
-            priority="medium"
-            employeeCount={0}
-            completionRate={0}
-            onEdit={() => console.log("Unterweisung bearbeiten:", training.id)}
-            onClick={() => setSelectedTraining(training)}
-          />
-        ))}
-      </div>
+      {filteredTrainings.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {filteredTrainings.map((training) => (
+            <TrainingCard
+              key={training.id}
+              id={training.id}
+              name={training.name}
+              description={training.description || ""}
+              category={training.category}
+              validityMonths={training.validityMonths || 12}
+              priority="medium"
+              employeeCount={0}
+              completionRate={0}
+              onEdit={() => console.log("Unterweisung bearbeiten:", training.id)}
+              onClick={() => setSelectedTraining(training)}
+            />
+          ))}
+        </div>
+      ) : trainings.length === 0 ? (
+        <EmptyState
+          icon={BookOpen}
+          title="Noch keine Unterweisungen angelegt"
+          description="Erstellen Sie die erste Unterweisung, um Schulungsstatus zu verfolgen."
+          actionLabel="Unterweisung erstellen"
+          onAction={() => setIsCreateDialogOpen(true)}
+        />
+      ) : (
+        <EmptyState
+          icon={FilterX}
+          title="Keine Treffer für Ihre Suche"
+          description="Versuchen Sie andere Suchbegriffe oder wählen Sie eine andere Kategorie."
+          actionLabel="Filter zurücksetzen"
+          onAction={() => {
+            setSearchTerm("");
+            setSelectedCategory("Alle");
+          }}
+        />
+      )}
 
       <Dialog open={!!selectedTraining} onOpenChange={() => setSelectedTraining(null)}>
         <DialogContent className="max-w-lg">

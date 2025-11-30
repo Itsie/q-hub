@@ -11,7 +11,11 @@ import {
   Plus,
   Loader2,
   Download,
+  Users,
+  UserPlus,
+  FilterX,
 } from "lucide-react";
+import { EmptyState } from "@/components/EmptyState";
 import { exportToCSV } from "@/lib/export";
 import {
   Select,
@@ -197,11 +201,27 @@ export default function Employees() {
         ))}
       </div>
 
-      {filteredEmployees.length === 0 && (
-        <div className="text-center py-12 text-muted-foreground">
-          <p>Keine Mitarbeiter gefunden</p>
-          <p className="text-sm mt-1">Passen Sie Ihre Suchkriterien an</p>
-        </div>
+      {filteredEmployees.length === 0 && employees.length === 0 && (
+        <EmptyState
+          icon={Users}
+          title="Noch keine Mitarbeiter angelegt"
+          description="Beginnen Sie mit dem Aufbau Ihres Teams, indem Sie den ersten Mitarbeiter hinzufügen."
+          actionLabel="Mitarbeiter hinzufügen"
+          onAction={() => console.log("Add employee")}
+        />
+      )}
+
+      {filteredEmployees.length === 0 && employees.length > 0 && (
+        <EmptyState
+          icon={FilterX}
+          title="Keine Treffer für Ihre Suche"
+          description="Versuchen Sie andere Suchbegriffe oder setzen Sie die Filter zurück."
+          actionLabel="Filter zurücksetzen"
+          onAction={() => {
+            setSearchTerm("");
+            setSelectedCostCenter("Alle");
+          }}
+        />
       )}
     </div>
   );

@@ -13,7 +13,10 @@ import {
   Star,
   Users,
   Loader2,
+  Sparkles,
+  FilterX,
 } from "lucide-react";
+import { EmptyState } from "@/components/EmptyState";
 import {
   Select,
   SelectContent,
@@ -152,22 +155,43 @@ export default function Skills() {
         </Badge>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {filteredSkills.map((skill) => (
-          <SkillCard
-            key={skill.id}
-            id={skill.id}
-            name={skill.name}
-            description={skill.description || ""}
-            category={skill.category}
-            levels={generateLevels(skill.maxLevel)}
-            isGlobal={true}
-            employeeCount={0}
-            onEdit={() => console.log("Skill bearbeiten:", skill.id)}
-            onClick={() => setSelectedSkill(skill)}
-          />
-        ))}
-      </div>
+      {filteredSkills.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {filteredSkills.map((skill) => (
+            <SkillCard
+              key={skill.id}
+              id={skill.id}
+              name={skill.name}
+              description={skill.description || ""}
+              category={skill.category}
+              levels={generateLevels(skill.maxLevel)}
+              isGlobal={true}
+              employeeCount={0}
+              onEdit={() => console.log("Skill bearbeiten:", skill.id)}
+              onClick={() => setSelectedSkill(skill)}
+            />
+          ))}
+        </div>
+      ) : skills.length === 0 ? (
+        <EmptyState
+          icon={Sparkles}
+          title="Noch keine Qualifikationen definiert"
+          description="Erstellen Sie die erste Qualifikation, um Mitarbeiter-Skills zu tracken."
+          actionLabel="Qualifikation erstellen"
+          onAction={() => setIsCreateDialogOpen(true)}
+        />
+      ) : (
+        <EmptyState
+          icon={FilterX}
+          title="Keine Treffer für Ihre Suche"
+          description="Versuchen Sie andere Suchbegriffe oder wählen Sie eine andere Kategorie."
+          actionLabel="Filter zurücksetzen"
+          onAction={() => {
+            setSearchTerm("");
+            setSelectedCategory("Alle");
+          }}
+        />
+      )}
 
       <Dialog open={!!selectedSkill} onOpenChange={() => setSelectedSkill(null)}>
         <DialogContent className="max-w-lg">

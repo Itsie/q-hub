@@ -141,7 +141,17 @@ export function GlobalSearch() {
       <CommandDialog open={open} onOpenChange={setOpen}>
         <CommandInput placeholder="Suche nach Mitarbeitern, Skills, Unterweisungen..." />
         <CommandList>
-          <CommandEmpty>Keine Ergebnisse gefunden.</CommandEmpty>
+          <CommandEmpty>
+            <div className="flex flex-col items-center py-6 px-4 text-center">
+              <div className="w-12 h-12 rounded-full bg-muted/50 flex items-center justify-center mb-3">
+                <Search className="h-5 w-5 text-muted-foreground" />
+              </div>
+              <p className="text-sm font-medium mb-1">Keine Ergebnisse gefunden</p>
+              <p className="text-xs text-muted-foreground">
+                Versuchen Sie einen anderen Suchbegriff oder navigieren Sie direkt zu einer Seite.
+              </p>
+            </div>
+          </CommandEmpty>
 
           {recentlyVisited.length > 0 && (
             <>
