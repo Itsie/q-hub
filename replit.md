@@ -18,6 +18,7 @@ Q-Hub is an enterprise-grade qualification management system designed for tracki
 - Distinction between verified and self-reported qualifications
 - Risk Analysis (Klumpenrisiko) for key qualifications with successor suggestions
 - Document management for qualification evidence (Qualifikationsnachweise)
+- Talent Marketplace for project-based resource planning
 
 ## User Preferences
 
@@ -130,6 +131,13 @@ Based on design documents, the system requires these core entities:
 - Protected tab in EmployeeDetail for HR/Manager access only
 - Audit logging for all restriction changes
 
+**Talent Marketplace / Projects:**
+- Projects (id, title, description, ownerId, status, requiredSkills, createdAt)
+  - Status is a Zod enum: "open", "staffed", "closed"
+  - ownerId references the project creator (typically a manager)
+  - requiredSkills is an optional text field for skill requirements/summary
+- Storage methods: createProject, getOpenProjects, updateProject
+
 **Key Relationships:**
 - Employees belong to Cost Centers
 - Employees have Skills with Levels
@@ -139,6 +147,7 @@ Based on design documents, the system requires these core entities:
 - Skills have Categories and custom Levels
 - Skills can be blocked by Restrictions
 - Employees can have multiple active Restrictions
+- Projects are created by managers (ownerId)
 
 ### External Dependencies
 
