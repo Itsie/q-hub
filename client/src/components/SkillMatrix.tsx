@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { EmployeeAvatar } from "./EmployeeAvatar";
 import { SkillLevelBadge } from "./SkillLevelBadge";
-import { Search, Filter, RotateCcw, Download, Loader2, Check } from "lucide-react";
+import { Search, Filter, RotateCcw, Download, Loader2, Check, ChevronsUpDown, Briefcase, X } from "lucide-react";
 import { exportToCSV } from "@/lib/export";
 import {
   Select,
@@ -19,6 +19,14 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -29,6 +37,7 @@ interface Employee {
   lastName: string;
   personnelNumber: string;
   costCenter: string;
+  jobProfileIds?: string[];
 }
 
 interface Skill {
@@ -46,11 +55,18 @@ interface EmployeeSkill {
   maxLevel: number;
 }
 
+interface JobProfile {
+  id: string;
+  name: string;
+  description?: string | null;
+}
+
 interface SkillMatrixProps {
   employees: Employee[];
   skills: Skill[];
   employeeSkills: EmployeeSkill[];
   categories: string[];
+  jobProfiles?: JobProfile[];
   onCellClick?: (employeeId: string, skillId: string) => void;
 }
 
@@ -179,10 +195,13 @@ export function SkillMatrix({
   skills,
   employeeSkills,
   categories,
+  jobProfiles = [],
   onCellClick,
 }: SkillMatrixProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedJobProfile, setSelectedJobProfile] = useState<string>("all");
+  const [jobProfileSearchOpen, setJobProfileSearchOpen] = useState(false);
   const [updatingCells, setUpdatingCells] = useState<Set<string>>(new Set());
   const [matrixHeight, setMatrixHeight] = useState(500);
 
@@ -208,11 +227,15 @@ export function SkillMatrix({
 
   const filteredEmployees = useMemo(() => 
     employees.filter(
-      (emp) =>
-        `${emp.firstName} ${emp.lastName}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        emp.personnelNumber.includes(searchTerm)
+      (emp) => {
+        const matchesSearch = `${emp.firstName} ${emp.lastName}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          emp.personnelNumber.includes(searchTerm);
+        const matchesJobProfile = selectedJobProfile === "all" || 
+          (emp.jobProfileIds && emp.jobProfileIds.includes(selectedJobProfile));
+        return matchesSearch && matchesJobProfile;
+      }
     ),
-    [employees, searchTerm]
+    [employees, searchTerm, selectedJobProfile]
   );
 
   const filteredSkills = useMemo(() => 
@@ -263,6 +286,7 @@ export function SkillMatrix({
   const resetFilters = () => {
     setSearchTerm("");
     setSelectedCategory("all");
+    setSelectedJobProfile("all");
   };
 
   const handleExport = () => {
@@ -314,12 +338,12 @@ export function SkillMatrix({
                 placeholder="Mitarbeiter suchen..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-8 w-48"
+                className="pl-8 w-64"
                 data-testid="input-search-employees"
               />
             </div>
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-              <SelectTrigger className="w-40" data-testid="select-category">
+              <SelectTrigger className="w-52" data-testid="select-category">
                 <Filter className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Kategorie" />
               </SelectTrigger>
@@ -332,6 +356,70 @@ export function SkillMatrix({
                 ))}
               </SelectContent>
             </Select>
+            <Popover open={jobProfileSearchOpen} onOpenChange={setJobProfileSearchOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  aria-expanded={jobProfileSearchOpen}
+                  className="w-56 justify-between"
+                  data-testid="select-job-profile"
+                >
+                  <div className="flex items-center gap-2 truncate">
+                    <Briefcase className="h-4 w-4 shrink-0" />
+                    <span className="truncate">
+                      {selectedJobProfile === "all" 
+                        ? "Alle Tätigkeitsprofile" 
+                        : jobProfiles.find(jp => jp.id === selectedJobProfile)?.name || "Tätigkeit wählen"}
+                    </span>
+                  </div>
+                  {selectedJobProfile !== "all" ? (
+                    <X 
+                      className="h-4 w-4 shrink-0 opacity-50 hover:opacity-100" 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedJobProfile("all");
+                      }}
+                    />
+                  ) : (
+                    <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-56 p-0" align="start">
+                <Command>
+                  <CommandInput placeholder="Tätigkeit suchen..." data-testid="input-search-job-profile" />
+                  <CommandList>
+                    <CommandEmpty>Keine Tätigkeit gefunden.</CommandEmpty>
+                    <CommandGroup>
+                      <CommandItem
+                        value="all"
+                        onSelect={() => {
+                          setSelectedJobProfile("all");
+                          setJobProfileSearchOpen(false);
+                        }}
+                      >
+                        <Check className={`mr-2 h-4 w-4 ${selectedJobProfile === "all" ? "opacity-100" : "opacity-0"}`} />
+                        Alle Tätigkeitsprofile
+                      </CommandItem>
+                      {jobProfiles.map((jp) => (
+                        <CommandItem
+                          key={jp.id}
+                          value={jp.name}
+                          onSelect={() => {
+                            setSelectedJobProfile(jp.id);
+                            setJobProfileSearchOpen(false);
+                          }}
+                        >
+                          <Check className={`mr-2 h-4 w-4 ${selectedJobProfile === jp.id ? "opacity-100" : "opacity-0"}`} />
+                          {jp.name}
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
             <Button variant="outline" size="icon" onClick={resetFilters} data-testid="button-reset-filters">
               <RotateCcw className="h-4 w-4" />
             </Button>

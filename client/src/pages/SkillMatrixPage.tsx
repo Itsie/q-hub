@@ -12,6 +12,7 @@ interface Employee {
   costCenterId: string;
   department: string | null;
   skills: EmployeeSkill[];
+  jobProfiles?: { id: string; name: string }[];
 }
 
 interface EmployeeSkill {
@@ -34,6 +35,12 @@ interface CostCenter {
   code: string;
 }
 
+interface JobProfile {
+  id: string;
+  name: string;
+  description: string | null;
+}
+
 export default function SkillMatrixPage() {
   useTour("skillMatrix");
 
@@ -49,6 +56,10 @@ export default function SkillMatrixPage() {
     queryKey: ["/api/cost-centers"],
   });
 
+  const { data: jobProfiles = [] } = useQuery<JobProfile[]>({
+    queryKey: ["/api/job-profiles"],
+  });
+
   const isLoading = loadingEmployees || loadingSkills;
 
   const matrixEmployees = useMemo(() => {
@@ -60,6 +71,7 @@ export default function SkillMatrixPage() {
         lastName: emp.lastName,
         personnelNumber: emp.personnelNumber,
         costCenter: cc?.name || emp.department || "Unbekannt",
+        jobProfileIds: emp.jobProfiles?.map(jp => jp.id) || [],
       };
     });
   }, [employees, costCenters]);
@@ -121,6 +133,7 @@ export default function SkillMatrixPage() {
         skills={matrixSkills}
         employeeSkills={matrixEmployeeSkills}
         categories={categories}
+        jobProfiles={jobProfiles}
         onCellClick={(empId, skillId) => console.log(`Skill bearbeiten: Mitarbeiter ${empId}, Skill ${skillId}`)}
       />
     </div>
