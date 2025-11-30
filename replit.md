@@ -16,6 +16,8 @@ Q-Hub is an enterprise-grade qualification management system designed for tracki
 - Cost center-based organizational hierarchy
 - Status tracking (valid, expiring, expired, pending)
 - Distinction between verified and self-reported qualifications
+- Risk Analysis (Klumpenrisiko) for key qualifications with successor suggestions
+- Document management for qualification evidence (Qualifikationsnachweise)
 
 ## User Preferences
 
