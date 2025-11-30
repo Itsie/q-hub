@@ -815,5 +815,12 @@ Antworte strukturiert auf Deutsch.`;
     res.status(204).send();
   });
 
+  // Risiko-Analyse für Klumpenrisiko bei Schlüsselqualifikationen
+  app.get("/api/risk-analysis", async (req, res) => {
+    const costCenterId = req.query.costCenterId as string | undefined;
+    const analysis = await storage.getRiskAnalysis(costCenterId);
+    res.json(analysis);
+  });
+
   return httpServer;
 }
