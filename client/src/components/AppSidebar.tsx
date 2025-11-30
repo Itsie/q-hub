@@ -25,6 +25,7 @@ import {
   ClipboardList,
   CheckSquare,
   Calendar,
+  Building2,
 } from "lucide-react";
 import { QHubLogo } from "./QHubLogo";
 
@@ -43,6 +44,11 @@ const overviewNavItems = [
     title: "Mitarbeiter",
     url: "/employees",
     icon: Users,
+  },
+  {
+    title: "Kostenstellen",
+    url: "/cost-centers",
+    icon: Building2,
   },
 ];
 
