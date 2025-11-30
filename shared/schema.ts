@@ -28,6 +28,33 @@ export const insertCostCenterSchema = createInsertSchema(costCenters).omit({ id:
 export type InsertCostCenter = z.infer<typeof insertCostCenterSchema>;
 export type CostCenter = typeof costCenters.$inferSelect;
 
+export const restrictions = pgTable("restrictions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  isCritical: boolean("is_critical").notNull().default(false),
+  isActive: boolean("is_active").notNull().default(true),
+});
+
+export const insertRestrictionSchema = createInsertSchema(restrictions).omit({ id: true });
+export type InsertRestriction = z.infer<typeof insertRestrictionSchema>;
+export type Restriction = typeof restrictions.$inferSelect;
+
+export const employeeRestrictions = pgTable("employee_restrictions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  employeeId: varchar("employee_id").notNull(),
+  restrictionId: varchar("restriction_id").notNull(),
+  validFrom: date("valid_from").notNull(),
+  validUntil: date("valid_until"),
+  comment: text("comment"),
+  addedBy: varchar("added_by"),
+  addedAt: timestamp("added_at").notNull().defaultNow(),
+});
+
+export const insertEmployeeRestrictionSchema = createInsertSchema(employeeRestrictions).omit({ id: true, addedAt: true });
+export type InsertEmployeeRestriction = z.infer<typeof insertEmployeeRestrictionSchema>;
+export type EmployeeRestriction = typeof employeeRestrictions.$inferSelect;
+
 export const skills = pgTable("skills", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
@@ -35,6 +62,7 @@ export const skills = pgTable("skills", {
   description: text("description"),
   maxLevel: integer("max_level").notNull().default(5),
   isActive: boolean("is_active").notNull().default(true),
+  blockedByRestrictionId: varchar("blocked_by_restriction_id"),
 });
 
 export const insertSkillSchema = createInsertSchema(skills).omit({ id: true });

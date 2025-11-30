@@ -115,6 +115,19 @@ Based on design documents, the system requires these core entities:
 - Training Categories
 - Employee Trainings (completion tracking with expiry dates)
 
+**Restrictions (HR/Arbeitssicherheit):**
+- Restrictions (id, name, description, isCritical, isActive)
+  - Examples: Höhenangst, Rückenleiden, Führerscheinentzug, Herzschrittmacher
+  - Critical restrictions trigger immediate alerts
+- Employee Restrictions (id, employeeId, restrictionId, validFrom, validUntil, comment, addedBy, addedAt)
+  - Tracks active and expired restrictions per employee
+  - Time-limited restrictions with automatic expiry handling
+- Skill Blocking: Skills have optional `blockedByRestrictionId` field
+  - When an employee has an active restriction, blocked skills are displayed as crossed out
+  - Example: "Höhenangst" (r1) blocks "Kranführung" (s12)
+- Protected tab in EmployeeDetail for HR/Manager access only
+- Audit logging for all restriction changes
+
 **Key Relationships:**
 - Employees belong to Cost Centers
 - Employees have Skills with Levels
@@ -122,6 +135,8 @@ Based on design documents, the system requires these core entities:
 - Employees complete Trainings
 - Skillsets contain multiple Skills with requirements
 - Skills have Categories and custom Levels
+- Skills can be blocked by Restrictions
+- Employees can have multiple active Restrictions
 
 ### External Dependencies
 

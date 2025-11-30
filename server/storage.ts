@@ -1,6 +1,8 @@
 import { 
   type User, type InsertUser,
   type CostCenter, type InsertCostCenter,
+  type Restriction, type InsertRestriction,
+  type EmployeeRestriction, type InsertEmployeeRestriction,
   type Skill, type InsertSkill,
   type Training, type InsertTraining,
   type Employee, type InsertEmployee,
@@ -15,6 +17,8 @@ import {
   type AuditLog, type InsertAuditLog,
   users,
   costCenters,
+  restrictions,
+  employeeRestrictions,
   skills,
   trainings,
   employees,
@@ -103,6 +107,17 @@ export interface IStorage {
   getAuditLogs(targetId: string, targetType?: string): Promise<AuditLog[]>;
   getAuditLogsForEmployee(employeeId: string): Promise<AuditLog[]>;
   createAuditLog(log: InsertAuditLog): Promise<AuditLog>;
+
+  getRestrictions(): Promise<Restriction[]>;
+  getRestriction(id: string): Promise<Restriction | undefined>;
+  createRestriction(restriction: InsertRestriction): Promise<Restriction>;
+  updateRestriction(id: string, restriction: Partial<InsertRestriction>): Promise<Restriction | undefined>;
+  deleteRestriction(id: string): Promise<boolean>;
+
+  getEmployeeRestrictions(employeeId: string): Promise<EmployeeRestriction[]>;
+  createEmployeeRestriction(employeeRestriction: InsertEmployeeRestriction): Promise<EmployeeRestriction>;
+  updateEmployeeRestriction(id: string, employeeRestriction: Partial<InsertEmployeeRestriction>): Promise<EmployeeRestriction | undefined>;
+  deleteEmployeeRestriction(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -389,11 +404,56 @@ export class DatabaseStorage implements IStorage {
     const result = await db.insert(auditLogs).values(log).returning();
     return result[0];
   }
+
+  async getRestrictions(): Promise<Restriction[]> {
+    return db.select().from(restrictions);
+  }
+
+  async getRestriction(id: string): Promise<Restriction | undefined> {
+    const result = await db.select().from(restrictions).where(eq(restrictions.id, id));
+    return result[0];
+  }
+
+  async createRestriction(restriction: InsertRestriction): Promise<Restriction> {
+    const result = await db.insert(restrictions).values(restriction).returning();
+    return result[0];
+  }
+
+  async updateRestriction(id: string, restriction: Partial<InsertRestriction>): Promise<Restriction | undefined> {
+    const result = await db.update(restrictions).set(restriction).where(eq(restrictions.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteRestriction(id: string): Promise<boolean> {
+    const result = await db.delete(restrictions).where(eq(restrictions.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async getEmployeeRestrictions(employeeId: string): Promise<EmployeeRestriction[]> {
+    return db.select().from(employeeRestrictions).where(eq(employeeRestrictions.employeeId, employeeId));
+  }
+
+  async createEmployeeRestriction(employeeRestriction: InsertEmployeeRestriction): Promise<EmployeeRestriction> {
+    const result = await db.insert(employeeRestrictions).values(employeeRestriction).returning();
+    return result[0];
+  }
+
+  async updateEmployeeRestriction(id: string, employeeRestriction: Partial<InsertEmployeeRestriction>): Promise<EmployeeRestriction | undefined> {
+    const result = await db.update(employeeRestrictions).set(employeeRestriction).where(eq(employeeRestrictions.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteEmployeeRestriction(id: string): Promise<boolean> {
+    const result = await db.delete(employeeRestrictions).where(eq(employeeRestrictions.id, id)).returning();
+    return result.length > 0;
+  }
 }
 
 export class MemStorage implements IStorage {
   private users: Map<string, User>;
   private costCenters: Map<string, CostCenter>;
+  private restrictionRecords: Map<string, Restriction>;
+  private employeeRestrictionRecords: Map<string, EmployeeRestriction>;
   private skills: Map<string, Skill>;
   private trainings: Map<string, Training>;
   private employees: Map<string, Employee>;
@@ -410,6 +470,8 @@ export class MemStorage implements IStorage {
   constructor() {
     this.users = new Map();
     this.costCenters = new Map();
+    this.restrictionRecords = new Map();
+    this.employeeRestrictionRecords = new Map();
     this.skills = new Map();
     this.trainings = new Map();
     this.employees = new Map();
@@ -443,26 +505,47 @@ export class MemStorage implements IStorage {
     ];
     costCentersData.forEach(cc => this.costCenters.set(cc.id, cc));
 
-    // Erweiterte Skills
+    // Einschränkungen (HR/Arbeitssicherheit)
+    const restrictionsData: Restriction[] = [
+      { id: "r1", name: "Höhenangst", description: "Keine Arbeiten in Höhen über 2m zulässig", isCritical: true, isActive: true },
+      { id: "r2", name: "Schwerhörigkeit", description: "Eingeschränkte Kommunikation in lauter Umgebung", isCritical: false, isActive: true },
+      { id: "r3", name: "Rückenleiden", description: "Keine schweren Lasten über 15kg", isCritical: false, isActive: true },
+      { id: "r4", name: "Farbfehlsichtigkeit", description: "Kann bestimmte Farben nicht unterscheiden", isCritical: false, isActive: true },
+      { id: "r5", name: "Herzschrittmacher", description: "Kein Zugang zu Bereichen mit starken Magnetfeldern", isCritical: true, isActive: true },
+      { id: "r6", name: "Führerscheinentzug", description: "Temporärer Verlust der Fahrerlaubnis", isCritical: true, isActive: true },
+      { id: "r7", name: "Schweißblitz-Empfindlichkeit", description: "Darf nicht in der Nähe von Schweißarbeiten sein", isCritical: false, isActive: true },
+      { id: "r8", name: "Atemwegserkrankung", description: "Kein Arbeiten mit Stäuben oder Gasen", isCritical: true, isActive: true },
+    ];
+    restrictionsData.forEach(r => this.restrictionRecords.set(r.id, r));
+
+    // Beispiel Mitarbeiter-Einschränkungen
+    const employeeRestrictionsData: EmployeeRestriction[] = [
+      { id: "er1", employeeId: "e15", restrictionId: "r1", validFrom: "2024-01-15", validUntil: null, comment: "Ärztliche Bescheinigung", addedBy: "HR-Admin", addedAt: new Date("2024-01-15") },
+      { id: "er2", employeeId: "e3", restrictionId: "r3", validFrom: "2024-06-01", validUntil: "2025-06-01", comment: "Temporär nach Bandscheibenvorfall", addedBy: "Betriebsarzt", addedAt: new Date("2024-06-01") },
+      { id: "er3", employeeId: "e9", restrictionId: "r6", validFrom: "2024-10-01", validUntil: "2025-04-01", comment: "Führerscheinentzug - 6 Monate", addedBy: "HR-Admin", addedAt: new Date("2024-10-01") },
+    ];
+    employeeRestrictionsData.forEach(er => this.employeeRestrictionRecords.set(er.id, er));
+
+    // Erweiterte Skills (mit blockedByRestrictionId für Konflikt-Logik)
     const skillsData: Skill[] = [
-      { id: "s1", name: "Gabelstapler-Bedienung", category: "Logistik", description: "Bedienung von Flurförderzeugen", maxLevel: 5, isActive: true },
-      { id: "s2", name: "Erste Hilfe", category: "Sicherheit", description: "Grundlagen der Ersten Hilfe", maxLevel: 3, isActive: true },
-      { id: "s3", name: "Gefahrstoffe", category: "Sicherheit", description: "Umgang mit Gefahrstoffen", maxLevel: 4, isActive: true },
-      { id: "s4", name: "Qualitätskontrolle", category: "Produktion", description: "Durchführung von Qualitätsprüfungen", maxLevel: 5, isActive: true },
-      { id: "s5", name: "Schweißen WIG", category: "Produktion", description: "WIG-Schweißverfahren", maxLevel: 5, isActive: true },
-      { id: "s6", name: "Lagerverwaltung", category: "Logistik", description: "Bestandsführung und Lagermanagement", maxLevel: 5, isActive: true },
-      { id: "s7", name: "Maschinenbedienung CNC", category: "Produktion", description: "Bedienung von CNC-Maschinen", maxLevel: 5, isActive: true },
-      { id: "s8", name: "SAP-Bedienung", category: "IT", description: "Arbeit mit SAP ERP-System", maxLevel: 3, isActive: true },
-      { id: "s9", name: "Fahrzeugführung LKW", category: "Logistik", description: "Führen von LKW über 7,5t", maxLevel: 5, isActive: true },
-      { id: "s10", name: "Ladungssicherung", category: "Logistik", description: "Fachgerechte Ladungssicherung", maxLevel: 4, isActive: true },
-      { id: "s11", name: "Schweißen MAG", category: "Produktion", description: "MAG-Schweißverfahren", maxLevel: 5, isActive: true },
-      { id: "s12", name: "Kranführung", category: "Logistik", description: "Bedienung von Hallenkränen", maxLevel: 4, isActive: true },
-      { id: "s13", name: "Montage Elektrik", category: "Produktion", description: "Elektrische Montagearbeiten", maxLevel: 4, isActive: true },
-      { id: "s14", name: "Montage Mechanik", category: "Produktion", description: "Mechanische Montagearbeiten", maxLevel: 4, isActive: true },
-      { id: "s15", name: "Prüfmittelhandhabung", category: "Qualität", description: "Umgang mit Messmitteln", maxLevel: 3, isActive: true },
-      { id: "s16", name: "Dokumentation", category: "Verwaltung", description: "Technische Dokumentation", maxLevel: 3, isActive: true },
-      { id: "s17", name: "Teamleitung", category: "Führung", description: "Führung kleiner Teams", maxLevel: 3, isActive: true },
-      { id: "s18", name: "Schichtplanung", category: "Führung", description: "Erstellung von Schichtplänen", maxLevel: 3, isActive: true },
+      { id: "s1", name: "Gabelstapler-Bedienung", category: "Logistik", description: "Bedienung von Flurförderzeugen", maxLevel: 5, isActive: true, blockedByRestrictionId: null },
+      { id: "s2", name: "Erste Hilfe", category: "Sicherheit", description: "Grundlagen der Ersten Hilfe", maxLevel: 3, isActive: true, blockedByRestrictionId: null },
+      { id: "s3", name: "Gefahrstoffe", category: "Sicherheit", description: "Umgang mit Gefahrstoffen", maxLevel: 4, isActive: true, blockedByRestrictionId: "r8" },
+      { id: "s4", name: "Qualitätskontrolle", category: "Produktion", description: "Durchführung von Qualitätsprüfungen", maxLevel: 5, isActive: true, blockedByRestrictionId: "r4" },
+      { id: "s5", name: "Schweißen WIG", category: "Produktion", description: "WIG-Schweißverfahren", maxLevel: 5, isActive: true, blockedByRestrictionId: "r7" },
+      { id: "s6", name: "Lagerverwaltung", category: "Logistik", description: "Bestandsführung und Lagermanagement", maxLevel: 5, isActive: true, blockedByRestrictionId: null },
+      { id: "s7", name: "Maschinenbedienung CNC", category: "Produktion", description: "Bedienung von CNC-Maschinen", maxLevel: 5, isActive: true, blockedByRestrictionId: null },
+      { id: "s8", name: "SAP-Bedienung", category: "IT", description: "Arbeit mit SAP ERP-System", maxLevel: 3, isActive: true, blockedByRestrictionId: null },
+      { id: "s9", name: "Fahrzeugführung LKW", category: "Logistik", description: "Führen von LKW über 7,5t", maxLevel: 5, isActive: true, blockedByRestrictionId: "r6" },
+      { id: "s10", name: "Ladungssicherung", category: "Logistik", description: "Fachgerechte Ladungssicherung", maxLevel: 4, isActive: true, blockedByRestrictionId: "r3" },
+      { id: "s11", name: "Schweißen MAG", category: "Produktion", description: "MAG-Schweißverfahren", maxLevel: 5, isActive: true, blockedByRestrictionId: "r7" },
+      { id: "s12", name: "Kranführung", category: "Logistik", description: "Bedienung von Hallenkränen", maxLevel: 4, isActive: true, blockedByRestrictionId: "r1" },
+      { id: "s13", name: "Montage Elektrik", category: "Produktion", description: "Elektrische Montagearbeiten", maxLevel: 4, isActive: true, blockedByRestrictionId: "r5" },
+      { id: "s14", name: "Montage Mechanik", category: "Produktion", description: "Mechanische Montagearbeiten", maxLevel: 4, isActive: true, blockedByRestrictionId: "r3" },
+      { id: "s15", name: "Prüfmittelhandhabung", category: "Qualität", description: "Umgang mit Messmitteln", maxLevel: 3, isActive: true, blockedByRestrictionId: null },
+      { id: "s16", name: "Dokumentation", category: "Verwaltung", description: "Technische Dokumentation", maxLevel: 3, isActive: true, blockedByRestrictionId: null },
+      { id: "s17", name: "Teamleitung", category: "Führung", description: "Führung kleiner Teams", maxLevel: 3, isActive: true, blockedByRestrictionId: null },
+      { id: "s18", name: "Schichtplanung", category: "Führung", description: "Erstellung von Schichtplänen", maxLevel: 3, isActive: true, blockedByRestrictionId: null },
     ];
     skillsData.forEach(s => this.skills.set(s.id, s));
 
@@ -1213,6 +1296,72 @@ export class MemStorage implements IStorage {
     };
     this.auditLogRecords.set(id, auditLog);
     return auditLog;
+  }
+
+  async getRestrictions(): Promise<Restriction[]> {
+    return Array.from(this.restrictionRecords.values());
+  }
+
+  async getRestriction(id: string): Promise<Restriction | undefined> {
+    return this.restrictionRecords.get(id);
+  }
+
+  async createRestriction(restriction: InsertRestriction): Promise<Restriction> {
+    const id = randomUUID();
+    const r: Restriction = {
+      id,
+      name: restriction.name,
+      description: restriction.description ?? null,
+      isCritical: restriction.isCritical ?? false,
+      isActive: restriction.isActive ?? true,
+    };
+    this.restrictionRecords.set(id, r);
+    return r;
+  }
+
+  async updateRestriction(id: string, restriction: Partial<InsertRestriction>): Promise<Restriction | undefined> {
+    const existing = this.restrictionRecords.get(id);
+    if (!existing) return undefined;
+    const updated = { ...existing, ...restriction };
+    this.restrictionRecords.set(id, updated);
+    return updated;
+  }
+
+  async deleteRestriction(id: string): Promise<boolean> {
+    return this.restrictionRecords.delete(id);
+  }
+
+  async getEmployeeRestrictions(employeeId: string): Promise<EmployeeRestriction[]> {
+    return Array.from(this.employeeRestrictionRecords.values())
+      .filter(er => er.employeeId === employeeId);
+  }
+
+  async createEmployeeRestriction(employeeRestriction: InsertEmployeeRestriction): Promise<EmployeeRestriction> {
+    const id = randomUUID();
+    const er: EmployeeRestriction = {
+      id,
+      employeeId: employeeRestriction.employeeId,
+      restrictionId: employeeRestriction.restrictionId,
+      validFrom: employeeRestriction.validFrom,
+      validUntil: employeeRestriction.validUntil ?? null,
+      comment: employeeRestriction.comment ?? null,
+      addedBy: employeeRestriction.addedBy ?? null,
+      addedAt: new Date(),
+    };
+    this.employeeRestrictionRecords.set(id, er);
+    return er;
+  }
+
+  async updateEmployeeRestriction(id: string, employeeRestriction: Partial<InsertEmployeeRestriction>): Promise<EmployeeRestriction | undefined> {
+    const existing = this.employeeRestrictionRecords.get(id);
+    if (!existing) return undefined;
+    const updated = { ...existing, ...employeeRestriction };
+    this.employeeRestrictionRecords.set(id, updated);
+    return updated;
+  }
+
+  async deleteEmployeeRestriction(id: string): Promise<boolean> {
+    return this.employeeRestrictionRecords.delete(id);
   }
 }
 

@@ -54,6 +54,10 @@ import {
   ArrowUp,
   ArrowDown,
   Minus,
+  Shield,
+  ShieldAlert,
+  Ban,
+  Trash2,
 } from "lucide-react";
 import {
   Dialog,
@@ -117,6 +121,28 @@ interface ExtendedJobProfile extends JobProfile {
   trainingRequirements: { trainingId: string; isMandatory: boolean; trainingName?: string }[];
 }
 
+interface EmployeeRestriction {
+  id: string;
+  employeeId: string;
+  restrictionId: string;
+  validFrom: string;
+  validUntil: string | null;
+  comment: string | null;
+  addedBy: string | null;
+  addedAt: string;
+  restrictionName?: string;
+  restrictionDescription?: string;
+  isCritical?: boolean;
+}
+
+interface Restriction {
+  id: string;
+  name: string;
+  description: string | null;
+  isCritical: boolean;
+  isActive: boolean;
+}
+
 interface AIRecommendation {
   type: "skill" | "training" | "profile";
   title: string;
@@ -165,6 +191,7 @@ export default function EmployeeDetail() {
   const [newTrainingId, setNewTrainingId] = useState("");
   const [newTrainingDate, setNewTrainingDate] = useState("");
   const [newJobProfileId, setNewJobProfileId] = useState("");
+  const [newRestriction, setNewRestriction] = useState({ restrictionId: "", validFrom: "", validUntil: "", comment: "" });
   const [selectedRadarProfileId, setSelectedRadarProfileId] = useState<string | null>(null);
 
   const { data: employees = [] } = useQuery<Employee[]>({
@@ -191,6 +218,41 @@ export default function EmployeeDetail() {
   const { data: auditLogs = [] } = useQuery<AuditLogEntry[]>({
     queryKey: ["/api/employees", employeeId, "audit-logs"],
     enabled: !!employeeId,
+  });
+
+  const { data: employeeRestrictions = [] } = useQuery<EmployeeRestriction[]>({
+    queryKey: ["/api/employees", employeeId, "restrictions"],
+    enabled: !!employeeId,
+  });
+
+  const { data: allRestrictions = [] } = useQuery<Restriction[]>({
+    queryKey: ["/api/restrictions"],
+  });
+
+  const addRestrictionMutation = useMutation({
+    mutationFn: async (data: { restrictionId: string; validFrom: string; validUntil?: string; comment?: string }) => {
+      return apiRequest("POST", `/api/employees/${employeeId}/restrictions`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees", employeeId, "restrictions"] });
+      toast({ title: "Einschränkung hinzugefügt", description: "Die Einschränkung wurde erfolgreich zugewiesen." });
+    },
+    onError: () => {
+      toast({ title: "Fehler", description: "Die Einschränkung konnte nicht hinzugefügt werden.", variant: "destructive" });
+    },
+  });
+
+  const deleteRestrictionMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest("DELETE", `/api/employee-restrictions/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees", employeeId, "restrictions"] });
+      toast({ title: "Einschränkung entfernt", description: "Die Einschränkung wurde erfolgreich entfernt." });
+    },
+    onError: () => {
+      toast({ title: "Fehler", description: "Die Einschränkung konnte nicht entfernt werden.", variant: "destructive" });
+    },
   });
 
   const addSkillMutation = useMutation({
@@ -683,6 +745,10 @@ export default function EmployeeDetail() {
                   <TabsTrigger value="karriere" data-testid="tab-career">
                     <TrendingUp className="h-4 w-4 mr-2" />
                     Karrierepfad
+                  </TabsTrigger>
+                  <TabsTrigger value="einschraenkungen" data-testid="tab-restrictions" className="text-amber-600 dark:text-amber-400">
+                    <ShieldAlert className="h-4 w-4 mr-2" />
+                    Einschränkungen {employeeRestrictions.length > 0 && `(${employeeRestrictions.length})`}
                   </TabsTrigger>
                 </TabsList>
               </CardHeader>
@@ -1295,6 +1361,235 @@ export default function EmployeeDetail() {
 
                 <TabsContent value="karriere" className="mt-0">
                   <CareerPathPlanner employee={employee} />
+                </TabsContent>
+
+                <TabsContent value="einschraenkungen" className="mt-0">
+                  <div className="space-y-6">
+                    <div className="p-4 rounded-lg border border-amber-500/30 bg-amber-500/5">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Shield className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+                        <h3 className="font-semibold text-amber-700 dark:text-amber-300">
+                          Geschützter Bereich - HR / Arbeitssicherheit
+                        </h3>
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        Dieser Bereich enthält vertrauliche medizinische und rechtliche Einschränkungen. 
+                        Nur HR-Personal und Arbeitssicherheitsbeauftragte haben Zugriff.
+                      </p>
+                    </div>
+
+                    {employeeRestrictions.length === 0 ? (
+                      <div className="text-center py-8 text-muted-foreground">
+                        <Shield className="h-12 w-12 mx-auto mb-3 opacity-30" />
+                        <p>Keine Einschränkungen dokumentiert</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        {employeeRestrictions.map((restriction) => {
+                          const isExpired = restriction.validUntil && new Date(restriction.validUntil) < new Date();
+                          const isActive = !isExpired && new Date(restriction.validFrom) <= new Date();
+                          
+                          return (
+                            <div
+                              key={restriction.id}
+                              className={`p-4 rounded-lg border ${
+                                restriction.isCritical 
+                                  ? "border-red-500/30 bg-red-500/5" 
+                                  : "border-amber-500/30 bg-amber-500/5"
+                              } ${isExpired ? "opacity-50" : ""}`}
+                              data-testid={`restriction-${restriction.id}`}
+                            >
+                              <div className="flex items-start justify-between gap-4">
+                                <div className="flex items-start gap-3">
+                                  {restriction.isCritical ? (
+                                    <ShieldAlert className="h-5 w-5 text-red-500 mt-0.5" />
+                                  ) : (
+                                    <Shield className="h-5 w-5 text-amber-500 mt-0.5" />
+                                  )}
+                                  <div>
+                                    <div className="flex items-center gap-2">
+                                      <span className="font-medium">{restriction.restrictionName}</span>
+                                      {restriction.isCritical && (
+                                        <Badge variant="destructive" className="text-xs">Kritisch</Badge>
+                                      )}
+                                      {isExpired && (
+                                        <Badge variant="secondary" className="text-xs">Abgelaufen</Badge>
+                                      )}
+                                      {isActive && !isExpired && (
+                                        <Badge variant="default" className="text-xs bg-amber-500">Aktiv</Badge>
+                                      )}
+                                    </div>
+                                    <p className="text-sm text-muted-foreground mt-1">
+                                      {restriction.restrictionDescription}
+                                    </p>
+                                    <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
+                                      <span>Gültig ab: {new Date(restriction.validFrom).toLocaleDateString("de-DE")}</span>
+                                      {restriction.validUntil && (
+                                        <span>Bis: {new Date(restriction.validUntil).toLocaleDateString("de-DE")}</span>
+                                      )}
+                                      {restriction.addedBy && (
+                                        <span>Erfasst von: {restriction.addedBy}</span>
+                                      )}
+                                    </div>
+                                    {restriction.comment && (
+                                      <p className="text-sm mt-2 italic text-muted-foreground">
+                                        "{restriction.comment}"
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => deleteRestrictionMutation.mutate(restriction.id)}
+                                  disabled={deleteRestrictionMutation.isPending}
+                                  data-testid={`button-delete-restriction-${restriction.id}`}
+                                >
+                                  <Trash2 className="h-4 w-4 text-muted-foreground hover:text-destructive" />
+                                </Button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    <Separator />
+
+                    <div className="space-y-4">
+                      <h4 className="font-medium flex items-center gap-2">
+                        <Plus className="h-4 w-4" />
+                        Einschränkung hinzufügen
+                      </h4>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label>Einschränkungstyp</Label>
+                          <Select
+                            value={newRestriction.restrictionId}
+                            onValueChange={(val) => setNewRestriction({ ...newRestriction, restrictionId: val })}
+                          >
+                            <SelectTrigger data-testid="select-restriction-type">
+                              <SelectValue placeholder="Einschränkung wählen..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {allRestrictions
+                                .filter((r) => r.isActive)
+                                .map((restriction) => (
+                                  <SelectItem key={restriction.id} value={restriction.id}>
+                                    <div className="flex items-center gap-2">
+                                      {restriction.isCritical ? (
+                                        <ShieldAlert className="h-4 w-4 text-red-500" />
+                                      ) : (
+                                        <Shield className="h-4 w-4 text-amber-500" />
+                                      )}
+                                      {restriction.name}
+                                    </div>
+                                  </SelectItem>
+                                ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Gültig ab</Label>
+                          <Input
+                            type="date"
+                            value={newRestriction.validFrom}
+                            onChange={(e) => setNewRestriction({ ...newRestriction, validFrom: e.target.value })}
+                            data-testid="input-restriction-valid-from"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Gültig bis (optional)</Label>
+                          <Input
+                            type="date"
+                            value={newRestriction.validUntil}
+                            onChange={(e) => setNewRestriction({ ...newRestriction, validUntil: e.target.value })}
+                            data-testid="input-restriction-valid-until"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Kommentar</Label>
+                          <Input
+                            placeholder="Begründung / Ärztliche Bescheinigung..."
+                            value={newRestriction.comment}
+                            onChange={(e) => setNewRestriction({ ...newRestriction, comment: e.target.value })}
+                            data-testid="input-restriction-comment"
+                          />
+                        </div>
+                      </div>
+                      <Button
+                        onClick={() => {
+                          if (newRestriction.restrictionId && newRestriction.validFrom) {
+                            addRestrictionMutation.mutate({
+                              restrictionId: newRestriction.restrictionId,
+                              validFrom: newRestriction.validFrom,
+                              validUntil: newRestriction.validUntil || undefined,
+                              comment: newRestriction.comment || undefined,
+                            });
+                            setNewRestriction({ restrictionId: "", validFrom: "", validUntil: "", comment: "" });
+                          }
+                        }}
+                        disabled={!newRestriction.restrictionId || !newRestriction.validFrom || addRestrictionMutation.isPending}
+                        data-testid="button-add-restriction"
+                      >
+                        {addRestrictionMutation.isPending ? (
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        ) : (
+                          <Plus className="h-4 w-4 mr-2" />
+                        )}
+                        Einschränkung zuweisen
+                      </Button>
+                    </div>
+
+                    {employeeRestrictions.length > 0 && (
+                      <>
+                        <Separator />
+                        <div className="space-y-3">
+                          <h4 className="font-medium flex items-center gap-2">
+                            <Ban className="h-4 w-4 text-red-500" />
+                            Blockierte Qualifikationen
+                          </h4>
+                          <p className="text-sm text-muted-foreground">
+                            Die folgenden Qualifikationen können aufgrund der aktiven Einschränkungen nicht ausgeübt werden:
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {skills
+                              .filter((skill) => {
+                                const activeRestrictionIds = employeeRestrictions
+                                  .filter((er) => {
+                                    const isExpired = er.validUntil && new Date(er.validUntil) < new Date();
+                                    return !isExpired && new Date(er.validFrom) <= new Date();
+                                  })
+                                  .map((er) => er.restrictionId);
+                                return skill.blockedByRestrictionId && activeRestrictionIds.includes(skill.blockedByRestrictionId);
+                              })
+                              .map((skill) => (
+                                <Badge
+                                  key={skill.id}
+                                  variant="destructive"
+                                  className="line-through opacity-75"
+                                  data-testid={`blocked-skill-${skill.id}`}
+                                >
+                                  <Ban className="h-3 w-3 mr-1" />
+                                  {skill.name}
+                                </Badge>
+                              ))}
+                            {skills.filter((skill) => {
+                              const activeRestrictionIds = employeeRestrictions
+                                .filter((er) => {
+                                  const isExpired = er.validUntil && new Date(er.validUntil) < new Date();
+                                  return !isExpired && new Date(er.validFrom) <= new Date();
+                                })
+                                .map((er) => er.restrictionId);
+                              return skill.blockedByRestrictionId && activeRestrictionIds.includes(skill.blockedByRestrictionId);
+                            }).length === 0 && (
+                              <span className="text-sm text-muted-foreground">Keine Qualifikationen blockiert</span>
+                            )}
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </div>
                 </TabsContent>
               </CardContent>
             </Tabs>

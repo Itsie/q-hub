@@ -9,6 +9,8 @@ import {
   insertJobProfileSchema,
   insertCostCenterSchema,
   insertSkillLevelSchema,
+  insertRestrictionSchema,
+  insertEmployeeRestrictionSchema,
 } from "@shared/schema";
 
 const openai = new OpenAI({
@@ -743,6 +745,72 @@ Antworte strukturiert auf Deutsch.`;
       console.error("AI Analysis Error:", error);
       res.status(500).json({ error: "Fehler bei der KI-Analyse: " + (error.message || "Unbekannter Fehler") });
     }
+  });
+
+  // Einschränkungen (Restrictions) - nur für HR/Manager
+  app.get("/api/restrictions", async (_req, res) => {
+    const restrictionList = await storage.getRestrictions();
+    res.json(restrictionList);
+  });
+
+  app.get("/api/restrictions/:id", async (req, res) => {
+    const restriction = await storage.getRestriction(req.params.id);
+    if (!restriction) return res.status(404).json({ error: "Einschränkung nicht gefunden" });
+    res.json(restriction);
+  });
+
+  app.post("/api/restrictions", async (req, res) => {
+    const parsed = insertRestrictionSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: parsed.error });
+    const restriction = await storage.createRestriction(parsed.data);
+    res.status(201).json(restriction);
+  });
+
+  app.patch("/api/restrictions/:id", async (req, res) => {
+    const restriction = await storage.updateRestriction(req.params.id, req.body);
+    if (!restriction) return res.status(404).json({ error: "Einschränkung nicht gefunden" });
+    res.json(restriction);
+  });
+
+  app.delete("/api/restrictions/:id", async (req, res) => {
+    const deleted = await storage.deleteRestriction(req.params.id);
+    if (!deleted) return res.status(404).json({ error: "Einschränkung nicht gefunden" });
+    res.status(204).send();
+  });
+
+  // Mitarbeiter-Einschränkungen
+  app.get("/api/employees/:employeeId/restrictions", async (req, res) => {
+    const restrictions = await storage.getEmployeeRestrictions(req.params.employeeId);
+    const allRestrictions = await storage.getRestrictions();
+    const enriched = restrictions.map(er => ({
+      ...er,
+      restrictionName: allRestrictions.find(r => r.id === er.restrictionId)?.name,
+      restrictionDescription: allRestrictions.find(r => r.id === er.restrictionId)?.description,
+      isCritical: allRestrictions.find(r => r.id === er.restrictionId)?.isCritical,
+    }));
+    res.json(enriched);
+  });
+
+  app.post("/api/employees/:employeeId/restrictions", async (req, res) => {
+    const parsed = insertEmployeeRestrictionSchema.safeParse({
+      ...req.body,
+      employeeId: req.params.employeeId,
+    });
+    if (!parsed.success) return res.status(400).json({ error: parsed.error });
+    const restriction = await storage.createEmployeeRestriction(parsed.data);
+    res.status(201).json(restriction);
+  });
+
+  app.patch("/api/employee-restrictions/:id", async (req, res) => {
+    const restriction = await storage.updateEmployeeRestriction(req.params.id, req.body);
+    if (!restriction) return res.status(404).json({ error: "Mitarbeiter-Einschränkung nicht gefunden" });
+    res.json(restriction);
+  });
+
+  app.delete("/api/employee-restrictions/:id", async (req, res) => {
+    const deleted = await storage.deleteEmployeeRestriction(req.params.id);
+    if (!deleted) return res.status(404).json({ error: "Mitarbeiter-Einschränkung nicht gefunden" });
+    res.status(204).send();
   });
 
   return httpServer;
