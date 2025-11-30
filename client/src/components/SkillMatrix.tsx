@@ -187,6 +187,7 @@ export function SkillMatrix({
 
   const parentRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
+  const employeeColumnRef = useRef<HTMLDivElement>(null);
 
   const filteredEmployees = useMemo(() => 
     employees.filter(
@@ -232,8 +233,13 @@ export function SkillMatrix({
   });
 
   const handleScroll = useCallback(() => {
-    if (parentRef.current && headerRef.current) {
-      headerRef.current.scrollLeft = parentRef.current.scrollLeft;
+    if (parentRef.current) {
+      if (headerRef.current) {
+        headerRef.current.scrollLeft = parentRef.current.scrollLeft;
+      }
+      if (employeeColumnRef.current) {
+        employeeColumnRef.current.scrollTop = parentRef.current.scrollTop;
+      }
     }
   }, []);
 
@@ -321,45 +327,55 @@ export function SkillMatrix({
       </CardHeader>
       <CardContent className="p-0">
         <div className="border-t">
-          <div 
-            ref={headerRef}
-            className="overflow-hidden border-b bg-muted/50"
-            style={{ marginLeft: EMPLOYEE_COLUMN_WIDTH }}
-          >
+          <div className="flex border-b bg-muted/50" style={{ height: 56 }}>
             <div 
-              className="flex"
-              style={{ width: filteredSkills.length * COLUMN_WIDTH }}
+              className="flex-shrink-0 p-2 flex items-center border-r font-medium text-xs text-muted-foreground"
+              style={{ width: EMPLOYEE_COLUMN_WIDTH }}
             >
-              {columnVirtualizer.getVirtualItems().map((virtualColumn) => {
-                const skill = filteredSkills[virtualColumn.index];
-                return (
-                  <div
-                    key={skill.id}
-                    className="flex-shrink-0 p-2 text-center border-l"
-                    style={{
-                      width: COLUMN_WIDTH,
-                      transform: `translateX(${virtualColumn.start}px)`,
-                      position: "absolute",
-                    }}
-                  >
-                    <div className="flex flex-col items-center gap-1">
-                      <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide truncate max-w-[90px]">
-                        {skill.name}
-                      </span>
-                      <Badge variant="outline" className="text-[9px] px-1">
-                        {skill.category}
-                      </Badge>
+              Mitarbeiter
+            </div>
+            <div 
+              ref={headerRef}
+              className="flex-1 overflow-hidden"
+            >
+              <div 
+                className="relative"
+                style={{ 
+                  width: columnVirtualizer.getTotalSize(),
+                  height: "100%"
+                }}
+              >
+                {columnVirtualizer.getVirtualItems().map((virtualColumn) => {
+                  const skill = filteredSkills[virtualColumn.index];
+                  return (
+                    <div
+                      key={skill.id}
+                      className="absolute top-0 flex-shrink-0 p-2 text-center border-l h-full flex items-center justify-center"
+                      style={{
+                        width: COLUMN_WIDTH,
+                        left: virtualColumn.start,
+                      }}
+                    >
+                      <div className="flex flex-col items-center gap-1">
+                        <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide truncate max-w-[90px]">
+                          {skill.name}
+                        </span>
+                        <Badge variant="outline" className="text-[9px] px-1">
+                          {skill.category}
+                        </Badge>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           </div>
 
           <div className="flex">
             <div 
-              className="flex-shrink-0 overflow-hidden bg-card"
-              style={{ width: EMPLOYEE_COLUMN_WIDTH }}
+              ref={employeeColumnRef}
+              className="flex-shrink-0 overflow-hidden bg-card border-r"
+              style={{ width: EMPLOYEE_COLUMN_WIDTH, maxHeight: 500 }}
             >
               <div
                 style={{
@@ -377,7 +393,7 @@ export function SkillMatrix({
                       }`}
                       style={{
                         height: ROW_HEIGHT,
-                        transform: `translateY(${virtualRow.start}px)`,
+                        top: virtualRow.start,
                       }}
                     >
                       <div className="flex items-center gap-2">
@@ -431,7 +447,8 @@ export function SkillMatrix({
                         style={{
                           width: COLUMN_WIDTH,
                           height: ROW_HEIGHT,
-                          transform: `translateX(${virtualColumn.start}px) translateY(${virtualRow.start}px)`,
+                          left: virtualColumn.start,
+                          top: virtualRow.start,
                         }}
                       >
                         <VirtualCell
