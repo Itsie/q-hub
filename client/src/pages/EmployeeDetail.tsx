@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useRoute, useLocation } from "wouter";
+import { useRoute, useLocation, Link } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +16,16 @@ import { AchievementBadges } from "@/components/AchievementBadges";
 import { StatusBadge } from "@/components/StatusBadge";
 import { FitIndicator } from "@/components/FitIndicator";
 import { useToast } from "@/hooks/use-toast";
+import { useRecentlyVisited } from "@/hooks/useRecentlyVisited";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import {
   RadarChart,
   PolarGrid,
@@ -237,6 +246,24 @@ export default function EmployeeDetail() {
   const { data: allRestrictions = [] } = useQuery<Restriction[]>({
     queryKey: ["/api/restrictions"],
   });
+
+  const { data: costCenters = [] } = useQuery<{ id: string; name: string; code: string; parentId: string | null }[]>({
+    queryKey: ["/api/cost-centers"],
+  });
+
+  const { addVisit } = useRecentlyVisited();
+
+  useEffect(() => {
+    if (employee) {
+      addVisit({
+        id: employee.id,
+        firstName: employee.firstName,
+        lastName: employee.lastName,
+        personnelNumber: employee.personnelNumber,
+        costCenterName: employee.costCenter || undefined,
+      });
+    }
+  }, [employee?.id]);
 
   const addRestrictionMutation = useMutation({
     mutationFn: async (data: { restrictionId: string; validFrom: string; validUntil?: string; comment?: string }) => {
@@ -563,8 +590,59 @@ export default function EmployeeDetail() {
     return totalRequirements > 0 ? Math.round((fulfilledRequirements / totalRequirements) * 100) : 100;
   })();
 
+  const getCostCenterHierarchy = () => {
+    if (!employee?.costCenterId) return [];
+    
+    const hierarchy: { id: string; name: string }[] = [];
+    let currentId: string | null = employee.costCenterId;
+    
+    while (currentId) {
+      const cc = costCenters.find(c => c.id === currentId);
+      if (cc) {
+        hierarchy.unshift({ id: cc.id, name: cc.name });
+        currentId = cc.parentId;
+      } else {
+        break;
+      }
+    }
+    
+    return hierarchy;
+  };
+
+  const costCenterHierarchy = getCostCenterHierarchy();
+
   return (
     <div className="space-y-6" data-testid="page-employee-detail">
+      <Breadcrumb data-testid="breadcrumb-employee">
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink asChild>
+              <Link href="/">Home</Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbLink asChild>
+              <Link href="/employees">Mitarbeiter</Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          {costCenterHierarchy.map((cc) => (
+            <span key={cc.id} className="contents">
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbLink asChild>
+                  <Link href={`/cost-centers?selected=${cc.id}`}>{cc.name}</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+            </span>
+          ))}
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>{employee.firstName} {employee.lastName}</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+
       <div className="flex items-center gap-4">
         <Button
           variant="ghost"
