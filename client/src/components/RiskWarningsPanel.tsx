@@ -17,8 +17,12 @@ interface RiskWarningsPanelProps {
 export function RiskWarningsPanel({ costCenterId, compact = false }: RiskWarningsPanelProps) {
   const [expandedRisks, setExpandedRisks] = useState<Set<string>>(new Set());
 
+  const queryUrl = costCenterId 
+    ? `/api/risk-analysis?costCenterId=${costCenterId}` 
+    : "/api/risk-analysis";
+  
   const { data: analysis, isLoading } = useQuery<RiskAnalysisResult>({
-    queryKey: ["/api/risk-analysis", costCenterId],
+    queryKey: [queryUrl],
   });
 
   const toggleRisk = (riskKey: string) => {
