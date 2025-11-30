@@ -27,6 +27,7 @@ import {
   AlertTriangle,
   CheckSquare,
   Search,
+  Briefcase,
 } from "lucide-react";
 import { QHubLogo } from "./QHubLogo";
 
@@ -76,6 +77,11 @@ const assignNavItems = [
     title: "Schnellzuweisung",
     url: "/bulk-assign",
     icon: Sparkles,
+  },
+  {
+    title: "Talent-Marktplatz",
+    url: "/marketplace",
+    icon: Briefcase,
   },
   {
     title: "KI-Assistent",

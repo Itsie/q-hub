@@ -11,6 +11,7 @@ import {
   insertSkillLevelSchema,
   insertRestrictionSchema,
   insertEmployeeRestrictionSchema,
+  insertProjectSchema,
 } from "@shared/schema";
 
 const openai = new OpenAI({
@@ -1072,6 +1073,25 @@ Sortiere die Projekte nach Match-Score absteigend. Antworte NUR mit dem JSON, ke
     const costCenterId = req.query.costCenterId as string | undefined;
     const analysis = await storage.getRiskAnalysis(costCenterId);
     res.json(analysis);
+  });
+
+  // Projekte (Talent-Marktplatz)
+  app.get("/api/projects", async (_req, res) => {
+    const projects = await storage.getOpenProjects();
+    res.json(projects);
+  });
+
+  app.post("/api/projects", async (req, res) => {
+    const parsed = insertProjectSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: parsed.error });
+    const project = await storage.createProject(parsed.data);
+    res.status(201).json(project);
+  });
+
+  app.patch("/api/projects/:id", async (req, res) => {
+    const project = await storage.updateProject(req.params.id, req.body);
+    if (!project) return res.status(404).json({ error: "Projekt nicht gefunden" });
+    res.json(project);
   });
 
   return httpServer;

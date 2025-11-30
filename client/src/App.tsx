@@ -26,6 +26,7 @@ import ExpertSearch from "@/pages/ExpertSearch";
 import AIAssistant from "@/pages/AIAssistant";
 import ApprovalsPage from "@/pages/ApprovalsPage";
 import CostCenters from "@/pages/CostCenters";
+import Marketplace from "@/pages/Marketplace";
 import Settings from "@/pages/Settings";
 import Help from "@/pages/Help";
 import NotFound from "@/pages/not-found";
@@ -46,6 +47,7 @@ function Router() {
       <Route path="/search" component={ExpertSearch} />
       <Route path="/ai-assistant" component={AIAssistant} />
       <Route path="/approvals" component={ApprovalsPage} />
+      <Route path="/marketplace" component={Marketplace} />
       <Route path="/cost-centers" component={CostCenters} />
       <Route path="/settings" component={Settings} />
       <Route path="/help" component={Help} />
