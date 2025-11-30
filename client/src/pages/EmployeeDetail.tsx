@@ -135,6 +135,16 @@ interface SkillHistoryEntry {
   source: "manual" | "job_profile" | "training" | "assessment";
 }
 
+interface AuditLogEntry {
+  id: string;
+  userId: string | null;
+  targetId: string;
+  targetType: string;
+  action: string;
+  changes: string | null;
+  timestamp: string;
+}
+
 export default function EmployeeDetail() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
@@ -173,6 +183,11 @@ export default function EmployeeDetail() {
 
   const { data: skillHistory = [] } = useQuery<SkillHistoryEntry[]>({
     queryKey: ["/api/employees", employeeId, "skill-history"],
+    enabled: !!employeeId,
+  });
+
+  const { data: auditLogs = [] } = useQuery<AuditLogEntry[]>({
+    queryKey: ["/api/employees", employeeId, "audit-logs"],
     enabled: !!employeeId,
   });
 
@@ -609,9 +624,13 @@ export default function EmployeeDetail() {
                     <Layers className="h-4 w-4 mr-2" />
                     Tätigkeitsprofile ({employee.jobProfiles.length})
                   </TabsTrigger>
-                  <TabsTrigger value="entwicklung" data-testid="tab-history">
+                  <TabsTrigger value="entwicklung" data-testid="tab-development">
                     <History className="h-4 w-4 mr-2" />
                     Entwicklung ({skillHistory.length})
+                  </TabsTrigger>
+                  <TabsTrigger value="historie" data-testid="tab-audit-history">
+                    <Clock className="h-4 w-4 mr-2" />
+                    Historie ({auditLogs.length})
                   </TabsTrigger>
                 </TabsList>
               </CardHeader>
@@ -1079,6 +1098,140 @@ export default function EmployeeDetail() {
                                     : entry.source === "training" ? "Schulung"
                                     : "Bewertung"}
                                 </Badge>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </TabsContent>
+
+                <TabsContent value="historie" className="mt-0 space-y-4">
+                  <div>
+                    <h3 className="text-sm font-medium mb-3">Änderungshistorie</h3>
+                    <p className="text-xs text-muted-foreground mb-4">
+                      Chronologische Übersicht aller Änderungen an diesem Mitarbeiter für Compliance-Zwecke
+                    </p>
+                  </div>
+                  
+                  {auditLogs.length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground">
+                      Noch keine Änderungshistorie vorhanden
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {auditLogs.map(log => {
+                        let changes: Record<string, unknown> = {};
+                        try {
+                          changes = log.changes ? JSON.parse(log.changes) : {};
+                        } catch {
+                          changes = {};
+                        }
+                        
+                        const getActionLabel = (action: string) => {
+                          switch (action) {
+                            case "create": return "Hinzugefügt";
+                            case "update": return "Geändert";
+                            case "delete": return "Entfernt";
+                            default: return action;
+                          }
+                        };
+                        
+                        const getTypeLabel = (type: string) => {
+                          switch (type) {
+                            case "employee_skill": return "Qualifikation";
+                            case "employee_training": return "Unterweisung";
+                            case "employee_job_profile": return "Tätigkeitsprofil";
+                            default: return type;
+                          }
+                        };
+                        
+                        const getActionIcon = (action: string) => {
+                          switch (action) {
+                            case "create": return <Plus className="h-4 w-4 text-green-600" />;
+                            case "update": return <Edit2 className="h-4 w-4 text-blue-600" />;
+                            case "delete": return <X className="h-4 w-4 text-red-600" />;
+                            default: return <History className="h-4 w-4 text-muted-foreground" />;
+                          }
+                        };
+                        
+                        const getActionColor = (action: string) => {
+                          switch (action) {
+                            case "create": return "bg-green-500/10";
+                            case "update": return "bg-blue-500/10";
+                            case "delete": return "bg-red-500/10";
+                            default: return "bg-muted";
+                          }
+                        };
+                        
+                        const formatChanges = () => {
+                          const parts: string[] = [];
+                          
+                          if (changes.skillName || changes.trainingName) {
+                            parts.push(`"${changes.skillName || changes.trainingName}"`);
+                          }
+                          
+                          if (log.action === "update") {
+                            if (changes.previousLevel !== undefined && changes.newLevel !== undefined) {
+                              parts.push(`Level von ${changes.previousLevel} auf ${changes.newLevel}`);
+                            }
+                            if (changes.previousVerified !== undefined && changes.newVerified !== undefined) {
+                              parts.push(changes.newVerified ? "verifiziert" : "Verifizierung entfernt");
+                            }
+                          } else if (log.action === "create" && changes.level !== undefined) {
+                            parts.push(`mit Level ${changes.level}`);
+                          }
+                          
+                          return parts.join(" ");
+                        };
+                        
+                        return (
+                          <div
+                            key={log.id}
+                            className="p-4 rounded-lg border"
+                            data-testid={`audit-log-entry-${log.id}`}
+                          >
+                            <div className="flex items-start justify-between">
+                              <div className="flex items-start gap-3">
+                                <div className={`p-2 rounded-md ${getActionColor(log.action)}`}>
+                                  {getActionIcon(log.action)}
+                                </div>
+                                <div>
+                                  <div className="flex items-center gap-2">
+                                    <p className="font-medium">{getTypeLabel(log.targetType)}</p>
+                                    <Badge 
+                                      variant="outline" 
+                                      className={`text-[10px] ${
+                                        log.action === "create" ? "border-green-500/50 text-green-600" :
+                                        log.action === "update" ? "border-blue-500/50 text-blue-600" :
+                                        log.action === "delete" ? "border-red-500/50 text-red-600" :
+                                        ""
+                                      }`}
+                                    >
+                                      {getActionLabel(log.action)}
+                                    </Badge>
+                                  </div>
+                                  <p className="text-sm text-muted-foreground mt-1">
+                                    {formatChanges()}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="text-right">
+                                <p className="text-xs text-muted-foreground">
+                                  {new Date(log.timestamp).toLocaleDateString("de-DE", {
+                                    day: "2-digit",
+                                    month: "2-digit",
+                                    year: "numeric",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })}
+                                </p>
+                                {log.userId && (
+                                  <Badge variant="outline" className="text-[10px] mt-1">
+                                    {log.userId}
+                                  </Badge>
+                                )}
                               </div>
                             </div>
                           </div>
