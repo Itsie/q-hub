@@ -749,6 +749,258 @@ Antworte strukturiert auf Deutsch.`;
     }
   });
 
+  app.post("/api/ai/match-candidates", async (req, res) => {
+    try {
+      const { projectId, description } = req.body;
+      
+      if (!projectId && !description) {
+        return res.status(400).json({ error: "projectId oder description ist erforderlich" });
+      }
+
+      let projectDescription = description || "";
+      let projectTitle = "Projekt";
+
+      if (projectId) {
+        const projects = await storage.getOpenProjects();
+        const project = projects.find(p => p.id === projectId);
+        if (!project) {
+          return res.status(404).json({ error: "Projekt nicht gefunden" });
+        }
+        projectTitle = project.title;
+        projectDescription = `${project.title}: ${project.description}${project.requiredSkills ? `\n\nGesuchte Skills: ${project.requiredSkills}` : ""}`;
+      }
+
+      if (!projectDescription.trim()) {
+        return res.status(400).json({ error: "Projektbeschreibung ist leer" });
+      }
+
+      const [employees, allSkills, allTrainings, skillLevels] = await Promise.all([
+        storage.getEmployees(),
+        storage.getSkills(),
+        storage.getTrainings(),
+        storage.getAllSkillLevels()
+      ]);
+
+      const employeeData = await Promise.all(employees.map(async emp => {
+        const [skills, trainings] = await Promise.all([
+          storage.getEmployeeSkills(emp.id),
+          storage.getEmployeeTrainings(emp.id)
+        ]);
+        
+        return {
+          id: emp.id,
+          name: `${emp.firstName} ${emp.lastName}`,
+          personnelNumber: emp.personnelNumber,
+          department: emp.department,
+          position: emp.position,
+          skills: skills.map(es => {
+            const skill = allSkills.find(s => s.id === es.skillId);
+            const levelName = skillLevels.find(sl => sl.skillId === es.skillId && sl.level === es.level)?.name;
+            return {
+              name: skill?.name,
+              category: skill?.category,
+              level: es.level,
+              levelName: levelName || `Level ${es.level}`,
+              isVerified: es.isVerified
+            };
+          }),
+          trainings: trainings.filter(et => et.status === "completed").map(et => ({
+            name: allTrainings.find(t => t.id === et.trainingId)?.name,
+            completedAt: et.completedAt
+          }))
+        };
+      }));
+
+      const matchPrompt = `Du bist ein HR-Experte für Talent-Matching. Analysiere die folgende Projektbeschreibung und finde die 3 besten Kandidaten aus der Mitarbeiterliste.
+
+PROJEKTBESCHREIBUNG:
+${projectDescription}
+
+VERFÜGBARE MITARBEITER:
+${JSON.stringify(employeeData, null, 2)}
+
+Bitte antworte im folgenden JSON-Format:
+{
+  "candidates": [
+    {
+      "employeeId": "id des Mitarbeiters",
+      "employeeName": "Name des Mitarbeiters",
+      "matchScore": 85,
+      "matchingSkills": ["Skill 1", "Skill 2"],
+      "missingSkills": ["Fehlender Skill"],
+      "reasoning": "Ausführliche Begründung warum dieser Kandidat gut passt"
+    }
+  ],
+  "summary": "Zusammenfassung der Matching-Ergebnisse"
+}
+
+Bewerte jeden Kandidaten mit einem Match-Score von 0-100 basierend auf:
+- Übereinstimmung der vorhandenen Skills mit den Projektanforderungen
+- Skill-Level (höhere Level = bessere Bewertung)
+- Verifizierte vs. selbst-eingetragene Skills
+- Relevante Unterweisungen
+- Fehlende aber wichtige Qualifikationen
+
+Sortiere die Kandidaten nach Match-Score absteigend. Antworte NUR mit dem JSON, keine zusätzlichen Erklärungen.`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-5",
+        messages: [
+          { role: "system", content: "Du bist ein präziser HR-Matching-Algorithmus. Antworte ausschließlich mit validem JSON." },
+          { role: "user", content: matchPrompt }
+        ],
+        max_completion_tokens: 2000,
+      });
+
+      const content = response.choices[0]?.message?.content;
+      if (!content) {
+        return res.status(500).json({ error: "Keine Antwort von der KI erhalten" });
+      }
+
+      let matchResult;
+      try {
+        const jsonMatch = content.match(/\{[\s\S]*\}/);
+        matchResult = JSON.parse(jsonMatch ? jsonMatch[0] : content);
+      } catch (parseError) {
+        console.error("JSON Parse Error:", parseError, "Content:", content);
+        return res.status(500).json({ error: "KI-Antwort konnte nicht verarbeitet werden" });
+      }
+
+      res.json({ 
+        projectTitle,
+        projectDescription,
+        ...matchResult 
+      });
+    } catch (error: any) {
+      console.error("AI Match Candidates Error:", error);
+      res.status(500).json({ error: "Fehler beim Kandidaten-Matching: " + (error.message || "Unbekannter Fehler") });
+    }
+  });
+
+  app.post("/api/ai/match-projects-for-employee", async (req, res) => {
+    try {
+      const { employeeId } = req.body;
+      
+      if (!employeeId) {
+        return res.status(400).json({ error: "employeeId ist erforderlich" });
+      }
+
+      const employee = await storage.getEmployee(employeeId);
+      if (!employee) {
+        return res.status(404).json({ error: "Mitarbeiter nicht gefunden" });
+      }
+
+      const [employeeSkills, employeeTrainings, allSkills, allTrainings, skillLevels, openProjects] = await Promise.all([
+        storage.getEmployeeSkills(employeeId),
+        storage.getEmployeeTrainings(employeeId),
+        storage.getSkills(),
+        storage.getTrainings(),
+        storage.getAllSkillLevels(),
+        storage.getOpenProjects()
+      ]);
+
+      const employeeProfile = {
+        id: employee.id,
+        name: `${employee.firstName} ${employee.lastName}`,
+        personnelNumber: employee.personnelNumber,
+        department: employee.department,
+        position: employee.position,
+        skills: employeeSkills.map(es => {
+          const skill = allSkills.find(s => s.id === es.skillId);
+          const levelName = skillLevels.find(sl => sl.skillId === es.skillId && sl.level === es.level)?.name;
+          return {
+            name: skill?.name,
+            category: skill?.category,
+            level: es.level,
+            levelName: levelName || `Level ${es.level}`,
+            isVerified: es.isVerified
+          };
+        }),
+        trainings: employeeTrainings.filter(et => et.status === "completed").map(et => ({
+          name: allTrainings.find(t => t.id === et.trainingId)?.name
+        }))
+      };
+      
+      if (openProjects.length === 0) {
+        return res.json({
+          employeeName: `${employee.firstName} ${employee.lastName}`,
+          employeeId: employee.id,
+          projects: [],
+          summary: "Aktuell sind keine offenen Projekte im Talent-Marktplatz verfügbar."
+        });
+      }
+
+      const projectsData = openProjects.map(p => ({
+        id: p.id,
+        title: p.title,
+        description: p.description,
+        requiredSkills: p.requiredSkills
+      }));
+
+      const matchPrompt = `Du bist ein Karriereberater. Analysiere das Profil des Mitarbeiters und finde die am besten passenden Projekte.
+
+MITARBEITER-PROFIL:
+${JSON.stringify(employeeProfile, null, 2)}
+
+OFFENE PROJEKTE:
+${JSON.stringify(projectsData, null, 2)}
+
+Bitte antworte im folgenden JSON-Format:
+{
+  "projects": [
+    {
+      "projectId": "id des Projekts",
+      "projectTitle": "Titel des Projekts",
+      "matchScore": 85,
+      "matchingSkills": ["Skill 1", "Skill 2"],
+      "developmentOpportunities": ["Mögliche Lernchance"],
+      "reasoning": "Begründung warum dieses Projekt zum Mitarbeiter passt"
+    }
+  ],
+  "summary": "Karriere-Empfehlung für den Mitarbeiter"
+}
+
+Bewerte jedes Projekt mit einem Match-Score von 0-100 basierend auf:
+- Wie gut die Skills des Mitarbeiters zu den Projektanforderungen passen
+- Entwicklungsmöglichkeiten für den Mitarbeiter
+- Ob das Projekt zu seiner aktuellen Position/Abteilung passt
+
+Sortiere die Projekte nach Match-Score absteigend. Antworte NUR mit dem JSON, keine zusätzlichen Erklärungen.`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-5",
+        messages: [
+          { role: "system", content: "Du bist ein präziser Karriere-Matching-Algorithmus. Antworte ausschließlich mit validem JSON." },
+          { role: "user", content: matchPrompt }
+        ],
+        max_completion_tokens: 2000,
+      });
+
+      const content = response.choices[0]?.message?.content;
+      if (!content) {
+        return res.status(500).json({ error: "Keine Antwort von der KI erhalten" });
+      }
+
+      let matchResult;
+      try {
+        const jsonMatch = content.match(/\{[\s\S]*\}/);
+        matchResult = JSON.parse(jsonMatch ? jsonMatch[0] : content);
+      } catch (parseError) {
+        console.error("JSON Parse Error:", parseError, "Content:", content);
+        return res.status(500).json({ error: "KI-Antwort konnte nicht verarbeitet werden" });
+      }
+
+      res.json({ 
+        employeeName: `${employee.firstName} ${employee.lastName}`,
+        employeeId: employee.id,
+        ...matchResult 
+      });
+    } catch (error: any) {
+      console.error("AI Match Projects Error:", error);
+      res.status(500).json({ error: "Fehler beim Projekt-Matching: " + (error.message || "Unbekannter Fehler") });
+    }
+  });
+
   // Einschränkungen (Restrictions) - nur für HR/Manager
   app.get("/api/restrictions", async (_req, res) => {
     const restrictionList = await storage.getRestrictions();
