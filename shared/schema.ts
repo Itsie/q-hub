@@ -212,3 +212,41 @@ export const auditLogs = pgTable("audit_logs", {
 export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({ id: true, timestamp: true });
 export type InsertAuditLog = z.infer<typeof insertAuditLogSchema>;
 export type AuditLog = typeof auditLogs.$inferSelect;
+
+export interface SkillRiskEmployee {
+  id: string;
+  firstName: string;
+  lastName: string;
+  personnelNumber: string;
+  level: number;
+  isVerified: boolean;
+}
+
+export interface SuccessorCandidate {
+  id: string;
+  firstName: string;
+  lastName: string;
+  personnelNumber: string;
+  currentLevel: number;
+  gapToMastery: number;
+}
+
+export interface SkillRisk {
+  skillId: string;
+  skillName: string;
+  skillCategory: string;
+  costCenterId: string;
+  costCenterName: string;
+  currentHolders: SkillRiskEmployee[];
+  holderCount: number;
+  riskLevel: "critical" | "warning" | "safe";
+  successorCandidates: SuccessorCandidate[];
+  recommendation: string;
+}
+
+export interface RiskAnalysisResult {
+  totalRisks: number;
+  criticalRisks: number;
+  warningRisks: number;
+  risks: SkillRisk[];
+}

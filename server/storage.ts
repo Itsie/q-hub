@@ -15,6 +15,7 @@ import {
   type SkillLevel, type InsertSkillLevel,
   type SkillHistory, type InsertSkillHistory,
   type AuditLog, type InsertAuditLog,
+  type RiskAnalysisResult, type SkillRisk, type SkillRiskEmployee, type SuccessorCandidate,
   users,
   costCenters,
   restrictions,
@@ -118,6 +119,8 @@ export interface IStorage {
   createEmployeeRestriction(employeeRestriction: InsertEmployeeRestriction): Promise<EmployeeRestriction>;
   updateEmployeeRestriction(id: string, employeeRestriction: Partial<InsertEmployeeRestriction>): Promise<EmployeeRestriction | undefined>;
   deleteEmployeeRestriction(id: string): Promise<boolean>;
+
+  getRiskAnalysis(costCenterId?: string): Promise<RiskAnalysisResult>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -446,6 +449,117 @@ export class DatabaseStorage implements IStorage {
   async deleteEmployeeRestriction(id: string): Promise<boolean> {
     const result = await db.delete(employeeRestrictions).where(eq(employeeRestrictions.id, id)).returning();
     return result.length > 0;
+  }
+
+  async getRiskAnalysis(costCenterId?: string): Promise<RiskAnalysisResult> {
+    const allEmployees = await db.select().from(employees).where(eq(employees.isActive, true));
+    const allSkills = await db.select().from(skills).where(eq(skills.isActive, true));
+    const allCostCenters = await db.select().from(costCenters);
+    const allEmployeeSkills = await db.select().from(employeeSkills);
+
+    const filteredEmployees = costCenterId 
+      ? allEmployees.filter(e => e.costCenterId === costCenterId)
+      : allEmployees;
+
+    const relevantCostCenterIds = costCenterId 
+      ? [costCenterId]
+      : [...new Set(allEmployees.filter(e => e.costCenterId).map(e => e.costCenterId!))];
+
+    const risks: SkillRisk[] = [];
+    const MASTERY_THRESHOLD = 3;
+
+    for (const ccId of relevantCostCenterIds) {
+      const costCenter = allCostCenters.find(cc => cc.id === ccId);
+      if (!costCenter) continue;
+
+      const employeesInCC = filteredEmployees.filter(e => e.costCenterId === ccId);
+      const employeeIdsInCC = new Set(employeesInCC.map(e => e.id));
+
+      for (const skill of allSkills) {
+        const skillHolders = allEmployeeSkills.filter(es => 
+          employeeIdsInCC.has(es.employeeId) && 
+          es.skillId === skill.id && 
+          es.level >= MASTERY_THRESHOLD
+        );
+
+        if (skillHolders.length < 2) {
+          const currentHolders: SkillRiskEmployee[] = skillHolders.map(sh => {
+            const emp = employeesInCC.find(e => e.id === sh.employeeId)!;
+            return {
+              id: emp.id,
+              firstName: emp.firstName,
+              lastName: emp.lastName,
+              personnelNumber: emp.personnelNumber,
+              level: sh.level,
+              isVerified: sh.isVerified
+            };
+          });
+
+          const successorCandidates: SuccessorCandidate[] = allEmployeeSkills
+            .filter(es => 
+              employeeIdsInCC.has(es.employeeId) && 
+              es.skillId === skill.id && 
+              es.level >= 2 && 
+              es.level < MASTERY_THRESHOLD &&
+              !skillHolders.some(sh => sh.employeeId === es.employeeId)
+            )
+            .map(es => {
+              const emp = employeesInCC.find(e => e.id === es.employeeId)!;
+              return {
+                id: emp.id,
+                firstName: emp.firstName,
+                lastName: emp.lastName,
+                personnelNumber: emp.personnelNumber,
+                currentLevel: es.level,
+                gapToMastery: MASTERY_THRESHOLD - es.level
+              };
+            });
+
+          const riskLevel = skillHolders.length === 0 ? "critical" : skillHolders.length === 1 ? "warning" : "safe";
+          
+          let recommendation = "";
+          if (skillHolders.length === 0) {
+            recommendation = `Kritisch: Kein Mitarbeiter in ${costCenter.name} beherrscht "${skill.name}" auf Expertenniveau.`;
+          } else if (skillHolders.length === 1) {
+            recommendation = `Achtung: In ${costCenter.name} hängt der Skill "${skill.name}" nur an ${currentHolders[0].firstName} ${currentHolders[0].lastName}!`;
+          }
+
+          if (successorCandidates.length > 0) {
+            recommendation += ` ${successorCandidates.length} potenzielle Nachfolger gefunden.`;
+          } else if (skillHolders.length < 2) {
+            recommendation += " Keine Nachfolger mit Grundkenntnissen vorhanden.";
+          }
+
+          if (riskLevel !== "safe") {
+            risks.push({
+              skillId: skill.id,
+              skillName: skill.name,
+              skillCategory: skill.category,
+              costCenterId: ccId,
+              costCenterName: costCenter.name,
+              currentHolders,
+              holderCount: skillHolders.length,
+              riskLevel,
+              successorCandidates,
+              recommendation
+            });
+          }
+        }
+      }
+    }
+
+    risks.sort((a, b) => {
+      if (a.riskLevel === "critical" && b.riskLevel !== "critical") return -1;
+      if (b.riskLevel === "critical" && a.riskLevel !== "critical") return 1;
+      return a.costCenterName.localeCompare(b.costCenterName);
+    });
+
+    return {
+      totalRisks: risks.length,
+      criticalRisks: risks.filter(r => r.riskLevel === "critical").length,
+      warningRisks: risks.filter(r => r.riskLevel === "warning").length,
+      risks
+    };
   }
 }
 
@@ -1364,6 +1478,117 @@ export class MemStorage implements IStorage {
 
   async deleteEmployeeRestriction(id: string): Promise<boolean> {
     return this.employeeRestrictionRecords.delete(id);
+  }
+
+  async getRiskAnalysis(costCenterId?: string): Promise<RiskAnalysisResult> {
+    const allEmployees = Array.from(this.employees.values()).filter(e => e.isActive);
+    const allSkills = Array.from(this.skills.values()).filter(s => s.isActive);
+    const allCostCenters = Array.from(this.costCenters.values());
+    const allEmployeeSkills = Array.from(this.employeeSkills.values());
+
+    const filteredEmployees = costCenterId 
+      ? allEmployees.filter(e => e.costCenterId === costCenterId)
+      : allEmployees;
+
+    const relevantCostCenterIds = costCenterId 
+      ? [costCenterId]
+      : [...new Set(allEmployees.filter(e => e.costCenterId).map(e => e.costCenterId!))];
+
+    const risks: SkillRisk[] = [];
+    const MASTERY_THRESHOLD = 3;
+
+    for (const ccId of relevantCostCenterIds) {
+      const costCenter = allCostCenters.find(cc => cc.id === ccId);
+      if (!costCenter) continue;
+
+      const employeesInCC = filteredEmployees.filter(e => e.costCenterId === ccId);
+      const employeeIdsInCC = new Set(employeesInCC.map(e => e.id));
+
+      for (const skill of allSkills) {
+        const skillHolders = allEmployeeSkills.filter(es => 
+          employeeIdsInCC.has(es.employeeId) && 
+          es.skillId === skill.id && 
+          es.level >= MASTERY_THRESHOLD
+        );
+
+        if (skillHolders.length < 2) {
+          const currentHolders: SkillRiskEmployee[] = skillHolders.map(sh => {
+            const emp = employeesInCC.find(e => e.id === sh.employeeId)!;
+            return {
+              id: emp.id,
+              firstName: emp.firstName,
+              lastName: emp.lastName,
+              personnelNumber: emp.personnelNumber,
+              level: sh.level,
+              isVerified: sh.isVerified
+            };
+          });
+
+          const successorCandidates: SuccessorCandidate[] = allEmployeeSkills
+            .filter(es => 
+              employeeIdsInCC.has(es.employeeId) && 
+              es.skillId === skill.id && 
+              es.level >= 2 && 
+              es.level < MASTERY_THRESHOLD &&
+              !skillHolders.some(sh => sh.employeeId === es.employeeId)
+            )
+            .map(es => {
+              const emp = employeesInCC.find(e => e.id === es.employeeId)!;
+              return {
+                id: emp.id,
+                firstName: emp.firstName,
+                lastName: emp.lastName,
+                personnelNumber: emp.personnelNumber,
+                currentLevel: es.level,
+                gapToMastery: MASTERY_THRESHOLD - es.level
+              };
+            });
+
+          const riskLevel = skillHolders.length === 0 ? "critical" : skillHolders.length === 1 ? "warning" : "safe";
+          
+          let recommendation = "";
+          if (skillHolders.length === 0) {
+            recommendation = `Kritisch: Kein Mitarbeiter in ${costCenter.name} beherrscht "${skill.name}" auf Expertenniveau.`;
+          } else if (skillHolders.length === 1) {
+            recommendation = `Achtung: In ${costCenter.name} hängt der Skill "${skill.name}" nur an ${currentHolders[0].firstName} ${currentHolders[0].lastName}!`;
+          }
+
+          if (successorCandidates.length > 0) {
+            recommendation += ` ${successorCandidates.length} potenzielle Nachfolger gefunden.`;
+          } else if (skillHolders.length < 2) {
+            recommendation += " Keine Nachfolger mit Grundkenntnissen vorhanden.";
+          }
+
+          if (riskLevel !== "safe") {
+            risks.push({
+              skillId: skill.id,
+              skillName: skill.name,
+              skillCategory: skill.category,
+              costCenterId: ccId,
+              costCenterName: costCenter.name,
+              currentHolders,
+              holderCount: skillHolders.length,
+              riskLevel,
+              successorCandidates,
+              recommendation
+            });
+          }
+        }
+      }
+    }
+
+    risks.sort((a, b) => {
+      if (a.riskLevel === "critical" && b.riskLevel !== "critical") return -1;
+      if (b.riskLevel === "critical" && a.riskLevel !== "critical") return 1;
+      return a.costCenterName.localeCompare(b.costCenterName);
+    });
+
+    return {
+      totalRisks: risks.length,
+      criticalRisks: risks.filter(r => r.riskLevel === "critical").length,
+      warningRisks: risks.filter(r => r.riskLevel === "warning").length,
+      risks
+    };
   }
 }
 
