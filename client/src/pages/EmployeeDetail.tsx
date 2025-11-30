@@ -191,14 +191,14 @@ export default function EmployeeDetail() {
     enabled: !!employeeId,
   });
 
-  const employee = employees.find(e => e.id === employeeId);
-
   const addSkillMutation = useMutation({
     mutationFn: async (data: { skillId: string; level: number }) => {
       return apiRequest("POST", `/api/employees/${employeeId}/skills`, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/employees", employeeId, "skill-history"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/employees", employeeId, "audit-logs"] });
       setIsAddSkillOpen(false);
       setNewSkillId("");
       setNewSkillLevel(1);
@@ -215,6 +215,8 @@ export default function EmployeeDetail() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/employees", employeeId, "skill-history"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/employees", employeeId, "audit-logs"] });
       setIsEditSkillOpen(false);
       setEditingSkill(null);
       toast({ title: "Qualifikation aktualisiert" });
@@ -230,6 +232,8 @@ export default function EmployeeDetail() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/employees", employeeId, "skill-history"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/employees", employeeId, "audit-logs"] });
       toast({ title: "Qualifikation entfernt" });
     },
     onError: () => {
@@ -243,6 +247,7 @@ export default function EmployeeDetail() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/employees", employeeId, "audit-logs"] });
       setIsAddTrainingOpen(false);
       setNewTrainingId("");
       setNewTrainingDate("");
@@ -259,6 +264,7 @@ export default function EmployeeDetail() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/employees", employeeId, "audit-logs"] });
       toast({ title: "Unterweisung entfernt" });
     },
     onError: () => {
@@ -299,6 +305,35 @@ export default function EmployeeDetail() {
     setEditSkillLevel(skill.level);
     setIsEditSkillOpen(true);
   };
+
+  const employee = employees.find(e => e.id === employeeId);
+
+  const effectiveRadarProfileId = selectedRadarProfileId || employee?.jobProfiles[0]?.jobProfileId || null;
+  const selectedRadarProfile = effectiveRadarProfileId 
+    ? jobProfiles.find(jp => jp.id === effectiveRadarProfileId) 
+    : null;
+
+  const radarChartData = useMemo(() => {
+    if (!employee || !selectedRadarProfile?.skillRequirements || selectedRadarProfile.skillRequirements.length === 0) {
+      return [];
+    }
+
+    return selectedRadarProfile.skillRequirements.map(req => {
+      const skill = skills.find(s => s.id === req.skillId);
+      const employeeSkill = employee.skills.find(es => es.skillId === req.skillId);
+      const skillName = skill?.name || req.skillName || "Unbekannt";
+      const shortName = skillName.length > 15 ? skillName.substring(0, 12) + "..." : skillName;
+      
+      return {
+        skill: shortName,
+        fullName: skillName,
+        istLevel: employeeSkill?.level || 0,
+        sollLevel: req.requiredLevel,
+        maxLevel: skill?.maxLevel || 5,
+        gap: req.requiredLevel - (employeeSkill?.level || 0),
+      };
+    });
+  }, [selectedRadarProfile, employee, skills]);
 
   if (!employee) {
     return (
@@ -412,33 +447,6 @@ export default function EmployeeDetail() {
   };
 
   const statusCounts = getStatusCounts();
-
-  const effectiveRadarProfileId = selectedRadarProfileId || employee.jobProfiles[0]?.jobProfileId || null;
-  const selectedRadarProfile = effectiveRadarProfileId 
-    ? jobProfiles.find(jp => jp.id === effectiveRadarProfileId) 
-    : null;
-
-  const radarChartData = useMemo(() => {
-    if (!selectedRadarProfile?.skillRequirements || selectedRadarProfile.skillRequirements.length === 0) {
-      return [];
-    }
-
-    return selectedRadarProfile.skillRequirements.map(req => {
-      const skill = skills.find(s => s.id === req.skillId);
-      const employeeSkill = employee.skills.find(es => es.skillId === req.skillId);
-      const skillName = skill?.name || req.skillName || "Unbekannt";
-      const shortName = skillName.length > 15 ? skillName.substring(0, 12) + "..." : skillName;
-      
-      return {
-        skill: shortName,
-        fullName: skillName,
-        istLevel: employeeSkill?.level || 0,
-        sollLevel: req.requiredLevel,
-        maxLevel: skill?.maxLevel || 5,
-        gap: req.requiredLevel - (employeeSkill?.level || 0),
-      };
-    });
-  }, [selectedRadarProfile, employee.skills, skills]);
 
   const hasSkillGaps = radarChartData.some(d => d.gap > 0);
 
