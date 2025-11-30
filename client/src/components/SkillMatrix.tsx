@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useMemo } from "react";
+import { useState, useRef, useCallback, useMemo, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -184,10 +184,27 @@ export function SkillMatrix({
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [updatingCells, setUpdatingCells] = useState<Set<string>>(new Set());
+  const [matrixHeight, setMatrixHeight] = useState(500);
 
   const parentRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const employeeColumnRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const updateHeight = () => {
+      if (cardRef.current) {
+        const rect = cardRef.current.getBoundingClientRect();
+        const headerHeight = 130;
+        const availableHeight = window.innerHeight - rect.top - headerHeight;
+        setMatrixHeight(Math.max(300, Math.min(availableHeight, window.innerHeight - 200)));
+      }
+    };
+
+    updateHeight();
+    window.addEventListener("resize", updateHeight);
+    return () => window.removeEventListener("resize", updateHeight);
+  }, []);
 
   const filteredEmployees = useMemo(() => 
     employees.filter(
@@ -281,7 +298,7 @@ export function SkillMatrix({
   const totalHeight = filteredEmployees.length * ROW_HEIGHT;
 
   return (
-    <Card data-testid="skill-matrix">
+    <Card data-testid="skill-matrix" ref={cardRef}>
       <CardHeader className="pb-3">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -375,7 +392,7 @@ export function SkillMatrix({
             <div 
               ref={employeeColumnRef}
               className="flex-shrink-0 overflow-hidden bg-card border-r"
-              style={{ width: EMPLOYEE_COLUMN_WIDTH, maxHeight: 500 }}
+              style={{ width: EMPLOYEE_COLUMN_WIDTH, maxHeight: matrixHeight }}
             >
               <div
                 style={{
@@ -420,7 +437,7 @@ export function SkillMatrix({
             <div
               ref={parentRef}
               className="flex-1 overflow-auto"
-              style={{ maxHeight: 500 }}
+              style={{ maxHeight: matrixHeight }}
               onScroll={handleScroll}
             >
               <div
