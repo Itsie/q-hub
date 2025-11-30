@@ -274,20 +274,51 @@ export async function registerRoutes(
   });
 
   app.post("/api/employees/:id/skills", async (req, res) => {
+    const employeeId = req.params.id;
     const employeeSkill = await storage.createEmployeeSkill({
-      employeeId: req.params.id,
+      employeeId,
       ...req.body
     });
+    
+    const skill = await storage.getSkill(req.body.skillId);
+    await storage.createAuditLog({
+      userId: req.body.changedBy || null,
+      targetId: employeeId,
+      targetType: "employee_skill",
+      action: "create",
+      changes: JSON.stringify({
+        skillId: req.body.skillId,
+        skillName: skill?.name || "Unbekannt",
+        level: req.body.level
+      })
+    });
+    
     res.status(201).json(employeeSkill);
   });
 
   app.delete("/api/employees/:employeeId/skills/:employeeSkillId", async (req, res) => {
-    const skills = await storage.getEmployeeSkills(req.params.employeeId);
+    const employeeId = req.params.employeeId;
+    const skills = await storage.getEmployeeSkills(employeeId);
     const skill = skills.find(s => s.id === req.params.employeeSkillId);
     if (!skill) {
       return res.status(404).json({ error: "Skill-Zuweisung nicht gefunden" });
     }
+    
+    const skillInfo = await storage.getSkill(skill.skillId);
     await storage.deleteEmployeeSkill(skill.id);
+    
+    await storage.createAuditLog({
+      userId: null,
+      targetId: employeeId,
+      targetType: "employee_skill",
+      action: "delete",
+      changes: JSON.stringify({
+        skillId: skill.skillId,
+        skillName: skillInfo?.name || "Unbekannt",
+        level: skill.level
+      })
+    });
+    
     res.status(204).send();
   });
 
@@ -301,7 +332,9 @@ export async function registerRoutes(
     }
     
     const previousLevel = skill.level;
+    const previousVerified = skill.isVerified;
     const newLevel = req.body.level;
+    const newVerified = req.body.isVerified;
     
     const updated = await storage.updateEmployeeSkill(skill.id, req.body);
     if (!updated) {
@@ -320,10 +353,34 @@ export async function registerRoutes(
       });
     }
     
+    const skillInfo = await storage.getSkill(skill.skillId);
+    const changes: Record<string, unknown> = {
+      skillId: skill.skillId,
+      skillName: skillInfo?.name || "Unbekannt",
+    };
+    
+    if (newLevel !== undefined && newLevel !== previousLevel) {
+      changes.previousLevel = previousLevel;
+      changes.newLevel = newLevel;
+    }
+    if (newVerified !== undefined && newVerified !== previousVerified) {
+      changes.previousVerified = previousVerified;
+      changes.newVerified = newVerified;
+    }
+    
+    await storage.createAuditLog({
+      userId: req.body.changedBy || null,
+      targetId: employeeId,
+      targetType: "employee_skill",
+      action: "update",
+      changes: JSON.stringify(changes)
+    });
+    
     res.json(updated);
   });
 
   app.post("/api/employees/:id/trainings", async (req, res) => {
+    const employeeId = req.params.id;
     const { trainingId, completedAt } = req.body;
     
     if (!trainingId) {
@@ -362,12 +419,27 @@ export async function registerRoutes(
     }
     
     const employeeTraining = await storage.createEmployeeTraining({
-      employeeId: req.params.id,
+      employeeId,
       trainingId,
       completedAt: completedAt || null,
       expiresAt,
       status
     });
+    
+    await storage.createAuditLog({
+      userId: null,
+      targetId: employeeId,
+      targetType: "employee_training",
+      action: "create",
+      changes: JSON.stringify({
+        trainingId,
+        trainingName: training.name,
+        completedAt,
+        expiresAt,
+        status
+      })
+    });
+    
     res.status(201).json(employeeTraining);
   });
 
@@ -559,6 +631,12 @@ export async function registerRoutes(
     const deleted = await storage.deleteCostCenter(req.params.id);
     if (!deleted) return res.status(404).json({ error: "Kostenstelle nicht gefunden" });
     res.status(204).send();
+  });
+
+  app.get("/api/employees/:id/audit-logs", async (req, res) => {
+    const employeeId = req.params.id;
+    const auditLogs = await storage.getAuditLogsForEmployee(employeeId);
+    res.json(auditLogs);
   });
 
   app.post("/api/ai/chat", async (req, res) => {
