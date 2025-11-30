@@ -12,6 +12,7 @@ import {
   type EmployeeTraining, type InsertEmployeeTraining,
   type SkillLevel, type InsertSkillLevel,
   type SkillHistory, type InsertSkillHistory,
+  type AuditLog, type InsertAuditLog,
   users,
   costCenters,
   skills,
@@ -25,6 +26,7 @@ import {
   employeeTrainings,
   skillLevels,
   skillHistory,
+  auditLogs,
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
@@ -97,6 +99,10 @@ export interface IStorage {
   getSkillHistory(employeeId: string): Promise<SkillHistory[]>;
   getSkillHistoryForSkill(employeeId: string, skillId: string): Promise<SkillHistory[]>;
   createSkillHistory(history: InsertSkillHistory): Promise<SkillHistory>;
+
+  getAuditLogs(targetId: string, targetType?: string): Promise<AuditLog[]>;
+  getAuditLogsForEmployee(employeeId: string): Promise<AuditLog[]>;
+  createAuditLog(log: InsertAuditLog): Promise<AuditLog>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -361,6 +367,28 @@ export class DatabaseStorage implements IStorage {
     const result = await db.insert(skillHistory).values(history).returning();
     return result[0];
   }
+
+  async getAuditLogs(targetId: string, targetType?: string): Promise<AuditLog[]> {
+    if (targetType) {
+      return db.select().from(auditLogs)
+        .where(and(eq(auditLogs.targetId, targetId), eq(auditLogs.targetType, targetType)))
+        .orderBy(desc(auditLogs.timestamp));
+    }
+    return db.select().from(auditLogs)
+      .where(eq(auditLogs.targetId, targetId))
+      .orderBy(desc(auditLogs.timestamp));
+  }
+
+  async getAuditLogsForEmployee(employeeId: string): Promise<AuditLog[]> {
+    return db.select().from(auditLogs)
+      .where(eq(auditLogs.targetId, employeeId))
+      .orderBy(desc(auditLogs.timestamp));
+  }
+
+  async createAuditLog(log: InsertAuditLog): Promise<AuditLog> {
+    const result = await db.insert(auditLogs).values(log).returning();
+    return result[0];
+  }
 }
 
 export class MemStorage implements IStorage {
@@ -377,6 +405,7 @@ export class MemStorage implements IStorage {
   private employeeTrainings: Map<string, EmployeeTraining>;
   private skillLevels: Map<string, SkillLevel>;
   private skillHistoryRecords: Map<string, SkillHistory>;
+  private auditLogRecords: Map<string, AuditLog>;
 
   constructor() {
     this.users = new Map();
@@ -392,6 +421,7 @@ export class MemStorage implements IStorage {
     this.employeeTrainings = new Map();
     this.skillLevels = new Map();
     this.skillHistoryRecords = new Map();
+    this.auditLogRecords = new Map();
     
     this.seedData();
   }
@@ -1156,6 +1186,33 @@ export class MemStorage implements IStorage {
     };
     this.skillHistoryRecords.set(id, h);
     return h;
+  }
+
+  async getAuditLogs(targetId: string, targetType?: string): Promise<AuditLog[]> {
+    return Array.from(this.auditLogRecords.values())
+      .filter(log => log.targetId === targetId && (!targetType || log.targetType === targetType))
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+  }
+
+  async getAuditLogsForEmployee(employeeId: string): Promise<AuditLog[]> {
+    return Array.from(this.auditLogRecords.values())
+      .filter(log => log.targetId === employeeId)
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+  }
+
+  async createAuditLog(log: InsertAuditLog): Promise<AuditLog> {
+    const id = randomUUID();
+    const auditLog: AuditLog = {
+      id,
+      userId: log.userId ?? null,
+      targetId: log.targetId,
+      targetType: log.targetType,
+      action: log.action,
+      changes: log.changes ?? null,
+      timestamp: new Date(),
+    };
+    this.auditLogRecords.set(id, auditLog);
+    return auditLog;
   }
 }
 

@@ -168,3 +168,17 @@ export const skillHistory = pgTable("skill_history", {
 export const insertSkillHistorySchema = createInsertSchema(skillHistory).omit({ id: true, changedAt: true });
 export type InsertSkillHistory = z.infer<typeof insertSkillHistorySchema>;
 export type SkillHistory = typeof skillHistory.$inferSelect;
+
+export const auditLogs = pgTable("audit_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id"),
+  targetId: varchar("target_id").notNull(),
+  targetType: text("target_type").notNull(),
+  action: text("action").notNull(),
+  changes: text("changes"),
+  timestamp: timestamp("timestamp").notNull().defaultNow(),
+});
+
+export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({ id: true, timestamp: true });
+export type InsertAuditLog = z.infer<typeof insertAuditLogSchema>;
+export type AuditLog = typeof auditLogs.$inferSelect;
