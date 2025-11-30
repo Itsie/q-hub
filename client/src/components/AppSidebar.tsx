@@ -25,6 +25,7 @@ import {
   Bot,
   ClipboardList,
   AlertTriangle,
+  CheckSquare,
 } from "lucide-react";
 import { QHubLogo } from "./QHubLogo";
 
@@ -78,6 +79,11 @@ const assignNavItems = [
 ];
 
 const monitorNavItems = [
+  {
+    title: "Genehmigungen",
+    url: "/approvals",
+    icon: CheckSquare,
+  },
   {
     title: "Qualifikations-Matrix",
     url: "/matrix/skills",

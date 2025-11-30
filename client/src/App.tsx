@@ -21,6 +21,7 @@ import SkillMatrixPage from "@/pages/SkillMatrixPage";
 import TrainingMatrixPage from "@/pages/TrainingMatrixPage";
 import BulkAssignment from "@/pages/BulkAssignment";
 import AIAssistant from "@/pages/AIAssistant";
+import ApprovalsPage from "@/pages/ApprovalsPage";
 import CostCenters from "@/pages/CostCenters";
 import Settings from "@/pages/Settings";
 import Help from "@/pages/Help";
@@ -40,6 +41,7 @@ function Router() {
       <Route path="/matrix/trainings" component={TrainingMatrixPage} />
       <Route path="/bulk-assign" component={BulkAssignment} />
       <Route path="/ai-assistant" component={AIAssistant} />
+      <Route path="/approvals" component={ApprovalsPage} />
       <Route path="/cost-centers" component={CostCenters} />
       <Route path="/settings" component={Settings} />
       <Route path="/help" component={Help} />
