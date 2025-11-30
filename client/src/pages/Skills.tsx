@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useLocation } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SkillCard } from "@/components/SkillCard";
 import { SkillLevelBadge } from "@/components/SkillLevelBadge";
+import { EmployeeAvatar } from "@/components/EmployeeAvatar";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Search,
   Plus,
@@ -15,6 +17,7 @@ import {
   Loader2,
   Sparkles,
   FilterX,
+  ChevronRight,
 } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
 import {
@@ -41,6 +44,24 @@ import type { Skill } from "@shared/schema";
 
 const categories = ["Alle", "Logistik", "Sicherheit", "Produktion", "IT"];
 
+interface EmployeeSkill {
+  id: string;
+  skillId: string;
+  name: string;
+  level: number;
+  maxLevel: number;
+  isVerified: boolean;
+}
+
+interface Employee {
+  id: string;
+  firstName: string;
+  lastName: string;
+  personnelNumber: string;
+  costCenter: string | null;
+  skills: EmployeeSkill[];
+}
+
 function generateLevels(maxLevel: number) {
   const levelNames = ["Anfänger", "Grundkenntnisse", "Fortgeschritten", "Erfahren", "Experte"];
   return Array.from({ length: maxLevel }, (_, i) => ({
@@ -52,6 +73,7 @@ function generateLevels(maxLevel: number) {
 
 export default function Skills() {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Alle");
   const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
@@ -67,6 +89,20 @@ export default function Skills() {
   const { data: skills = [], isLoading } = useQuery<Skill[]>({
     queryKey: ["/api/skills"],
   });
+
+  const { data: employees = [] } = useQuery<Employee[]>({
+    queryKey: ["/api/employees"],
+  });
+
+  const employeesWithSelectedSkill = selectedSkill
+    ? employees
+        .map((emp) => {
+          const skill = emp.skills.find((s) => s.skillId === selectedSkill.id);
+          return skill ? { ...emp, skillLevel: skill.level, isVerified: skill.isVerified } : null;
+        })
+        .filter((emp): emp is Employee & { skillLevel: number; isVerified: boolean } => emp !== null)
+        .sort((a, b) => b.skillLevel - a.skillLevel)
+    : [];
 
   const createMutation = useMutation({
     mutationFn: async (skill: typeof newSkill) => {
@@ -248,11 +284,64 @@ export default function Skills() {
 
                 <Separator />
 
-                <div className="flex items-center justify-between text-sm">
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Users className="h-4 w-4" />
+                <div>
+                  <h4 className="text-sm font-medium mb-3 flex items-center gap-2">
+                    <Users className="h-4 w-4 text-muted-foreground" />
                     <span>Mitarbeiter mit dieser Qualifikation</span>
-                  </div>
+                    <Badge variant="secondary" className="text-xs ml-auto">
+                      {employeesWithSelectedSkill.length}
+                    </Badge>
+                  </h4>
+                  
+                  {employeesWithSelectedSkill.length > 0 ? (
+                    <ScrollArea className="h-[200px] rounded-md border">
+                      <div className="p-2 space-y-1">
+                        {employeesWithSelectedSkill.map((emp) => (
+                          <div
+                            key={emp.id}
+                            className="flex items-center gap-3 p-2 rounded-md hover-elevate cursor-pointer"
+                            onClick={() => {
+                              setSelectedSkill(null);
+                              setLocation(`/employees/${emp.id}`);
+                            }}
+                            data-testid={`employee-skill-item-${emp.id}`}
+                          >
+                            <EmployeeAvatar
+                              firstName={emp.firstName}
+                              lastName={emp.lastName}
+                              size="sm"
+                            />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium truncate">
+                                {emp.firstName} {emp.lastName}
+                              </p>
+                              <p className="text-xs text-muted-foreground font-mono">
+                                {emp.personnelNumber}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <SkillLevelBadge
+                                level={emp.skillLevel}
+                                maxLevel={selectedSkill.maxLevel}
+                                size="sm"
+                              />
+                              {emp.isVerified && (
+                                <Badge variant="outline" className="text-[10px] px-1.5">
+                                  Verifiziert
+                                </Badge>
+                              )}
+                              <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </ScrollArea>
+                  ) : (
+                    <div className="py-6 text-center text-sm text-muted-foreground border rounded-md">
+                      <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                      <p>Noch keine Mitarbeiter mit dieser Qualifikation</p>
+                    </div>
+                  )}
                 </div>
               </div>
 
