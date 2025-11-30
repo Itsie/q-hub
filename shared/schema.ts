@@ -150,6 +150,7 @@ export const employeeSkills = pgTable("employee_skills", {
   level: integer("level").notNull(),
   isVerified: boolean("is_verified").notNull().default(false),
   verifiedAt: timestamp("verified_at"),
+  documentUrl: text("document_url"),
 });
 
 export const insertEmployeeSkillSchema = createInsertSchema(employeeSkills).omit({ id: true });
@@ -163,6 +164,7 @@ export const employeeTrainings = pgTable("employee_trainings", {
   completedAt: date("completed_at"),
   expiresAt: date("expires_at"),
   status: text("status").notNull().default("pending"),
+  documentUrl: text("document_url"),
 });
 
 export const insertEmployeeTrainingSchema = createInsertSchema(employeeTrainings).omit({ id: true });
