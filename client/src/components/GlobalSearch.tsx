@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/command";
 import { Badge } from "@/components/ui/badge";
 import { EmployeeAvatar } from "@/components/EmployeeAvatar";
+import { getRecentlyVisited } from "@/hooks/useRecentlyVisited";
 import {
   Users,
   Award,
@@ -25,6 +26,7 @@ import {
   Sparkles,
   Bot,
   Settings,
+  History,
 } from "lucide-react";
 
 interface Employee {
@@ -76,7 +78,14 @@ const navigationItems = [
 
 export function GlobalSearch() {
   const [open, setOpen] = useState(false);
+  const [recentlyVisited, setRecentlyVisited] = useState<ReturnType<typeof getRecentlyVisited>>([]);
   const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    if (open) {
+      setRecentlyVisited(getRecentlyVisited());
+    }
+  }, [open]);
 
   const { data: employees = [] } = useQuery<Employee[]>({
     queryKey: ["/api/employees"],
@@ -133,6 +142,39 @@ export function GlobalSearch() {
         <CommandInput placeholder="Suche nach Mitarbeitern, Skills, Unterweisungen..." />
         <CommandList>
           <CommandEmpty>Keine Ergebnisse gefunden.</CommandEmpty>
+
+          {recentlyVisited.length > 0 && (
+            <>
+              <CommandGroup heading="Zuletzt besucht">
+                {recentlyVisited.map((employee) => (
+                  <CommandItem
+                    key={`recent-${employee.id}`}
+                    value={`zuletzt ${employee.firstName} ${employee.lastName} ${employee.personnelNumber}`}
+                    onSelect={() => handleSelect(`/employees/${employee.id}`)}
+                  >
+                    <History className="mr-2 h-4 w-4 text-muted-foreground" />
+                    <div className="mr-2">
+                      <EmployeeAvatar
+                        firstName={employee.firstName}
+                        lastName={employee.lastName}
+                        size="sm"
+                      />
+                    </div>
+                    <div className="flex flex-col">
+                      <span>{employee.firstName} {employee.lastName}</span>
+                      <span className="text-xs text-muted-foreground font-mono">{employee.personnelNumber}</span>
+                    </div>
+                    {employee.costCenterName && (
+                      <Badge variant="outline" className="ml-auto text-xs">
+                        {employee.costCenterName}
+                      </Badge>
+                    )}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+              <CommandSeparator />
+            </>
+          )}
 
           <CommandGroup heading="Navigation">
             {navigationItems.map((item) => (
