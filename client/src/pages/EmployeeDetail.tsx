@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { EmployeeAvatar } from "@/components/EmployeeAvatar";
 import { SkillLevelBadge } from "@/components/SkillLevelBadge";
+import { AchievementBadges } from "@/components/AchievementBadges";
 import { StatusBadge } from "@/components/StatusBadge";
 import { FitIndicator } from "@/components/FitIndicator";
 import { useToast } from "@/hooks/use-toast";
@@ -451,6 +452,36 @@ export default function EmployeeDetail() {
 
   const hasSkillGaps = radarChartData.some(d => d.gap > 0);
 
+  const overallFit = (() => {
+    if (employee.jobProfiles.length === 0) return 0;
+    
+    let totalRequirements = 0;
+    let fulfilledRequirements = 0;
+
+    employee.jobProfiles.forEach(jp => {
+      const profile = jobProfiles.find(p => p.id === jp.jobProfileId);
+      if (!profile) return;
+
+      profile.skillRequirements?.forEach(req => {
+        totalRequirements++;
+        const empSkill = employee.skills.find(s => s.skillId === req.skillId);
+        if (empSkill && empSkill.level >= req.requiredLevel) {
+          fulfilledRequirements++;
+        }
+      });
+
+      profile.trainingRequirements?.forEach(req => {
+        totalRequirements++;
+        const empTraining = employee.trainings.find(t => t.trainingId === req.trainingId);
+        if (empTraining && (empTraining.status === "valid" || empTraining.status === "expiring")) {
+          fulfilledRequirements++;
+        }
+      });
+    });
+
+    return totalRequirements > 0 ? Math.round((fulfilledRequirements / totalRequirements) * 100) : 100;
+  })();
+
   return (
     <div className="space-y-6" data-testid="page-employee-detail">
       <div className="flex items-center gap-4">
@@ -491,6 +522,14 @@ export default function EmployeeDetail() {
               >
                 {employee.isActive ? "Aktiv" : "Inaktiv"}
               </Badge>
+              
+              <div className="mt-4">
+                <AchievementBadges 
+                  employee={employee} 
+                  overallFitPercent={overallFit} 
+                  compact 
+                />
+              </div>
             </div>
 
             <Separator className="my-6" />

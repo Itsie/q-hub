@@ -9,6 +9,8 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { AppSidebar } from "@/components/AppSidebar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { GlobalSearch } from "@/components/GlobalSearch";
+import { DisplaySettingsProvider } from "@/contexts/DisplaySettingsContext";
+import { DisplaySettings } from "@/components/DisplaySettings";
 
 import Dashboard from "@/pages/Dashboard";
 import TeamOverview from "@/pages/TeamOverview";
@@ -61,28 +63,33 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <TooltipProvider>
-          <SidebarProvider style={style as React.CSSProperties}>
-            <div className="flex h-screen w-full">
-              <AppSidebar />
-              <SidebarInset className="flex flex-col flex-1 overflow-hidden">
-                <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b px-4">
-                  <SidebarTrigger data-testid="button-sidebar-toggle" />
-                  <div className="flex-1 flex justify-center">
-                    <GlobalSearch />
-                  </div>
-                  <ThemeToggle />
-                </header>
-                <ScrollArea className="flex-1">
-                  <main className="p-6">
-                    <Router />
-                  </main>
-                </ScrollArea>
-              </SidebarInset>
-            </div>
-          </SidebarProvider>
-          <Toaster />
-        </TooltipProvider>
+        <DisplaySettingsProvider>
+          <TooltipProvider>
+            <SidebarProvider style={style as React.CSSProperties}>
+              <div className="flex h-screen w-full">
+                <AppSidebar />
+                <SidebarInset className="flex flex-col flex-1 overflow-hidden">
+                  <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b px-4">
+                    <SidebarTrigger data-testid="button-sidebar-toggle" />
+                    <div className="flex-1 flex justify-center">
+                      <GlobalSearch />
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <DisplaySettings />
+                      <ThemeToggle />
+                    </div>
+                  </header>
+                  <ScrollArea className="flex-1">
+                    <main className="p-6">
+                      <Router />
+                    </main>
+                  </ScrollArea>
+                </SidebarInset>
+              </div>
+            </SidebarProvider>
+            <Toaster />
+          </TooltipProvider>
+        </DisplaySettingsProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );
