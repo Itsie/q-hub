@@ -16,6 +16,7 @@ import {
   type SkillHistory, type InsertSkillHistory,
   type AuditLog, type InsertAuditLog,
   type Project, type InsertProject,
+  type Notification, type InsertNotification,
   type RiskAnalysisResult, type SkillRisk, type SkillRiskEmployee, type SuccessorCandidate,
   users,
   costCenters,
@@ -34,6 +35,7 @@ import {
   skillHistory,
   auditLogs,
   projects,
+  notifications,
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
@@ -127,6 +129,13 @@ export interface IStorage {
   createProject(project: InsertProject): Promise<Project>;
   getOpenProjects(): Promise<Project[]>;
   updateProject(id: string, project: Partial<InsertProject>): Promise<Project | undefined>;
+
+  getNotifications(userId: string): Promise<Notification[]>;
+  getUnreadNotificationCount(userId: string): Promise<number>;
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  markNotificationAsRead(id: string): Promise<Notification | undefined>;
+  markAllNotificationsAsRead(userId: string): Promise<boolean>;
+  generateExpiryNotifications(): Promise<number>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -581,6 +590,65 @@ export class DatabaseStorage implements IStorage {
     const result = await db.update(projects).set(project).where(eq(projects.id, id)).returning();
     return result[0];
   }
+
+  async getNotifications(userId: string): Promise<Notification[]> {
+    return db.select().from(notifications).where(eq(notifications.userId, userId)).orderBy(desc(notifications.createdAt));
+  }
+
+  async getUnreadNotificationCount(userId: string): Promise<number> {
+    const result = await db.select().from(notifications).where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
+    return result.length;
+  }
+
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const result = await db.insert(notifications).values(notification).returning();
+    return result[0];
+  }
+
+  async markNotificationAsRead(id: string): Promise<Notification | undefined> {
+    const result = await db.update(notifications).set({ isRead: true }).where(eq(notifications.id, id)).returning();
+    return result[0];
+  }
+
+  async markAllNotificationsAsRead(userId: string): Promise<boolean> {
+    await db.update(notifications).set({ isRead: true }).where(eq(notifications.userId, userId));
+    return true;
+  }
+
+  async generateExpiryNotifications(): Promise<number> {
+    const allEmployees = await this.getEmployees();
+    const allTrainings = await this.getTrainings();
+    const allEmployeeTrainings = await Promise.all(allEmployees.map(e => this.getEmployeeTrainings(e.id)));
+    const now = new Date();
+    const sevenDaysFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    let notificationsCreated = 0;
+
+    for (let i = 0; i < allEmployees.length; i++) {
+      const employee = allEmployees[i];
+      const employeeTrainings = allEmployeeTrainings[i];
+
+      for (const et of employeeTrainings) {
+        if (et.expiryDate) {
+          const expiryDate = new Date(et.expiryDate);
+          if (expiryDate > now && expiryDate <= sevenDaysFromNow) {
+            const training = allTrainings.find(t => t.id === et.trainingId);
+            if (training) {
+              const daysLeft = Math.ceil((expiryDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+              await this.createNotification({
+                userId: employee.id,
+                type: "warning",
+                message: `Ihre Unterweisung "${training.name}" läuft in ${daysLeft} Tagen ab.`,
+                link: `/employees/${employee.id}`,
+              });
+              notificationsCreated++;
+            }
+          }
+        }
+      }
+    }
+
+    return notificationsCreated;
+  }
 }
 
 export class MemStorage implements IStorage {
@@ -601,6 +669,7 @@ export class MemStorage implements IStorage {
   private skillHistoryRecords: Map<string, SkillHistory>;
   private auditLogRecords: Map<string, AuditLog>;
   private projectRecords: Map<string, Project>;
+  private notificationRecords: Map<string, Notification>;
 
   constructor() {
     this.users = new Map();
@@ -620,6 +689,7 @@ export class MemStorage implements IStorage {
     this.skillHistoryRecords = new Map();
     this.auditLogRecords = new Map();
     this.projectRecords = new Map();
+    this.notificationRecords = new Map();
     
     this.seedData();
   }
@@ -1638,6 +1708,80 @@ export class MemStorage implements IStorage {
     const updated = { ...existing, ...project };
     this.projectRecords.set(id, updated);
     return updated;
+  }
+
+  async getNotifications(userId: string): Promise<Notification[]> {
+    return Array.from(this.notificationRecords.values())
+      .filter(n => n.userId === userId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  async getUnreadNotificationCount(userId: string): Promise<number> {
+    return Array.from(this.notificationRecords.values())
+      .filter(n => n.userId === userId && !n.isRead).length;
+  }
+
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const id = randomUUID();
+    const newNotification: Notification = {
+      id,
+      userId: notification.userId,
+      type: notification.type || "info",
+      message: notification.message,
+      link: notification.link || null,
+      isRead: notification.isRead ?? false,
+      createdAt: new Date(),
+    };
+    this.notificationRecords.set(id, newNotification);
+    return newNotification;
+  }
+
+  async markNotificationAsRead(id: string): Promise<Notification | undefined> {
+    const existing = this.notificationRecords.get(id);
+    if (!existing) return undefined;
+    const updated = { ...existing, isRead: true };
+    this.notificationRecords.set(id, updated);
+    return updated;
+  }
+
+  async markAllNotificationsAsRead(userId: string): Promise<boolean> {
+    for (const [id, notification] of this.notificationRecords.entries()) {
+      if (notification.userId === userId) {
+        this.notificationRecords.set(id, { ...notification, isRead: true });
+      }
+    }
+    return true;
+  }
+
+  async generateExpiryNotifications(): Promise<number> {
+    const now = new Date();
+    const sevenDaysFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    let notificationsCreated = 0;
+
+    for (const employee of this.employees.values()) {
+      const employeeTrainings = Array.from(this.employeeTrainings.values()).filter(et => et.employeeId === employee.id);
+
+      for (const et of employeeTrainings) {
+        if (et.expiryDate) {
+          const expiryDate = new Date(et.expiryDate);
+          if (expiryDate > now && expiryDate <= sevenDaysFromNow) {
+            const training = this.trainings.get(et.trainingId);
+            if (training) {
+              const daysLeft = Math.ceil((expiryDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+              await this.createNotification({
+                userId: employee.id,
+                type: "warning",
+                message: `Ihre Unterweisung "${training.name}" läuft in ${daysLeft} Tagen ab.`,
+                link: `/employees/${employee.id}`,
+              });
+              notificationsCreated++;
+            }
+          }
+        }
+      }
+    }
+
+    return notificationsCreated;
   }
 }
 

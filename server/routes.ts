@@ -12,6 +12,7 @@ import {
   insertRestrictionSchema,
   insertEmployeeRestrictionSchema,
   insertProjectSchema,
+  insertNotificationSchema,
 } from "@shared/schema";
 
 const openai = new OpenAI({
@@ -1092,6 +1093,73 @@ Sortiere die Projekte nach Match-Score absteigend. Antworte NUR mit dem JSON, ke
     const project = await storage.updateProject(req.params.id, req.body);
     if (!project) return res.status(404).json({ error: "Projekt nicht gefunden" });
     res.json(project);
+  });
+
+  // Benachrichtigungen (Notification Center)
+  const CURRENT_USER_ID = "e1"; // Placeholder until auth is implemented
+
+  app.get("/api/notifications", async (_req, res) => {
+    const notifications = await storage.getNotifications(CURRENT_USER_ID);
+    res.json(notifications);
+  });
+
+  app.get("/api/notifications/unread-count", async (_req, res) => {
+    const count = await storage.getUnreadNotificationCount(CURRENT_USER_ID);
+    res.json(count);
+  });
+
+  app.post("/api/notifications", async (req, res) => {
+    const parsed = insertNotificationSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: parsed.error });
+    const notification = await storage.createNotification(parsed.data);
+    res.status(201).json(notification);
+  });
+
+  app.patch("/api/notifications/:id/read", async (req, res) => {
+    const notification = await storage.markNotificationAsRead(req.params.id);
+    if (!notification) return res.status(404).json({ error: "Benachrichtigung nicht gefunden" });
+    res.json(notification);
+  });
+
+  app.post("/api/notifications/mark-all-read", async (_req, res) => {
+    await storage.markAllNotificationsAsRead(CURRENT_USER_ID);
+    res.json({ success: true });
+  });
+
+  // Generate expiry notifications (called on "login" or periodically)
+  app.post("/api/notifications/generate-warnings", async (_req, res) => {
+    const count = await storage.generateExpiryNotifications();
+    res.json({ notificationsCreated: count });
+  });
+
+  // Seed some sample notifications for demo
+  app.post("/api/notifications/seed-demo", async (_req, res) => {
+    const demoNotifications = [
+      {
+        userId: CURRENT_USER_ID,
+        type: "warning",
+        message: "Ihr Gabelstaplerschein läuft in 7 Tagen ab.",
+        link: `/employees/${CURRENT_USER_ID}`,
+      },
+      {
+        userId: CURRENT_USER_ID,
+        type: "assignment",
+        message: "Neue Unterweisung 'Datenschutz' zugewiesen.",
+        link: "/trainings",
+      },
+      {
+        userId: CURRENT_USER_ID,
+        type: "success",
+        message: "Ihr Skill-Level 'Excel' wurde von HR bestätigt.",
+        link: `/employees/${CURRENT_USER_ID}`,
+      },
+    ];
+
+    for (const notification of demoNotifications) {
+      await storage.createNotification(notification);
+    }
+
+    res.json({ created: demoNotifications.length });
   });
 
   return httpServer;
