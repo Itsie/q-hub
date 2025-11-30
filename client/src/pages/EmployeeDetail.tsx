@@ -253,18 +253,6 @@ export default function EmployeeDetail() {
 
   const { addVisit } = useRecentlyVisited();
 
-  useEffect(() => {
-    if (employee) {
-      addVisit({
-        id: employee.id,
-        firstName: employee.firstName,
-        lastName: employee.lastName,
-        personnelNumber: employee.personnelNumber,
-        costCenterName: employee.costCenter || undefined,
-      });
-    }
-  }, [employee?.id]);
-
   const addRestrictionMutation = useMutation({
     mutationFn: async (data: { restrictionId: string; validFrom: string; validUntil?: string; comment?: string }) => {
       return apiRequest("POST", `/api/employees/${employeeId}/restrictions`, data);
@@ -417,6 +405,18 @@ export default function EmployeeDetail() {
   };
 
   const employee = employees.find(e => e.id === employeeId);
+
+  useEffect(() => {
+    if (employee) {
+      addVisit({
+        id: employee.id,
+        firstName: employee.firstName,
+        lastName: employee.lastName,
+        personnelNumber: employee.personnelNumber,
+        costCenterName: employee.costCenter || undefined,
+      });
+    }
+  }, [employee?.id, addVisit]);
 
   const effectiveRadarProfileId = selectedRadarProfileId || employee?.jobProfiles[0]?.jobProfileId || null;
   const selectedRadarProfile = effectiveRadarProfileId 
