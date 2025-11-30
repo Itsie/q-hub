@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { AppSidebar } from "@/components/AppSidebar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { GlobalSearch } from "@/components/GlobalSearch";
+import { NotificationBell } from "@/components/NotificationBell";
 import { DisplaySettingsProvider } from "@/contexts/DisplaySettingsContext";
 import { DisplaySettings } from "@/components/DisplaySettings";
 
@@ -77,6 +78,7 @@ function App() {
                       <GlobalSearch />
                     </div>
                     <div className="flex items-center gap-1">
+                      <NotificationBell />
                       <DisplaySettings />
                       <ThemeToggle />
                     </div>
