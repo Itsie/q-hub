@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,15 @@ import {
   Edit2,
   X,
   Loader2,
+  Filter,
 } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -64,6 +72,10 @@ export default function JobProfiles() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingProfile, setEditingProfile] = useState<JobProfile | null>(null);
   const [activeEditTab, setActiveEditTab] = useState("info");
+  const [skillSearchTerm, setSkillSearchTerm] = useState("");
+  const [selectedSkillCategory, setSelectedSkillCategory] = useState("all");
+  const [trainingSearchTerm, setTrainingSearchTerm] = useState("");
+  const [selectedTrainingCategory, setSelectedTrainingCategory] = useState("all");
 
   const { data: jobProfiles = [], isLoading: loadingProfiles } = useQuery<JobProfile[]>({
     queryKey: ["/api/job-profiles"],
@@ -79,22 +91,19 @@ export default function JobProfiles() {
 
   const createMutation = useMutation({
     mutationFn: async (profile: JobProfile) => {
-      return apiRequest("/api/job-profiles", {
-        method: "POST",
-        body: JSON.stringify({
-          name: profile.name,
-          description: profile.description,
-          isActive: profile.isActive,
-          skillRequirements: profile.skillRequirements.map(sr => ({
-            skillId: sr.skillId,
-            requiredLevel: sr.requiredLevel,
-            isMandatory: sr.isMandatory,
-          })),
-          trainingRequirements: profile.trainingRequirements.map(tr => ({
-            trainingId: tr.trainingId,
-            isMandatory: tr.isMandatory,
-          })),
-        }),
+      return apiRequest("POST", "/api/job-profiles", {
+        name: profile.name,
+        description: profile.description,
+        isActive: profile.isActive,
+        skillRequirements: profile.skillRequirements.map(sr => ({
+          skillId: sr.skillId,
+          requiredLevel: sr.requiredLevel,
+          isMandatory: sr.isMandatory,
+        })),
+        trainingRequirements: profile.trainingRequirements.map(tr => ({
+          trainingId: tr.trainingId,
+          isMandatory: tr.isMandatory,
+        })),
       });
     },
     onSuccess: () => {
@@ -110,22 +119,19 @@ export default function JobProfiles() {
 
   const updateMutation = useMutation({
     mutationFn: async (profile: JobProfile) => {
-      return apiRequest(`/api/job-profiles/${profile.id}`, {
-        method: "PATCH",
-        body: JSON.stringify({
-          name: profile.name,
-          description: profile.description,
-          isActive: profile.isActive,
-          skillRequirements: profile.skillRequirements.map(sr => ({
-            skillId: sr.skillId,
-            requiredLevel: sr.requiredLevel,
-            isMandatory: sr.isMandatory,
-          })),
-          trainingRequirements: profile.trainingRequirements.map(tr => ({
-            trainingId: tr.trainingId,
-            isMandatory: tr.isMandatory,
-          })),
-        }),
+      return apiRequest("PATCH", `/api/job-profiles/${profile.id}`, {
+        name: profile.name,
+        description: profile.description,
+        isActive: profile.isActive,
+        skillRequirements: profile.skillRequirements.map(sr => ({
+          skillId: sr.skillId,
+          requiredLevel: sr.requiredLevel,
+          isMandatory: sr.isMandatory,
+        })),
+        trainingRequirements: profile.trainingRequirements.map(tr => ({
+          trainingId: tr.trainingId,
+          isMandatory: tr.isMandatory,
+        })),
       });
     },
     onSuccess: () => {
@@ -143,6 +149,38 @@ export default function JobProfiles() {
     profile.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const skillCategories = useMemo(() => {
+    const cats = new Set(skills.map(s => s.category));
+    return Array.from(cats).sort();
+  }, [skills]);
+
+  const trainingCategories = useMemo(() => {
+    const cats = new Set(trainings.map(t => t.category));
+    return Array.from(cats).sort();
+  }, [trainings]);
+
+  const filteredAvailableSkills = useMemo(() => {
+    if (!editingProfile) return [];
+    return skills
+      .filter(s => !editingProfile.skillRequirements.some(sr => sr.skillId === s.id))
+      .filter(s => {
+        const matchesSearch = s.name.toLowerCase().includes(skillSearchTerm.toLowerCase());
+        const matchesCategory = selectedSkillCategory === "all" || s.category === selectedSkillCategory;
+        return matchesSearch && matchesCategory;
+      });
+  }, [skills, editingProfile, skillSearchTerm, selectedSkillCategory]);
+
+  const filteredAvailableTrainings = useMemo(() => {
+    if (!editingProfile) return [];
+    return trainings
+      .filter(t => !editingProfile.trainingRequirements.some(tr => tr.trainingId === t.id))
+      .filter(t => {
+        const matchesSearch = t.name.toLowerCase().includes(trainingSearchTerm.toLowerCase());
+        const matchesCategory = selectedTrainingCategory === "all" || t.category === selectedTrainingCategory;
+        return matchesSearch && matchesCategory;
+      });
+  }, [trainings, editingProfile, trainingSearchTerm, selectedTrainingCategory]);
+
   const openEditDialog = (profile?: JobProfile) => {
     if (profile) {
       setEditingProfile({ ...profile });
@@ -157,6 +195,10 @@ export default function JobProfiles() {
       });
     }
     setActiveEditTab("info");
+    setSkillSearchTerm("");
+    setSelectedSkillCategory("all");
+    setTrainingSearchTerm("");
+    setSelectedTrainingCategory("all");
     setIsEditDialogOpen(true);
   };
 
@@ -469,7 +511,7 @@ export default function JobProfiles() {
       </Dialog>
 
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+        <DialogContent className="max-w-5xl max-h-[85vh] overflow-hidden flex flex-col">
           <DialogDescription className="sr-only">Tätigkeitsbeschreibung bearbeiten oder erstellen</DialogDescription>
           {editingProfile && (
             <>
@@ -526,26 +568,53 @@ export default function JobProfiles() {
                   </TabsContent>
 
                   <TabsContent value="skills" className="mt-0 space-y-4">
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                       <Label>Skills hinzufügen</Label>
-                      <div className="grid grid-cols-2 gap-2 max-h-[200px] overflow-y-auto p-2 border rounded-lg">
-                        {skills
-                          .filter(s => !editingProfile.skillRequirements.some(sr => sr.skillId === s.id))
-                          .map((skill) => (
-                            <Button
-                              key={skill.id}
-                              variant="outline"
-                              size="sm"
-                              className="justify-start text-left h-auto py-2"
-                              onClick={() => handleAddSkill(skill)}
-                            >
-                              <Plus className="h-3 w-3 mr-2 shrink-0" />
-                              <div className="truncate">
-                                <span className="font-medium">{skill.name}</span>
-                                <span className="text-xs text-muted-foreground ml-1">({skill.category})</span>
-                              </div>
-                            </Button>
-                          ))}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <div className="relative flex-1 min-w-[200px]">
+                          <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                          <Input
+                            placeholder="Skills durchsuchen..."
+                            value={skillSearchTerm}
+                            onChange={(e) => setSkillSearchTerm(e.target.value)}
+                            className="pl-9"
+                            data-testid="input-skill-search"
+                          />
+                        </div>
+                        <Select value={selectedSkillCategory} onValueChange={setSelectedSkillCategory}>
+                          <SelectTrigger className="w-[180px]" data-testid="select-skill-category">
+                            <Filter className="h-4 w-4 mr-2" />
+                            <SelectValue placeholder="Kategorie" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="all">Alle Kategorien</SelectItem>
+                            {skillCategories.map((cat) => (
+                              <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 max-h-[250px] overflow-y-auto p-2 border rounded-lg">
+                        {filteredAvailableSkills.map((skill) => (
+                          <Button
+                            key={skill.id}
+                            variant="outline"
+                            size="sm"
+                            className="justify-start text-left h-auto py-2"
+                            onClick={() => handleAddSkill(skill)}
+                          >
+                            <Plus className="h-3 w-3 mr-2 shrink-0" />
+                            <div className="truncate">
+                              <span className="font-medium">{skill.name}</span>
+                              <span className="text-xs text-muted-foreground ml-1">({skill.category})</span>
+                            </div>
+                          </Button>
+                        ))}
+                        {filteredAvailableSkills.length === 0 && (
+                          <p className="col-span-3 text-sm text-muted-foreground text-center py-4">
+                            Keine Skills gefunden
+                          </p>
+                        )}
                       </div>
                     </div>
 
@@ -599,26 +668,53 @@ export default function JobProfiles() {
                   </TabsContent>
 
                   <TabsContent value="trainings" className="mt-0 space-y-4">
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                       <Label>Unterweisungen hinzufügen</Label>
-                      <div className="grid grid-cols-2 gap-2 max-h-[200px] overflow-y-auto p-2 border rounded-lg">
-                        {trainings
-                          .filter(t => !editingProfile.trainingRequirements.some(tr => tr.trainingId === t.id))
-                          .map((training) => (
-                            <Button
-                              key={training.id}
-                              variant="outline"
-                              size="sm"
-                              className="justify-start text-left h-auto py-2"
-                              onClick={() => handleAddTraining(training)}
-                            >
-                              <Plus className="h-3 w-3 mr-2 shrink-0" />
-                              <div className="truncate">
-                                <span className="font-medium">{training.name}</span>
-                                <span className="text-xs text-muted-foreground ml-1">({training.category})</span>
-                              </div>
-                            </Button>
-                          ))}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <div className="relative flex-1 min-w-[200px]">
+                          <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                          <Input
+                            placeholder="Unterweisungen durchsuchen..."
+                            value={trainingSearchTerm}
+                            onChange={(e) => setTrainingSearchTerm(e.target.value)}
+                            className="pl-9"
+                            data-testid="input-training-search"
+                          />
+                        </div>
+                        <Select value={selectedTrainingCategory} onValueChange={setSelectedTrainingCategory}>
+                          <SelectTrigger className="w-[180px]" data-testid="select-training-category">
+                            <Filter className="h-4 w-4 mr-2" />
+                            <SelectValue placeholder="Kategorie" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="all">Alle Kategorien</SelectItem>
+                            {trainingCategories.map((cat) => (
+                              <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 max-h-[250px] overflow-y-auto p-2 border rounded-lg">
+                        {filteredAvailableTrainings.map((training) => (
+                          <Button
+                            key={training.id}
+                            variant="outline"
+                            size="sm"
+                            className="justify-start text-left h-auto py-2"
+                            onClick={() => handleAddTraining(training)}
+                          >
+                            <Plus className="h-3 w-3 mr-2 shrink-0" />
+                            <div className="truncate">
+                              <span className="font-medium">{training.name}</span>
+                              <span className="text-xs text-muted-foreground ml-1">({training.category})</span>
+                            </div>
+                          </Button>
+                        ))}
+                        {filteredAvailableTrainings.length === 0 && (
+                          <p className="col-span-3 text-sm text-muted-foreground text-center py-4">
+                            Keine Unterweisungen gefunden
+                          </p>
+                        )}
                       </div>
                     </div>
 

@@ -213,6 +213,19 @@ export async function registerRoutes(
     res.status(204).send();
   });
 
+  app.patch("/api/employees/:employeeId/skills/:skillId", async (req, res) => {
+    const skills = await storage.getEmployeeSkills(req.params.employeeId);
+    const skill = skills.find(s => s.skillId === req.params.skillId);
+    if (!skill) {
+      return res.status(404).json({ error: "Skill-Zuweisung nicht gefunden" });
+    }
+    const updated = await storage.updateEmployeeSkill(skill.id, req.body);
+    if (!updated) {
+      return res.status(404).json({ error: "Skill-Zuweisung nicht gefunden" });
+    }
+    res.json(updated);
+  });
+
   app.post("/api/employees/:id/trainings", async (req, res) => {
     const { trainingId, completedAt } = req.body;
     

@@ -105,6 +105,9 @@ export default function Employees() {
   const [newTrainingId, setNewTrainingId] = useState("");
   const [newTrainingDate, setNewTrainingDate] = useState("");
   const [newJobProfileId, setNewJobProfileId] = useState("");
+  const [isEditSkillOpen, setIsEditSkillOpen] = useState(false);
+  const [editingSkill, setEditingSkill] = useState<EmployeeSkill | null>(null);
+  const [editSkillLevel, setEditSkillLevel] = useState(1);
 
   const { data: employees = [], isLoading } = useQuery<Employee[]>({
     queryKey: ["/api/employees"],
@@ -139,6 +142,21 @@ export default function Employees() {
     },
     onError: () => {
       toast({ title: "Fehler beim Hinzufügen", variant: "destructive" });
+    },
+  });
+
+  const updateSkillMutation = useMutation({
+    mutationFn: async ({ employeeId, skillId, level }: { employeeId: string; skillId: string; level: number }) => {
+      return apiRequest("PATCH", `/api/employees/${employeeId}/skills/${skillId}`, { level });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      setIsEditSkillOpen(false);
+      setEditingSkill(null);
+      toast({ title: "Skill aktualisiert" });
+    },
+    onError: () => {
+      toast({ title: "Fehler beim Aktualisieren", variant: "destructive" });
     },
   });
 
@@ -347,7 +365,7 @@ export default function Employees() {
       </div>
 
       <Dialog open={!!selectedEmployee} onOpenChange={() => setSelectedEmployee(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
           <DialogDescription className="sr-only">Details zum ausgewählten Mitarbeiter</DialogDescription>
           {selectedEmployee && (
             <>
@@ -416,6 +434,18 @@ export default function Employees() {
                           <div className="flex items-center gap-2">
                             <SkillLevelBadge level={skill.level} maxLevel={skill.maxLevel} />
                             <StatusBadge status={skill.isVerified ? "verified" : "pending"} size="sm" />
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7"
+                              onClick={() => {
+                                setEditingSkill(skill);
+                                setEditSkillLevel(skill.level);
+                                setIsEditSkillOpen(true);
+                              }}
+                            >
+                              <Edit2 className="h-3.5 w-3.5" />
+                            </Button>
                             <Button
                               variant="ghost"
                               size="icon"
@@ -747,6 +777,55 @@ export default function Employees() {
             >
               {addJobProfileMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
               Zuweisen
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isEditSkillOpen} onOpenChange={setIsEditSkillOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Skill bearbeiten</DialogTitle>
+            <DialogDescription>
+              Passen Sie das Skill-Level an
+            </DialogDescription>
+          </DialogHeader>
+          {editingSkill && selectedEmployee && (
+            <div className="space-y-4">
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/30">
+                <Award className="h-5 w-5 text-primary" />
+                <span className="font-medium">{editingSkill.name}</span>
+              </div>
+              <div className="space-y-2">
+                <Label>Skill-Level: {editSkillLevel}/{editingSkill.maxLevel}</Label>
+                <Slider
+                  value={[editSkillLevel]}
+                  min={1}
+                  max={editingSkill.maxLevel}
+                  step={1}
+                  onValueChange={([value]) => setEditSkillLevel(value)}
+                />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsEditSkillOpen(false)}>
+              Abbrechen
+            </Button>
+            <Button
+              onClick={() => {
+                if (selectedEmployee && editingSkill) {
+                  updateSkillMutation.mutate({
+                    employeeId: selectedEmployee.id,
+                    skillId: editingSkill.skillId,
+                    level: editSkillLevel,
+                  });
+                }
+              }}
+              disabled={updateSkillMutation.isPending}
+            >
+              {updateSkillMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Speichern
             </Button>
           </DialogFooter>
         </DialogContent>
