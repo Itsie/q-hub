@@ -711,8 +711,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createSessionParticipant(participant: InsertSessionParticipant): Promise<SessionParticipant> {
-    const result = await db.insert(sessionParticipants).values(participant).returning();
-    return result[0];
+    try {
+      const result = await db.insert(sessionParticipants).values(participant).returning();
+      return result[0];
+    } catch (error: any) {
+      if (error?.code === '23505' || error?.message?.includes('duplicate key') || error?.message?.includes('unique constraint')) {
+        const duplicateError = new Error("Mitarbeiter ist bereits für diesen Termin angemeldet");
+        (duplicateError as any).isDuplicate = true;
+        throw duplicateError;
+      }
+      throw error;
+    }
   }
 
   async updateSessionParticipant(id: string, participant: Partial<InsertSessionParticipant>): Promise<SessionParticipant | undefined> {

@@ -88,7 +88,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Skill, Training, JobProfile } from "@shared/schema";
+import type { Skill, Training, JobProfile, TrainingSession, SessionParticipant } from "@shared/schema";
 import { CareerPathPlanner } from "@/components/CareerPathPlanner";
 
 interface EmployeeSkill {
@@ -211,6 +211,7 @@ export default function EmployeeDetail() {
   const [editSkillDocumentUrl, setEditSkillDocumentUrl] = useState("");
   const [newTrainingDocumentUrl, setNewTrainingDocumentUrl] = useState("");
   const [selectedRadarProfileId, setSelectedRadarProfileId] = useState<string | null>(null);
+  const [isBookSessionOpen, setIsBookSessionOpen] = useState(false);
 
   const { data: employees = [] } = useQuery<Employee[]>({
     queryKey: ["/api/employees"],
@@ -249,6 +250,15 @@ export default function EmployeeDetail() {
 
   const { data: costCenters = [] } = useQuery<{ id: string; name: string; code: string; parentId: string | null }[]>({
     queryKey: ["/api/cost-centers"],
+  });
+
+  const { data: allTrainingSessions = [] } = useQuery<TrainingSession[]>({
+    queryKey: ["/api/training-sessions"],
+  });
+
+  const { data: employeeSessionParticipations = [] } = useQuery<SessionParticipant[]>({
+    queryKey: ["/api/employees", employeeId, "training-sessions"],
+    enabled: !!employeeId,
   });
 
   const { addVisit } = useRecentlyVisited();
@@ -370,6 +380,33 @@ export default function EmployeeDetail() {
     },
   });
 
+  const bookSessionMutation = useMutation({
+    mutationFn: async (sessionId: string) => {
+      return apiRequest("POST", `/api/training-sessions/${sessionId}/participants`, { employeeId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees", employeeId, "training-sessions"] });
+      toast({ title: "Schulungstermin gebucht" });
+      setIsBookSessionOpen(false);
+    },
+    onError: () => {
+      toast({ title: "Fehler beim Buchen", variant: "destructive" });
+    },
+  });
+
+  const cancelSessionMutation = useMutation({
+    mutationFn: async (participationId: string) => {
+      return apiRequest("DELETE", `/api/session-participants/${participationId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees", employeeId, "training-sessions"] });
+      toast({ title: "Buchung storniert" });
+    },
+    onError: () => {
+      toast({ title: "Fehler beim Stornieren", variant: "destructive" });
+    },
+  });
+
   const addJobProfileMutation = useMutation({
     mutationFn: async (data: { jobProfileId: string }) => {
       return apiRequest("POST", `/api/employees/${employeeId}/job-profiles`, data);
@@ -462,6 +499,16 @@ export default function EmployeeDetail() {
   const availableJobProfiles = jobProfiles.filter(
     jp => !employee.jobProfiles.some(ejp => ejp.jobProfileId === jp.id)
   );
+
+  const now = new Date();
+  const upcomingSessionIds = new Set(employeeSessionParticipations.map(p => p.sessionId));
+  const upcomingSessions = allTrainingSessions
+    .filter(s => new Date(s.scheduledDate) >= now && upcomingSessionIds.has(s.id))
+    .sort((a, b) => new Date(a.scheduledDate).getTime() - new Date(b.scheduledDate).getTime());
+  
+  const availableSessions = allTrainingSessions
+    .filter(s => new Date(s.scheduledDate) >= now && !upcomingSessionIds.has(s.id) && s.status === "scheduled")
+    .sort((a, b) => new Date(a.scheduledDate).getTime() - new Date(b.scheduledDate).getTime());
 
   const calculateProfileFit = (profile: ExtendedJobProfile): number => {
     if (!profile.skillRequirements || profile.skillRequirements.length === 0) return 100;
@@ -1117,12 +1164,62 @@ export default function EmployeeDetail() {
                 </TabsContent>
 
                 <TabsContent value="unterweisungen" className="mt-0 space-y-4">
-                  <div className="flex justify-end">
+                  <div className="flex justify-end gap-2">
+                    <Button variant="outline" onClick={() => setIsBookSessionOpen(true)} data-testid="button-book-session">
+                      <Calendar className="h-4 w-4 mr-2" />
+                      Schulungstermin buchen
+                    </Button>
                     <Button onClick={() => setIsAddTrainingOpen(true)} data-testid="button-add-training">
                       <Plus className="h-4 w-4 mr-2" />
                       Unterweisung hinzufügen
                     </Button>
                   </div>
+
+                  {upcomingSessions.length > 0 && (
+                    <div className="space-y-3">
+                      <h4 className="text-sm font-medium flex items-center gap-2">
+                        <Calendar className="h-4 w-4 text-blue-600" />
+                        Geplante Schulungstermine
+                      </h4>
+                      <div className="grid gap-2">
+                        {upcomingSessions.map(session => {
+                          const training = trainings.find(t => t.id === session.trainingId);
+                          const participation = employeeSessionParticipations.find(p => p.sessionId === session.id);
+                          return (
+                            <div
+                              key={session.id}
+                              className="p-3 rounded-lg border bg-blue-50/50 dark:bg-blue-950/20 flex items-center justify-between"
+                            >
+                              <div className="flex items-center gap-3">
+                                <div className="p-2 rounded-md bg-blue-500/10">
+                                  <Calendar className="h-4 w-4 text-blue-600" />
+                                </div>
+                                <div>
+                                  <p className="font-medium text-sm">{session.title}</p>
+                                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                    <span>{new Date(session.scheduledDate).toLocaleDateString("de-DE")} • {session.startTime}</span>
+                                    {session.location && <span>• {session.location}</span>}
+                                  </div>
+                                  <p className="text-xs text-muted-foreground mt-0.5">
+                                    {training?.name}
+                                  </p>
+                                </div>
+                              </div>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => participation && cancelSessionMutation.mutate(participation.id)}
+                                data-testid={`button-cancel-session-${session.id}`}
+                              >
+                                <X className="h-4 w-4 mr-1" />
+                                Stornieren
+                              </Button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                   
                   {employee.trainings.length === 0 ? (
                     <div className="text-center py-8 text-muted-foreground">
@@ -2010,6 +2107,64 @@ export default function EmployeeDetail() {
               Zuweisen
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isBookSessionOpen} onOpenChange={setIsBookSessionOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Schulungstermin buchen</DialogTitle>
+            <DialogDescription>
+              Wählen Sie einen verfügbaren Schulungstermin
+            </DialogDescription>
+          </DialogHeader>
+          <div className="max-h-[400px] overflow-y-auto space-y-2">
+            {availableSessions.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <Calendar className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                <p className="text-sm">Keine verfügbaren Schulungstermine</p>
+                <p className="text-xs mt-1">
+                  Erstellen Sie neue Termine im Schulungskalender
+                </p>
+              </div>
+            ) : (
+              availableSessions.map(session => {
+                const training = trainings.find(t => t.id === session.trainingId);
+                return (
+                  <button
+                    key={session.id}
+                    className="w-full p-3 rounded-lg border hover-elevate text-left"
+                    onClick={() => bookSessionMutation.mutate(session.id)}
+                    disabled={bookSessionMutation.isPending}
+                    data-testid={`button-book-session-${session.id}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 rounded-md bg-blue-500/10">
+                        <Calendar className="h-4 w-4 text-blue-600" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-sm truncate">{session.title}</p>
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <span>{new Date(session.scheduledDate).toLocaleDateString("de-DE")}</span>
+                          <span>•</span>
+                          <span>{session.startTime}</span>
+                          {session.location && (
+                            <>
+                              <span>•</span>
+                              <span className="truncate">{session.location}</span>
+                            </>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          {training?.name}
+                        </p>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
         </DialogContent>
       </Dialog>
     </div>

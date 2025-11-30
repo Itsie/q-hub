@@ -1212,13 +1212,36 @@ Sortiere die Projekte nach Match-Score absteigend. Antworte NUR mit dem JSON, ke
   });
 
   app.post("/api/training-sessions/:sessionId/participants", async (req, res) => {
+    const sessionId = req.params.sessionId;
     const parsed = insertSessionParticipantSchema.safeParse({
       ...req.body,
-      sessionId: req.params.sessionId,
+      sessionId,
     });
     if (!parsed.success) return res.status(400).json({ error: parsed.error });
-    const participant = await storage.createSessionParticipant(parsed.data);
-    res.status(201).json(participant);
+    
+    const session = await storage.getTrainingSession(sessionId);
+    if (!session) return res.status(404).json({ error: "Schulungstermin nicht gefunden" });
+    
+    const participants = await storage.getSessionParticipants(sessionId);
+    
+    const alreadyRegistered = participants.some(p => p.employeeId === parsed.data.employeeId);
+    if (alreadyRegistered) {
+      return res.status(409).json({ error: "Mitarbeiter ist bereits für diesen Termin angemeldet" });
+    }
+    
+    if (session.maxParticipants && participants.length >= session.maxParticipants) {
+      return res.status(422).json({ error: "Maximale Teilnehmerzahl erreicht" });
+    }
+    
+    try {
+      const participant = await storage.createSessionParticipant(parsed.data);
+      res.status(201).json(participant);
+    } catch (error: any) {
+      if (error?.isDuplicate) {
+        return res.status(409).json({ error: error.message });
+      }
+      throw error;
+    }
   });
 
   app.patch("/api/session-participants/:id", async (req, res) => {
