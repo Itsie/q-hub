@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RiskWarningsPanel } from "@/components/RiskWarningsPanel";
 import {
   Users,
   Award,
@@ -468,6 +469,8 @@ export default function Dashboard() {
           </Tabs>
         </CardContent>
       </Card>
+
+      <RiskWarningsPanel />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
