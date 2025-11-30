@@ -6,7 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { EmployeeAvatar } from "./EmployeeAvatar";
 import { StatusBadge } from "./StatusBadge";
-import { Search, RotateCcw, AlertCircle, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { Search, RotateCcw, AlertCircle, CheckCircle2, XCircle, Clock, Download } from "lucide-react";
+import { exportToCSV, getStatusLabel } from "@/lib/export";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface Employee {
@@ -89,6 +90,40 @@ export function TrainingMatrix({
 
   const statusCounts = getStatusCounts();
 
+  const handleExport = () => {
+    const exportData: Record<string, unknown>[] = [];
+    
+    filteredEmployees.forEach(emp => {
+      const row: Record<string, unknown> = {
+        name: `${emp.firstName} ${emp.lastName}`,
+        personnelNumber: emp.personnelNumber,
+        costCenter: emp.costCenter,
+      };
+      
+      trainings.forEach(training => {
+        const trainingStatus = getTrainingStatus(emp.id, training.id);
+        const key = `training_${training.id}`;
+        if (trainingStatus) {
+          const statusLabel = getStatusLabel(trainingStatus.status);
+          row[key] = trainingStatus.expiryDate ? `${statusLabel} (${trainingStatus.expiryDate})` : statusLabel;
+        } else {
+          row[key] = "-";
+        }
+      });
+      
+      exportData.push(row);
+    });
+
+    const columns = [
+      { key: "name", header: "Name" },
+      { key: "personnelNumber", header: "Personalnummer" },
+      { key: "costCenter", header: "Kostenstelle" },
+      ...trainings.map(training => ({ key: `training_${training.id}`, header: training.name })),
+    ];
+
+    exportToCSV(exportData, columns, "unterweisungs-matrix");
+  };
+
   return (
     <Card data-testid="training-matrix">
       <CardHeader className="pb-3">
@@ -113,6 +148,10 @@ export function TrainingMatrix({
               </div>
               <Button variant="outline" size="icon" onClick={() => setSearchTerm("")}>
                 <RotateCcw className="h-4 w-4" />
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleExport} data-testid="button-export-training-matrix">
+                <Download className="h-4 w-4 mr-2" />
+                Export
               </Button>
             </div>
           </div>

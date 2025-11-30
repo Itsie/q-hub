@@ -23,6 +23,8 @@ import {
   HelpCircle,
   Sparkles,
   Bot,
+  ClipboardList,
+  AlertTriangle,
 } from "lucide-react";
 import { QHubLogo } from "./QHubLogo";
 
@@ -31,6 +33,11 @@ const overviewNavItems = [
     title: "Dashboard",
     url: "/",
     icon: LayoutDashboard,
+  },
+  {
+    title: "Team-Übersicht",
+    url: "/team",
+    icon: ClipboardList,
   },
   {
     title: "Mitarbeiter",

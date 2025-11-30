@@ -101,121 +101,346 @@ export class MemStorage implements IStorage {
   }
 
   private seedData() {
-    const costCenterLogistik: CostCenter = { id: "cc1", name: "Logistik", code: "LOG", parentId: null };
-    const costCenterProduktion: CostCenter = { id: "cc2", name: "Produktion", code: "PROD", parentId: null };
-    this.costCenters.set(costCenterLogistik.id, costCenterLogistik);
-    this.costCenters.set(costCenterProduktion.id, costCenterProduktion);
+    // Hierarchische Kostenstellen
+    const costCentersData: CostCenter[] = [
+      { id: "cc1", name: "Logistik", code: "LOG", parentId: null },
+      { id: "cc2", name: "Produktion", code: "PROD", parentId: null },
+      { id: "cc3", name: "Verwaltung", code: "VW", parentId: null },
+      { id: "cc4", name: "Qualitätssicherung", code: "QS", parentId: null },
+      { id: "cc1a", name: "Lager Nord", code: "LOG-N", parentId: "cc1" },
+      { id: "cc1b", name: "Lager Süd", code: "LOG-S", parentId: "cc1" },
+      { id: "cc1c", name: "Versand", code: "LOG-V", parentId: "cc1" },
+      { id: "cc2a", name: "Fertigung Halle 1", code: "PROD-H1", parentId: "cc2" },
+      { id: "cc2b", name: "Fertigung Halle 2", code: "PROD-H2", parentId: "cc2" },
+      { id: "cc2c", name: "Schweißerei", code: "PROD-SW", parentId: "cc2" },
+      { id: "cc2d", name: "Montage", code: "PROD-MO", parentId: "cc2" },
+    ];
+    costCentersData.forEach(cc => this.costCenters.set(cc.id, cc));
 
+    // Erweiterte Skills
     const skillsData: Skill[] = [
-      { id: "s1", name: "Gabelstapler-Bedienung", category: "Logistik", description: null, maxLevel: 5, isActive: true },
-      { id: "s2", name: "Erste Hilfe", category: "Sicherheit", description: null, maxLevel: 3, isActive: true },
-      { id: "s3", name: "Gefahrstoffe", category: "Sicherheit", description: null, maxLevel: 4, isActive: true },
-      { id: "s4", name: "Qualitätskontrolle", category: "Produktion", description: null, maxLevel: 5, isActive: true },
-      { id: "s5", name: "Schweißen", category: "Produktion", description: null, maxLevel: 3, isActive: true },
-      { id: "s6", name: "Lagerverwaltung", category: "Logistik", description: null, maxLevel: 5, isActive: true },
-      { id: "s7", name: "Maschinenbedienung", category: "Produktion", description: null, maxLevel: 5, isActive: true },
-      { id: "s8", name: "SAP-Bedienung", category: "IT", description: null, maxLevel: 3, isActive: true },
-      { id: "s9", name: "Fahrzeugführung", category: "Logistik", description: null, maxLevel: 5, isActive: true },
-      { id: "s10", name: "Navigation", category: "Logistik", description: null, maxLevel: 4, isActive: true },
+      { id: "s1", name: "Gabelstapler-Bedienung", category: "Logistik", description: "Bedienung von Flurförderzeugen", maxLevel: 5, isActive: true },
+      { id: "s2", name: "Erste Hilfe", category: "Sicherheit", description: "Grundlagen der Ersten Hilfe", maxLevel: 3, isActive: true },
+      { id: "s3", name: "Gefahrstoffe", category: "Sicherheit", description: "Umgang mit Gefahrstoffen", maxLevel: 4, isActive: true },
+      { id: "s4", name: "Qualitätskontrolle", category: "Produktion", description: "Durchführung von Qualitätsprüfungen", maxLevel: 5, isActive: true },
+      { id: "s5", name: "Schweißen WIG", category: "Produktion", description: "WIG-Schweißverfahren", maxLevel: 5, isActive: true },
+      { id: "s6", name: "Lagerverwaltung", category: "Logistik", description: "Bestandsführung und Lagermanagement", maxLevel: 5, isActive: true },
+      { id: "s7", name: "Maschinenbedienung CNC", category: "Produktion", description: "Bedienung von CNC-Maschinen", maxLevel: 5, isActive: true },
+      { id: "s8", name: "SAP-Bedienung", category: "IT", description: "Arbeit mit SAP ERP-System", maxLevel: 3, isActive: true },
+      { id: "s9", name: "Fahrzeugführung LKW", category: "Logistik", description: "Führen von LKW über 7,5t", maxLevel: 5, isActive: true },
+      { id: "s10", name: "Ladungssicherung", category: "Logistik", description: "Fachgerechte Ladungssicherung", maxLevel: 4, isActive: true },
+      { id: "s11", name: "Schweißen MAG", category: "Produktion", description: "MAG-Schweißverfahren", maxLevel: 5, isActive: true },
+      { id: "s12", name: "Kranführung", category: "Logistik", description: "Bedienung von Hallenkränen", maxLevel: 4, isActive: true },
+      { id: "s13", name: "Montage Elektrik", category: "Produktion", description: "Elektrische Montagearbeiten", maxLevel: 4, isActive: true },
+      { id: "s14", name: "Montage Mechanik", category: "Produktion", description: "Mechanische Montagearbeiten", maxLevel: 4, isActive: true },
+      { id: "s15", name: "Prüfmittelhandhabung", category: "Qualität", description: "Umgang mit Messmitteln", maxLevel: 3, isActive: true },
+      { id: "s16", name: "Dokumentation", category: "Verwaltung", description: "Technische Dokumentation", maxLevel: 3, isActive: true },
+      { id: "s17", name: "Teamleitung", category: "Führung", description: "Führung kleiner Teams", maxLevel: 3, isActive: true },
+      { id: "s18", name: "Schichtplanung", category: "Führung", description: "Erstellung von Schichtplänen", maxLevel: 3, isActive: true },
     ];
     skillsData.forEach(s => this.skills.set(s.id, s));
 
+    // Erweiterte Unterweisungen
     const trainingsData: Training[] = [
-      { id: "t1", name: "Gabelstapler-Schulung", category: "Sicherheit", description: null, validityMonths: 12, isActive: true },
-      { id: "t2", name: "Erste-Hilfe-Kurs", category: "Sicherheit", description: null, validityMonths: 24, isActive: true },
-      { id: "t3", name: "Brandschutz-Unterweisung", category: "Sicherheit", description: null, validityMonths: 12, isActive: true },
-      { id: "t4", name: "Gefahrstoff-Unterweisung", category: "Sicherheit", description: null, validityMonths: 12, isActive: true },
-      { id: "t5", name: "Arbeitssicherheit Allgemein", category: "Sicherheit", description: null, validityMonths: 12, isActive: true },
-      { id: "t6", name: "DSGVO-Schulung", category: "Compliance", description: null, validityMonths: 24, isActive: true },
-      { id: "t7", name: "Ladungssicherung", category: "Logistik", description: null, validityMonths: 24, isActive: true },
-      { id: "t8", name: "Gefahrgut-Transport", category: "Logistik", description: null, validityMonths: 12, isActive: true },
+      { id: "t1", name: "Gabelstapler-Schulung", category: "Sicherheit", description: "Jährliche Gabelstaplerschulung nach DGUV", validityMonths: 12, isActive: true },
+      { id: "t2", name: "Erste-Hilfe-Kurs", category: "Sicherheit", description: "Erste-Hilfe-Grundausbildung", validityMonths: 24, isActive: true },
+      { id: "t3", name: "Brandschutz-Unterweisung", category: "Sicherheit", description: "Jährliche Brandschutzunterweisung", validityMonths: 12, isActive: true },
+      { id: "t4", name: "Gefahrstoff-Unterweisung", category: "Sicherheit", description: "Umgang mit Gefahrstoffen", validityMonths: 12, isActive: true },
+      { id: "t5", name: "Arbeitssicherheit Allgemein", category: "Sicherheit", description: "Allgemeine Sicherheitsunterweisung", validityMonths: 12, isActive: true },
+      { id: "t6", name: "DSGVO-Schulung", category: "Compliance", description: "Datenschutz-Grundverordnung", validityMonths: 24, isActive: true },
+      { id: "t7", name: "Ladungssicherung", category: "Logistik", description: "VDI 2700 Ladungssicherung", validityMonths: 24, isActive: true },
+      { id: "t8", name: "Gefahrgut-Transport ADR", category: "Logistik", description: "ADR-Schulung für Gefahrguttransport", validityMonths: 60, isActive: true },
+      { id: "t9", name: "Kranführer-Schulung", category: "Sicherheit", description: "Ausbildung zum Kranführer", validityMonths: 12, isActive: true },
+      { id: "t10", name: "Elektrofachkraft UVV", category: "Sicherheit", description: "Unterweisung Elektrofachkräfte", validityMonths: 12, isActive: true },
+      { id: "t11", name: "Arbeiten in der Höhe", category: "Sicherheit", description: "PSA gegen Absturz", validityMonths: 12, isActive: true },
+      { id: "t12", name: "Schweißer-Prüfung", category: "Produktion", description: "Schweißerprüfung nach DIN EN ISO 9606", validityMonths: 24, isActive: true },
+      { id: "t13", name: "Qualitätsmanagement", category: "Qualität", description: "QM-Grundlagen ISO 9001", validityMonths: 36, isActive: true },
+      { id: "t14", name: "5S-Schulung", category: "Produktion", description: "5S-Methodik am Arbeitsplatz", validityMonths: 24, isActive: true },
+      { id: "t15", name: "Umweltschutz-Unterweisung", category: "Compliance", description: "Umweltschutz am Arbeitsplatz", validityMonths: 12, isActive: true },
     ];
     trainingsData.forEach(t => this.trainings.set(t.id, t));
 
+    // Erweiterte Tätigkeitsbeschreibungen
     const jobProfilesData: JobProfile[] = [
-      { id: "jp1", name: "Lagerist", description: "Verantwortlich für Wareneingang, Lagerung und Kommissionierung", externalSystemId: null, isActive: true },
-      { id: "jp2", name: "Produktionsmitarbeiter", description: "Mitarbeiter in der Fertigung und Produktion", externalSystemId: null, isActive: true },
-      { id: "jp3", name: "Fahrer", description: "Transport und Auslieferung von Waren", externalSystemId: null, isActive: true },
-      { id: "jp4", name: "Schweißer", description: "Spezialist für Schweißarbeiten in der Produktion", externalSystemId: null, isActive: true },
+      { id: "jp1", name: "Lagerist", description: "Wareneingang, Lagerung und Kommissionierung", externalSystemId: "SAP-JP001", isActive: true },
+      { id: "jp2", name: "Produktionsmitarbeiter", description: "Mitarbeiter in der Fertigung", externalSystemId: "SAP-JP002", isActive: true },
+      { id: "jp3", name: "LKW-Fahrer", description: "Transport und Auslieferung", externalSystemId: "SAP-JP003", isActive: true },
+      { id: "jp4", name: "Schweißer", description: "Schweißarbeiten WIG/MAG", externalSystemId: "SAP-JP004", isActive: true },
+      { id: "jp5", name: "Schichtführer Produktion", description: "Führung einer Produktionsschicht", externalSystemId: "SAP-JP005", isActive: true },
+      { id: "jp6", name: "Qualitätsprüfer", description: "Durchführung von Qualitätsprüfungen", externalSystemId: "SAP-JP006", isActive: true },
+      { id: "jp7", name: "Elektriker Produktion", description: "Elektrische Instandhaltung", externalSystemId: "SAP-JP007", isActive: true },
+      { id: "jp8", name: "Monteur", description: "Montagearbeiten in der Produktion", externalSystemId: "SAP-JP008", isActive: true },
+      { id: "jp9", name: "Teamleiter Lager", description: "Führung des Lagerteams", externalSystemId: "SAP-JP009", isActive: true },
+      { id: "jp10", name: "Kranführer", description: "Bedienung von Hallenkränen", externalSystemId: "SAP-JP010", isActive: true },
     ];
     jobProfilesData.forEach(jp => this.jobProfiles.set(jp.id, jp));
 
+    // Skill-Anforderungen für Tätigkeitsbeschreibungen
     const jpSkillReqs: JobProfileSkillRequirement[] = [
+      // Lagerist
       { id: "jpsr1", jobProfileId: "jp1", skillId: "s1", requiredLevel: 3, isMandatory: true },
       { id: "jpsr2", jobProfileId: "jp1", skillId: "s6", requiredLevel: 2, isMandatory: true },
-      { id: "jpsr3", jobProfileId: "jp1", skillId: "s2", requiredLevel: 1, isMandatory: false },
+      { id: "jpsr3", jobProfileId: "jp1", skillId: "s8", requiredLevel: 1, isMandatory: false },
+      // Produktionsmitarbeiter
       { id: "jpsr4", jobProfileId: "jp2", skillId: "s4", requiredLevel: 2, isMandatory: true },
       { id: "jpsr5", jobProfileId: "jp2", skillId: "s7", requiredLevel: 3, isMandatory: true },
+      // LKW-Fahrer
       { id: "jpsr6", jobProfileId: "jp3", skillId: "s9", requiredLevel: 4, isMandatory: true },
       { id: "jpsr7", jobProfileId: "jp3", skillId: "s10", requiredLevel: 3, isMandatory: true },
-      { id: "jpsr8", jobProfileId: "jp4", skillId: "s5", requiredLevel: 2, isMandatory: true },
-      { id: "jpsr9", jobProfileId: "jp4", skillId: "s7", requiredLevel: 2, isMandatory: false },
+      // Schweißer
+      { id: "jpsr8", jobProfileId: "jp4", skillId: "s5", requiredLevel: 3, isMandatory: true },
+      { id: "jpsr9", jobProfileId: "jp4", skillId: "s11", requiredLevel: 3, isMandatory: true },
+      // Schichtführer
+      { id: "jpsr10", jobProfileId: "jp5", skillId: "s17", requiredLevel: 2, isMandatory: true },
+      { id: "jpsr11", jobProfileId: "jp5", skillId: "s18", requiredLevel: 2, isMandatory: true },
+      { id: "jpsr12", jobProfileId: "jp5", skillId: "s7", requiredLevel: 3, isMandatory: true },
+      // Qualitätsprüfer
+      { id: "jpsr13", jobProfileId: "jp6", skillId: "s4", requiredLevel: 4, isMandatory: true },
+      { id: "jpsr14", jobProfileId: "jp6", skillId: "s15", requiredLevel: 3, isMandatory: true },
+      { id: "jpsr15", jobProfileId: "jp6", skillId: "s16", requiredLevel: 2, isMandatory: true },
+      // Elektriker
+      { id: "jpsr16", jobProfileId: "jp7", skillId: "s13", requiredLevel: 4, isMandatory: true },
+      // Monteur
+      { id: "jpsr17", jobProfileId: "jp8", skillId: "s14", requiredLevel: 3, isMandatory: true },
+      { id: "jpsr18", jobProfileId: "jp8", skillId: "s4", requiredLevel: 2, isMandatory: false },
+      // Teamleiter Lager
+      { id: "jpsr19", jobProfileId: "jp9", skillId: "s17", requiredLevel: 2, isMandatory: true },
+      { id: "jpsr20", jobProfileId: "jp9", skillId: "s6", requiredLevel: 4, isMandatory: true },
+      { id: "jpsr21", jobProfileId: "jp9", skillId: "s1", requiredLevel: 3, isMandatory: true },
+      // Kranführer
+      { id: "jpsr22", jobProfileId: "jp10", skillId: "s12", requiredLevel: 3, isMandatory: true },
     ];
     jpSkillReqs.forEach(r => this.jobProfileSkillRequirements.set(r.id, r));
 
+    // Unterweisungs-Anforderungen für Tätigkeitsbeschreibungen
     const jpTrainingReqs: JobProfileTrainingRequirement[] = [
+      // Lagerist
       { id: "jptr1", jobProfileId: "jp1", trainingId: "t1", isMandatory: true },
       { id: "jptr2", jobProfileId: "jp1", trainingId: "t3", isMandatory: true },
       { id: "jptr3", jobProfileId: "jp1", trainingId: "t5", isMandatory: true },
+      // Produktionsmitarbeiter
       { id: "jptr4", jobProfileId: "jp2", trainingId: "t5", isMandatory: true },
       { id: "jptr5", jobProfileId: "jp2", trainingId: "t3", isMandatory: true },
-      { id: "jptr6", jobProfileId: "jp3", trainingId: "t7", isMandatory: true },
-      { id: "jptr7", jobProfileId: "jp3", trainingId: "t8", isMandatory: false },
-      { id: "jptr8", jobProfileId: "jp3", trainingId: "t5", isMandatory: true },
-      { id: "jptr9", jobProfileId: "jp4", trainingId: "t5", isMandatory: true },
-      { id: "jptr10", jobProfileId: "jp4", trainingId: "t3", isMandatory: true },
+      { id: "jptr6", jobProfileId: "jp2", trainingId: "t14", isMandatory: false },
+      // LKW-Fahrer
+      { id: "jptr7", jobProfileId: "jp3", trainingId: "t7", isMandatory: true },
+      { id: "jptr8", jobProfileId: "jp3", trainingId: "t8", isMandatory: false },
+      { id: "jptr9", jobProfileId: "jp3", trainingId: "t5", isMandatory: true },
+      { id: "jptr10", jobProfileId: "jp3", trainingId: "t2", isMandatory: true },
+      // Schweißer
+      { id: "jptr11", jobProfileId: "jp4", trainingId: "t5", isMandatory: true },
+      { id: "jptr12", jobProfileId: "jp4", trainingId: "t3", isMandatory: true },
+      { id: "jptr13", jobProfileId: "jp4", trainingId: "t12", isMandatory: true },
+      // Schichtführer
+      { id: "jptr14", jobProfileId: "jp5", trainingId: "t5", isMandatory: true },
+      { id: "jptr15", jobProfileId: "jp5", trainingId: "t3", isMandatory: true },
+      { id: "jptr16", jobProfileId: "jp5", trainingId: "t2", isMandatory: true },
+      // Qualitätsprüfer
+      { id: "jptr17", jobProfileId: "jp6", trainingId: "t5", isMandatory: true },
+      { id: "jptr18", jobProfileId: "jp6", trainingId: "t13", isMandatory: true },
+      // Elektriker
+      { id: "jptr19", jobProfileId: "jp7", trainingId: "t5", isMandatory: true },
+      { id: "jptr20", jobProfileId: "jp7", trainingId: "t10", isMandatory: true },
+      { id: "jptr21", jobProfileId: "jp7", trainingId: "t3", isMandatory: true },
+      // Monteur
+      { id: "jptr22", jobProfileId: "jp8", trainingId: "t5", isMandatory: true },
+      { id: "jptr23", jobProfileId: "jp8", trainingId: "t3", isMandatory: true },
+      // Teamleiter Lager
+      { id: "jptr24", jobProfileId: "jp9", trainingId: "t1", isMandatory: true },
+      { id: "jptr25", jobProfileId: "jp9", trainingId: "t5", isMandatory: true },
+      { id: "jptr26", jobProfileId: "jp9", trainingId: "t2", isMandatory: true },
+      // Kranführer
+      { id: "jptr27", jobProfileId: "jp10", trainingId: "t9", isMandatory: true },
+      { id: "jptr28", jobProfileId: "jp10", trainingId: "t5", isMandatory: true },
+      { id: "jptr29", jobProfileId: "jp10", trainingId: "t11", isMandatory: true },
     ];
     jpTrainingReqs.forEach(r => this.jobProfileTrainingRequirements.set(r.id, r));
 
+    // Erweiterte Mitarbeiter (20 Mitarbeiter)
     const employeesData: Employee[] = [
-      { id: "e1", firstName: "Marcus", lastName: "Bergmann", personnelNumber: "120001", costCenterId: "cc1", department: "Lager A", email: null, isActive: true },
-      { id: "e2", firstName: "Elena", lastName: "Richter", personnelNumber: "120002", costCenterId: "cc1", department: "Lager A", email: null, isActive: true },
-      { id: "e3", firstName: "David", lastName: "Fischer", personnelNumber: "120003", costCenterId: "cc2", department: "Fertigung 1", email: null, isActive: true },
-      { id: "e4", firstName: "Julia", lastName: "Wagner", personnelNumber: "120004", costCenterId: "cc1", department: "Versand", email: null, isActive: true },
-      { id: "e5", firstName: "Stefan", lastName: "Baumann", personnelNumber: "120005", costCenterId: "cc2", department: "Fertigung 2", email: null, isActive: true },
-      { id: "e6", firstName: "Lisa", lastName: "Kramer", personnelNumber: "120006", costCenterId: "cc1", department: "Lager B", email: null, isActive: true },
+      { id: "e1", firstName: "Marcus", lastName: "Bergmann", personnelNumber: "120001", costCenterId: "cc1a", department: "Lager Nord", email: "m.bergmann@firma.de", isActive: true },
+      { id: "e2", firstName: "Elena", lastName: "Richter", personnelNumber: "120002", costCenterId: "cc1a", department: "Lager Nord", email: "e.richter@firma.de", isActive: true },
+      { id: "e3", firstName: "David", lastName: "Fischer", personnelNumber: "120003", costCenterId: "cc2a", department: "Fertigung Halle 1", email: "d.fischer@firma.de", isActive: true },
+      { id: "e4", firstName: "Julia", lastName: "Wagner", personnelNumber: "120004", costCenterId: "cc1c", department: "Versand", email: "j.wagner@firma.de", isActive: true },
+      { id: "e5", firstName: "Stefan", lastName: "Baumann", personnelNumber: "120005", costCenterId: "cc2b", department: "Fertigung Halle 2", email: "s.baumann@firma.de", isActive: true },
+      { id: "e6", firstName: "Lisa", lastName: "Kramer", personnelNumber: "120006", costCenterId: "cc1b", department: "Lager Süd", email: "l.kramer@firma.de", isActive: true },
+      { id: "e7", firstName: "Thomas", lastName: "Schneider", personnelNumber: "120007", costCenterId: "cc2c", department: "Schweißerei", email: "t.schneider@firma.de", isActive: true },
+      { id: "e8", firstName: "Anna", lastName: "Hoffmann", personnelNumber: "120008", costCenterId: "cc4", department: "Qualitätssicherung", email: "a.hoffmann@firma.de", isActive: true },
+      { id: "e9", firstName: "Michael", lastName: "Weber", personnelNumber: "120009", costCenterId: "cc2a", department: "Fertigung Halle 1", email: "m.weber@firma.de", isActive: true },
+      { id: "e10", firstName: "Sarah", lastName: "Müller", personnelNumber: "120010", costCenterId: "cc2d", department: "Montage", email: "s.mueller@firma.de", isActive: true },
+      { id: "e11", firstName: "Christian", lastName: "Becker", personnelNumber: "120011", costCenterId: "cc1a", department: "Lager Nord", email: "c.becker@firma.de", isActive: true },
+      { id: "e12", firstName: "Katharina", lastName: "Schulz", personnelNumber: "120012", costCenterId: "cc2c", department: "Schweißerei", email: "k.schulz@firma.de", isActive: true },
+      { id: "e13", firstName: "Andreas", lastName: "Koch", personnelNumber: "120013", costCenterId: "cc1c", department: "Versand", email: "a.koch@firma.de", isActive: true },
+      { id: "e14", firstName: "Sabine", lastName: "Braun", personnelNumber: "120014", costCenterId: "cc2b", department: "Fertigung Halle 2", email: "s.braun@firma.de", isActive: true },
+      { id: "e15", firstName: "Peter", lastName: "Zimmermann", personnelNumber: "120015", costCenterId: "cc2a", department: "Fertigung Halle 1", email: "p.zimmermann@firma.de", isActive: true },
+      { id: "e16", firstName: "Martina", lastName: "Klein", personnelNumber: "120016", costCenterId: "cc4", department: "Qualitätssicherung", email: "m.klein@firma.de", isActive: true },
+      { id: "e17", firstName: "Frank", lastName: "Werner", personnelNumber: "120017", costCenterId: "cc2d", department: "Montage", email: "f.werner@firma.de", isActive: true },
+      { id: "e18", firstName: "Claudia", lastName: "Hartmann", personnelNumber: "120018", costCenterId: "cc1b", department: "Lager Süd", email: "c.hartmann@firma.de", isActive: true },
+      { id: "e19", firstName: "Jürgen", lastName: "Lange", personnelNumber: "120019", costCenterId: "cc2c", department: "Schweißerei", email: "j.lange@firma.de", isActive: true },
+      { id: "e20", firstName: "Nicole", lastName: "Krause", personnelNumber: "120020", costCenterId: "cc3", department: "Verwaltung", email: "n.krause@firma.de", isActive: true },
     ];
     employeesData.forEach(e => this.employees.set(e.id, e));
 
+    // Mitarbeiter-Tätigkeitsbeschreibungen
     const empJobProfiles: EmployeeJobProfile[] = [
-      { id: "ejp1", employeeId: "e1", jobProfileId: "jp1", assignedAt: new Date() },
-      { id: "ejp2", employeeId: "e2", jobProfileId: "jp1", assignedAt: new Date() },
-      { id: "ejp3", employeeId: "e3", jobProfileId: "jp2", assignedAt: new Date() },
-      { id: "ejp4", employeeId: "e4", jobProfileId: "jp3", assignedAt: new Date() },
-      { id: "ejp5", employeeId: "e5", jobProfileId: "jp2", assignedAt: new Date() },
-      { id: "ejp6", employeeId: "e6", jobProfileId: "jp1", assignedAt: new Date() },
+      { id: "ejp1", employeeId: "e1", jobProfileId: "jp1", assignedAt: new Date("2023-01-15") },
+      { id: "ejp2", employeeId: "e2", jobProfileId: "jp1", assignedAt: new Date("2023-03-01") },
+      { id: "ejp3", employeeId: "e3", jobProfileId: "jp2", assignedAt: new Date("2022-08-01") },
+      { id: "ejp4", employeeId: "e4", jobProfileId: "jp3", assignedAt: new Date("2023-06-15") },
+      { id: "ejp5", employeeId: "e5", jobProfileId: "jp5", assignedAt: new Date("2024-01-01") },
+      { id: "ejp6", employeeId: "e6", jobProfileId: "jp1", assignedAt: new Date("2024-02-15") },
+      { id: "ejp7", employeeId: "e7", jobProfileId: "jp4", assignedAt: new Date("2022-04-01") },
+      { id: "ejp8", employeeId: "e8", jobProfileId: "jp6", assignedAt: new Date("2023-09-01") },
+      { id: "ejp9", employeeId: "e9", jobProfileId: "jp2", assignedAt: new Date("2023-11-01") },
+      { id: "ejp10", employeeId: "e10", jobProfileId: "jp8", assignedAt: new Date("2024-03-01") },
+      { id: "ejp11", employeeId: "e11", jobProfileId: "jp9", assignedAt: new Date("2022-01-01") },
+      { id: "ejp12", employeeId: "e12", jobProfileId: "jp4", assignedAt: new Date("2023-07-01") },
+      { id: "ejp13", employeeId: "e13", jobProfileId: "jp3", assignedAt: new Date("2024-01-15") },
+      { id: "ejp14", employeeId: "e14", jobProfileId: "jp2", assignedAt: new Date("2023-05-01") },
+      { id: "ejp15", employeeId: "e15", jobProfileId: "jp10", assignedAt: new Date("2022-06-01") },
+      { id: "ejp16", employeeId: "e16", jobProfileId: "jp6", assignedAt: new Date("2024-04-01") },
+      { id: "ejp17", employeeId: "e17", jobProfileId: "jp8", assignedAt: new Date("2023-02-01") },
+      { id: "ejp18", employeeId: "e18", jobProfileId: "jp1", assignedAt: new Date("2024-05-01") },
+      { id: "ejp19", employeeId: "e19", jobProfileId: "jp4", assignedAt: new Date("2022-11-01") },
+      { id: "ejp20", employeeId: "e7", jobProfileId: "jp10", assignedAt: new Date("2023-08-01") },
     ];
     empJobProfiles.forEach(ejp => this.employeeJobProfiles.set(ejp.id, ejp));
 
+    // Mitarbeiter-Skills (mit verschiedenen Levels und Verifikationsstatus)
     const empSkills: EmployeeSkill[] = [
-      { id: "es1", employeeId: "e1", skillId: "s1", level: 5, isVerified: true, verifiedAt: new Date() },
-      { id: "es2", employeeId: "e1", skillId: "s6", level: 4, isVerified: true, verifiedAt: new Date() },
-      { id: "es3", employeeId: "e1", skillId: "s2", level: 3, isVerified: true, verifiedAt: new Date() },
-      { id: "es4", employeeId: "e2", skillId: "s1", level: 4, isVerified: true, verifiedAt: new Date() },
-      { id: "es5", employeeId: "e2", skillId: "s6", level: 5, isVerified: true, verifiedAt: new Date() },
-      { id: "es6", employeeId: "e3", skillId: "s4", level: 5, isVerified: true, verifiedAt: new Date() },
-      { id: "es7", employeeId: "e3", skillId: "s7", level: 4, isVerified: true, verifiedAt: new Date() },
-      { id: "es8", employeeId: "e4", skillId: "s9", level: 5, isVerified: true, verifiedAt: new Date() },
-      { id: "es9", employeeId: "e4", skillId: "s10", level: 4, isVerified: true, verifiedAt: new Date() },
-      { id: "es10", employeeId: "e5", skillId: "s5", level: 5, isVerified: true, verifiedAt: new Date() },
-      { id: "es11", employeeId: "e5", skillId: "s7", level: 4, isVerified: true, verifiedAt: new Date() },
-      { id: "es12", employeeId: "e6", skillId: "s1", level: 3, isVerified: false, verifiedAt: null },
+      // e1 - Lagerist, gut qualifiziert
+      { id: "es1", employeeId: "e1", skillId: "s1", level: 5, isVerified: true, verifiedAt: new Date("2024-03-15") },
+      { id: "es2", employeeId: "e1", skillId: "s6", level: 4, isVerified: true, verifiedAt: new Date("2024-03-15") },
+      { id: "es3", employeeId: "e1", skillId: "s8", level: 2, isVerified: true, verifiedAt: new Date("2024-01-10") },
+      // e2 - Lageristin, fehlt s8
+      { id: "es4", employeeId: "e2", skillId: "s1", level: 4, isVerified: true, verifiedAt: new Date("2024-02-20") },
+      { id: "es5", employeeId: "e2", skillId: "s6", level: 3, isVerified: true, verifiedAt: new Date("2024-02-20") },
+      // e3 - Produktionsmitarbeiter, voll qualifiziert
+      { id: "es6", employeeId: "e3", skillId: "s4", level: 3, isVerified: true, verifiedAt: new Date("2023-09-01") },
+      { id: "es7", employeeId: "e3", skillId: "s7", level: 4, isVerified: true, verifiedAt: new Date("2023-09-01") },
+      // e4 - Fahrerin
+      { id: "es8", employeeId: "e4", skillId: "s9", level: 5, isVerified: true, verifiedAt: new Date("2024-01-15") },
+      { id: "es9", employeeId: "e4", skillId: "s10", level: 4, isVerified: true, verifiedAt: new Date("2024-01-15") },
+      // e5 - Schichtführer, fehlt s18
+      { id: "es10", employeeId: "e5", skillId: "s17", level: 2, isVerified: true, verifiedAt: new Date("2024-02-01") },
+      { id: "es11", employeeId: "e5", skillId: "s7", level: 4, isVerified: true, verifiedAt: new Date("2023-06-01") },
+      // e6 - neue Lageristin, Skills noch nicht verifiziert
+      { id: "es12", employeeId: "e6", skillId: "s1", level: 2, isVerified: false, verifiedAt: null },
+      { id: "es13", employeeId: "e6", skillId: "s6", level: 1, isVerified: false, verifiedAt: null },
+      // e7 - Schweißer, voll qualifiziert
+      { id: "es14", employeeId: "e7", skillId: "s5", level: 5, isVerified: true, verifiedAt: new Date("2023-04-01") },
+      { id: "es15", employeeId: "e7", skillId: "s11", level: 4, isVerified: true, verifiedAt: new Date("2023-04-01") },
+      { id: "es16", employeeId: "e7", skillId: "s12", level: 3, isVerified: true, verifiedAt: new Date("2024-06-01") },
+      // e8 - Qualitätsprüferin
+      { id: "es17", employeeId: "e8", skillId: "s4", level: 5, isVerified: true, verifiedAt: new Date("2023-10-01") },
+      { id: "es18", employeeId: "e8", skillId: "s15", level: 3, isVerified: true, verifiedAt: new Date("2023-10-01") },
+      { id: "es19", employeeId: "e8", skillId: "s16", level: 2, isVerified: true, verifiedAt: new Date("2023-10-01") },
+      // e9 - Produktionsmitarbeiter, fehlt s4
+      { id: "es20", employeeId: "e9", skillId: "s7", level: 3, isVerified: true, verifiedAt: new Date("2023-12-01") },
+      // e10 - Monteurin
+      { id: "es21", employeeId: "e10", skillId: "s14", level: 3, isVerified: true, verifiedAt: new Date("2024-04-01") },
+      { id: "es22", employeeId: "e10", skillId: "s4", level: 2, isVerified: true, verifiedAt: new Date("2024-04-01") },
+      // e11 - Teamleiter Lager
+      { id: "es23", employeeId: "e11", skillId: "s17", level: 3, isVerified: true, verifiedAt: new Date("2022-02-01") },
+      { id: "es24", employeeId: "e11", skillId: "s6", level: 5, isVerified: true, verifiedAt: new Date("2022-02-01") },
+      { id: "es25", employeeId: "e11", skillId: "s1", level: 4, isVerified: true, verifiedAt: new Date("2022-02-01") },
+      // e12 - Schweißerin, Level zu niedrig
+      { id: "es26", employeeId: "e12", skillId: "s5", level: 2, isVerified: true, verifiedAt: new Date("2023-08-01") },
+      { id: "es27", employeeId: "e12", skillId: "s11", level: 2, isVerified: true, verifiedAt: new Date("2023-08-01") },
+      // e13 - LKW-Fahrer, neu
+      { id: "es28", employeeId: "e13", skillId: "s9", level: 4, isVerified: true, verifiedAt: new Date("2024-02-01") },
+      { id: "es29", employeeId: "e13", skillId: "s10", level: 2, isVerified: false, verifiedAt: null },
+      // e14 - Produktionsmitarbeiter
+      { id: "es30", employeeId: "e14", skillId: "s4", level: 3, isVerified: true, verifiedAt: new Date("2023-06-01") },
+      { id: "es31", employeeId: "e14", skillId: "s7", level: 4, isVerified: true, verifiedAt: new Date("2023-06-01") },
+      // e15 - Kranführer
+      { id: "es32", employeeId: "e15", skillId: "s12", level: 4, isVerified: true, verifiedAt: new Date("2022-07-01") },
+      // e16 - Qualitätsprüferin, neu
+      { id: "es33", employeeId: "e16", skillId: "s4", level: 3, isVerified: false, verifiedAt: null },
+      { id: "es34", employeeId: "e16", skillId: "s15", level: 2, isVerified: false, verifiedAt: null },
+      // e17 - Monteur
+      { id: "es35", employeeId: "e17", skillId: "s14", level: 4, isVerified: true, verifiedAt: new Date("2023-03-01") },
+      // e18 - Lageristin, noch ohne Skills
+      // e19 - Schweißer, erfahren
+      { id: "es36", employeeId: "e19", skillId: "s5", level: 5, isVerified: true, verifiedAt: new Date("2022-12-01") },
+      { id: "es37", employeeId: "e19", skillId: "s11", level: 5, isVerified: true, verifiedAt: new Date("2022-12-01") },
+      // e20 - Verwaltung, zusätzlicher Skill
+      { id: "es38", employeeId: "e20", skillId: "s8", level: 3, isVerified: true, verifiedAt: new Date("2024-01-15") },
     ];
     empSkills.forEach(es => this.employeeSkills.set(es.id, es));
 
+    // Mitarbeiter-Unterweisungen (mit verschiedenen Status)
     const empTrainings: EmployeeTraining[] = [
+      // e1 - Lagerist, einige laufen bald ab
       { id: "et1", employeeId: "e1", trainingId: "t1", completedAt: "2024-06-15", expiresAt: "2025-06-15", status: "valid" },
       { id: "et2", employeeId: "e1", trainingId: "t3", completedAt: "2023-12-20", expiresAt: "2024-12-20", status: "expiring" },
-      { id: "et3", employeeId: "e1", trainingId: "t2", completedAt: "2024-03-10", expiresAt: "2026-03-10", status: "valid" },
+      { id: "et3", employeeId: "e1", trainingId: "t5", completedAt: "2024-03-10", expiresAt: "2025-03-10", status: "valid" },
+      // e2 - Lageristin, fehlt t3
       { id: "et4", employeeId: "e2", trainingId: "t1", completedAt: "2024-08-20", expiresAt: "2025-08-20", status: "valid" },
       { id: "et5", employeeId: "e2", trainingId: "t5", completedAt: "2024-05-05", expiresAt: "2025-05-05", status: "valid" },
+      // e3 - Produktionsmitarbeiter, abgelaufene Unterweisungen
       { id: "et6", employeeId: "e3", trainingId: "t5", completedAt: "2023-06-01", expiresAt: "2024-06-01", status: "expired" },
       { id: "et7", employeeId: "e3", trainingId: "t3", completedAt: "2023-05-15", expiresAt: "2024-05-15", status: "expired" },
-      { id: "et8", employeeId: "e4", trainingId: "t8", completedAt: "2024-09-12", expiresAt: "2025-09-12", status: "valid" },
-      { id: "et9", employeeId: "e4", trainingId: "t7", completedAt: "2024-07-08", expiresAt: "2026-07-08", status: "valid" },
-      { id: "et10", employeeId: "e5", trainingId: "t5", completedAt: "2023-12-01", expiresAt: "2024-12-01", status: "expiring" },
-      { id: "et11", employeeId: "e6", trainingId: "t1", completedAt: null, expiresAt: null, status: "pending" },
-      { id: "et12", employeeId: "e6", trainingId: "t3", completedAt: null, expiresAt: null, status: "pending" },
+      // e4 - Fahrerin, voll qualifiziert
+      { id: "et8", employeeId: "e4", trainingId: "t7", completedAt: "2024-09-12", expiresAt: "2026-09-12", status: "valid" },
+      { id: "et9", employeeId: "e4", trainingId: "t8", completedAt: "2024-07-08", expiresAt: "2029-07-08", status: "valid" },
+      { id: "et10", employeeId: "e4", trainingId: "t5", completedAt: "2024-07-08", expiresAt: "2025-07-08", status: "valid" },
+      { id: "et11", employeeId: "e4", trainingId: "t2", completedAt: "2024-03-15", expiresAt: "2026-03-15", status: "valid" },
+      // e5 - Schichtführer, läuft bald ab
+      { id: "et12", employeeId: "e5", trainingId: "t5", completedAt: "2023-12-01", expiresAt: "2024-12-01", status: "expiring" },
+      { id: "et13", employeeId: "e5", trainingId: "t3", completedAt: "2024-01-15", expiresAt: "2025-01-15", status: "expiring" },
+      { id: "et14", employeeId: "e5", trainingId: "t2", completedAt: "2024-06-01", expiresAt: "2026-06-01", status: "valid" },
+      // e6 - neue Lageristin, pending
+      { id: "et15", employeeId: "e6", trainingId: "t1", completedAt: null, expiresAt: null, status: "pending" },
+      { id: "et16", employeeId: "e6", trainingId: "t3", completedAt: null, expiresAt: null, status: "pending" },
+      { id: "et17", employeeId: "e6", trainingId: "t5", completedAt: null, expiresAt: null, status: "pending" },
+      // e7 - Schweißer, voll qualifiziert
+      { id: "et18", employeeId: "e7", trainingId: "t5", completedAt: "2024-04-01", expiresAt: "2025-04-01", status: "valid" },
+      { id: "et19", employeeId: "e7", trainingId: "t3", completedAt: "2024-04-01", expiresAt: "2025-04-01", status: "valid" },
+      { id: "et20", employeeId: "e7", trainingId: "t12", completedAt: "2024-02-01", expiresAt: "2026-02-01", status: "valid" },
+      { id: "et21", employeeId: "e7", trainingId: "t9", completedAt: "2024-06-01", expiresAt: "2025-06-01", status: "valid" },
+      // e8 - Qualitätsprüferin
+      { id: "et22", employeeId: "e8", trainingId: "t5", completedAt: "2024-09-01", expiresAt: "2025-09-01", status: "valid" },
+      { id: "et23", employeeId: "e8", trainingId: "t13", completedAt: "2023-09-01", expiresAt: "2026-09-01", status: "valid" },
+      // e9 - Produktionsmitarbeiter, eine abgelaufen
+      { id: "et24", employeeId: "e9", trainingId: "t5", completedAt: "2023-10-15", expiresAt: "2024-10-15", status: "expired" },
+      { id: "et25", employeeId: "e9", trainingId: "t3", completedAt: "2024-11-01", expiresAt: "2025-11-01", status: "valid" },
+      // e10 - Monteurin
+      { id: "et26", employeeId: "e10", trainingId: "t5", completedAt: "2024-03-01", expiresAt: "2025-03-01", status: "valid" },
+      { id: "et27", employeeId: "e10", trainingId: "t3", completedAt: "2024-03-01", expiresAt: "2025-03-01", status: "valid" },
+      // e11 - Teamleiter Lager
+      { id: "et28", employeeId: "e11", trainingId: "t1", completedAt: "2024-02-01", expiresAt: "2025-02-01", status: "valid" },
+      { id: "et29", employeeId: "e11", trainingId: "t5", completedAt: "2024-01-15", expiresAt: "2025-01-15", status: "expiring" },
+      { id: "et30", employeeId: "e11", trainingId: "t2", completedAt: "2023-01-15", expiresAt: "2025-01-15", status: "expiring" },
+      // e12 - Schweißerin, fehlt t12
+      { id: "et31", employeeId: "e12", trainingId: "t5", completedAt: "2024-07-01", expiresAt: "2025-07-01", status: "valid" },
+      { id: "et32", employeeId: "e12", trainingId: "t3", completedAt: "2024-07-01", expiresAt: "2025-07-01", status: "valid" },
+      // e13 - LKW-Fahrer, fehlt t8
+      { id: "et33", employeeId: "e13", trainingId: "t7", completedAt: "2024-01-15", expiresAt: "2026-01-15", status: "valid" },
+      { id: "et34", employeeId: "e13", trainingId: "t5", completedAt: "2024-01-15", expiresAt: "2025-01-15", status: "expiring" },
+      { id: "et35", employeeId: "e13", trainingId: "t2", completedAt: "2024-01-15", expiresAt: "2026-01-15", status: "valid" },
+      // e14 - Produktionsmitarbeiter
+      { id: "et36", employeeId: "e14", trainingId: "t5", completedAt: "2024-05-01", expiresAt: "2025-05-01", status: "valid" },
+      { id: "et37", employeeId: "e14", trainingId: "t3", completedAt: "2024-05-01", expiresAt: "2025-05-01", status: "valid" },
+      { id: "et38", employeeId: "e14", trainingId: "t14", completedAt: "2024-05-01", expiresAt: "2026-05-01", status: "valid" },
+      // e15 - Kranführer, Unterweisung läuft aus
+      { id: "et39", employeeId: "e15", trainingId: "t9", completedAt: "2023-12-01", expiresAt: "2024-12-01", status: "expiring" },
+      { id: "et40", employeeId: "e15", trainingId: "t5", completedAt: "2024-06-01", expiresAt: "2025-06-01", status: "valid" },
+      { id: "et41", employeeId: "e15", trainingId: "t11", completedAt: "2024-06-01", expiresAt: "2025-06-01", status: "valid" },
+      // e16 - Qualitätsprüferin neu, pending
+      { id: "et42", employeeId: "e16", trainingId: "t5", completedAt: null, expiresAt: null, status: "pending" },
+      { id: "et43", employeeId: "e16", trainingId: "t13", completedAt: null, expiresAt: null, status: "pending" },
+      // e17 - Monteur
+      { id: "et44", employeeId: "e17", trainingId: "t5", completedAt: "2024-02-01", expiresAt: "2025-02-01", status: "valid" },
+      { id: "et45", employeeId: "e17", trainingId: "t3", completedAt: "2024-02-01", expiresAt: "2025-02-01", status: "valid" },
+      // e18 - Lageristin neu, keine Unterweisungen
+      // e19 - Schweißer erfahren
+      { id: "et46", employeeId: "e19", trainingId: "t5", completedAt: "2024-11-01", expiresAt: "2025-11-01", status: "valid" },
+      { id: "et47", employeeId: "e19", trainingId: "t3", completedAt: "2024-11-01", expiresAt: "2025-11-01", status: "valid" },
+      { id: "et48", employeeId: "e19", trainingId: "t12", completedAt: "2023-11-01", expiresAt: "2025-11-01", status: "valid" },
+      // e20 - Verwaltung, allgemeine Unterweisungen
+      { id: "et49", employeeId: "e20", trainingId: "t5", completedAt: "2024-01-15", expiresAt: "2025-01-15", status: "expiring" },
+      { id: "et50", employeeId: "e20", trainingId: "t6", completedAt: "2024-01-15", expiresAt: "2026-01-15", status: "valid" },
     ];
     empTrainings.forEach(et => this.employeeTrainings.set(et.id, et));
   }

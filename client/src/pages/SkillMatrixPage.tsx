@@ -1,73 +1,107 @@
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { SkillMatrix } from "@/components/SkillMatrix";
+import { Skeleton } from "@/components/ui/skeleton";
 
-// todo: remove mock functionality
-const mockEmployees = [
-  { id: "1", firstName: "Marcus", lastName: "Bergmann", personnelNumber: "120001", costCenter: "Logistik" },
-  { id: "2", firstName: "Elena", lastName: "Richter", personnelNumber: "120002", costCenter: "Logistik" },
-  { id: "3", firstName: "David", lastName: "Fischer", personnelNumber: "120003", costCenter: "Produktion" },
-  { id: "4", firstName: "Julia", lastName: "Wagner", personnelNumber: "120004", costCenter: "Logistik" },
-  { id: "5", firstName: "Stefan", lastName: "Baumann", personnelNumber: "120005", costCenter: "Produktion" },
-  { id: "6", firstName: "Lisa", lastName: "Kramer", personnelNumber: "120006", costCenter: "Logistik" },
-  { id: "7", firstName: "Peter", lastName: "Hoffmann", personnelNumber: "120007", costCenter: "Produktion" },
-  { id: "8", firstName: "Sarah", lastName: "Neumann", personnelNumber: "120008", costCenter: "IT" },
-  { id: "9", firstName: "Michael", lastName: "Weber", personnelNumber: "120009", costCenter: "IT" },
-  { id: "10", firstName: "Sandra", lastName: "Mueller", personnelNumber: "120010", costCenter: "Logistik" },
-];
+interface Employee {
+  id: string;
+  firstName: string;
+  lastName: string;
+  personnelNumber: string;
+  costCenterId: string;
+  department: string | null;
+  skills: EmployeeSkill[];
+}
 
-// todo: remove mock functionality
-const mockSkills = [
-  { id: "1", name: "Gabelstapler", category: "Logistik" },
-  { id: "2", name: "Kommissionierung", category: "Logistik" },
-  { id: "3", name: "Erste Hilfe", category: "Sicherheit" },
-  { id: "4", name: "Gefahrstoffe", category: "Sicherheit" },
-  { id: "5", name: "Führung", category: "Management" },
-  { id: "6", name: "Schweißen", category: "Produktion" },
-  { id: "7", name: "IT-Systeme", category: "IT" },
-  { id: "8", name: "Verpackung", category: "Logistik" },
-  { id: "9", name: "Lagerverwaltung", category: "Logistik" },
-  { id: "10", name: "Montage", category: "Produktion" },
-  { id: "11", name: "Lagerarbeit", category: "Logistik" },
-  { id: "12", name: "Cross-Docking", category: "Logistik" },
-  { id: "13", name: "Schubmast", category: "Logistik" },
-  { id: "14", name: "Kommissionierer", category: "Logistik" },
-  { id: "15", name: "RFID", category: "IT" },
-];
+interface EmployeeSkill {
+  id: string;
+  skillId: string;
+  level: number;
+  isVerified: boolean;
+}
 
-// todo: remove mock functionality
-const mockEmployeeSkills = [
-  { employeeId: "1", skillId: "1", level: 5, maxLevel: 5 },
-  { employeeId: "1", skillId: "2", level: 4, maxLevel: 5 },
-  { employeeId: "1", skillId: "3", level: 3, maxLevel: 5 },
-  { employeeId: "1", skillId: "11", level: 5, maxLevel: 5 },
-  { employeeId: "2", skillId: "1", level: 4, maxLevel: 5 },
-  { employeeId: "2", skillId: "4", level: 5, maxLevel: 5 },
-  { employeeId: "2", skillId: "8", level: 3, maxLevel: 5 },
-  { employeeId: "3", skillId: "3", level: 3, maxLevel: 5 },
-  { employeeId: "3", skillId: "6", level: 5, maxLevel: 5 },
-  { employeeId: "3", skillId: "10", level: 4, maxLevel: 5 },
-  { employeeId: "4", skillId: "1", level: 3, maxLevel: 5 },
-  { employeeId: "4", skillId: "9", level: 5, maxLevel: 5 },
-  { employeeId: "4", skillId: "12", level: 4, maxLevel: 5 },
-  { employeeId: "5", skillId: "4", level: 4, maxLevel: 5 },
-  { employeeId: "5", skillId: "6", level: 5, maxLevel: 5 },
-  { employeeId: "5", skillId: "10", level: 5, maxLevel: 5 },
-  { employeeId: "6", skillId: "1", level: 5, maxLevel: 5 },
-  { employeeId: "6", skillId: "3", level: 4, maxLevel: 5 },
-  { employeeId: "6", skillId: "15", level: 3, maxLevel: 5 },
-  { employeeId: "7", skillId: "6", level: 4, maxLevel: 5 },
-  { employeeId: "7", skillId: "10", level: 5, maxLevel: 5 },
-  { employeeId: "8", skillId: "7", level: 5, maxLevel: 5 },
-  { employeeId: "8", skillId: "15", level: 4, maxLevel: 5 },
-  { employeeId: "9", skillId: "7", level: 4, maxLevel: 5 },
-  { employeeId: "9", skillId: "15", level: 5, maxLevel: 5 },
-  { employeeId: "10", skillId: "1", level: 4, maxLevel: 5 },
-  { employeeId: "10", skillId: "8", level: 5, maxLevel: 5 },
-  { employeeId: "10", skillId: "13", level: 3, maxLevel: 5 },
-];
+interface Skill {
+  id: string;
+  name: string;
+  category: string;
+  maxLevel: number;
+}
 
-const categories = ["Logistik", "Sicherheit", "Produktion", "IT", "Management"];
+interface CostCenter {
+  id: string;
+  name: string;
+  code: string;
+}
 
 export default function SkillMatrixPage() {
+  const { data: employees = [], isLoading: loadingEmployees } = useQuery<Employee[]>({
+    queryKey: ["/api/employees"],
+  });
+
+  const { data: skills = [], isLoading: loadingSkills } = useQuery<Skill[]>({
+    queryKey: ["/api/skills"],
+  });
+
+  const { data: costCenters = [] } = useQuery<CostCenter[]>({
+    queryKey: ["/api/cost-centers"],
+  });
+
+  const isLoading = loadingEmployees || loadingSkills;
+
+  const matrixEmployees = useMemo(() => {
+    return employees.map(emp => {
+      const cc = costCenters.find(c => c.id === emp.costCenterId);
+      return {
+        id: emp.id,
+        firstName: emp.firstName,
+        lastName: emp.lastName,
+        personnelNumber: emp.personnelNumber,
+        costCenter: cc?.name || emp.department || "Unbekannt",
+      };
+    });
+  }, [employees, costCenters]);
+
+  const matrixSkills = useMemo(() => {
+    return skills.map(skill => ({
+      id: skill.id,
+      name: skill.name,
+      category: skill.category,
+    }));
+  }, [skills]);
+
+  const matrixEmployeeSkills = useMemo(() => {
+    return employees.flatMap(emp =>
+      emp.skills.map(s => {
+        const skill = skills.find(sk => sk.id === s.skillId);
+        return {
+          employeeId: emp.id,
+          skillId: s.skillId,
+          level: s.level,
+          maxLevel: skill?.maxLevel || 5,
+        };
+      })
+    );
+  }, [employees, skills]);
+
+  const categories = useMemo(() => {
+    const cats = Array.from(new Set(skills.map(s => s.category)));
+    return cats.sort();
+  }, [skills]);
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6" data-testid="page-skill-matrix">
+        <div>
+          <h1 className="text-2xl font-semibold">Qualifikations-Matrix</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Mitarbeiter-Skills in der Organisation vergleichen und anzeigen
+          </p>
+        </div>
+        <Skeleton className="h-[400px] w-full" />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6" data-testid="page-skill-matrix">
       <div>
@@ -78,9 +112,9 @@ export default function SkillMatrixPage() {
       </div>
 
       <SkillMatrix
-        employees={mockEmployees}
-        skills={mockSkills}
-        employeeSkills={mockEmployeeSkills}
+        employees={matrixEmployees}
+        skills={matrixSkills}
+        employeeSkills={matrixEmployeeSkills}
         categories={categories}
         onCellClick={(empId, skillId) => console.log(`Skill bearbeiten: Mitarbeiter ${empId}, Skill ${skillId}`)}
       />

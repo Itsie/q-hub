@@ -8,8 +8,10 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AppSidebar } from "@/components/AppSidebar";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { GlobalSearch } from "@/components/GlobalSearch";
 
 import Dashboard from "@/pages/Dashboard";
+import TeamOverview from "@/pages/TeamOverview";
 import Employees from "@/pages/Employees";
 import Skills from "@/pages/Skills";
 import JobProfiles from "@/pages/JobProfiles";
@@ -27,6 +29,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
+      <Route path="/team" component={TeamOverview} />
       <Route path="/employees" component={Employees} />
       <Route path="/skills" component={Skills} />
       <Route path="/job-profiles" component={JobProfiles} />
@@ -57,8 +60,11 @@ function App() {
             <div className="flex h-screen w-full">
               <AppSidebar />
               <SidebarInset className="flex flex-col flex-1 overflow-hidden">
-                <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b px-4">
+                <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b px-4">
                   <SidebarTrigger data-testid="button-sidebar-toggle" />
+                  <div className="flex-1 flex justify-center">
+                    <GlobalSearch />
+                  </div>
                   <ThemeToggle />
                 </header>
                 <ScrollArea className="flex-1">

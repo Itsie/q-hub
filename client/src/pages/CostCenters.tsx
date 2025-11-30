@@ -1,126 +1,296 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { CostCenterTree } from "@/components/CostCenterTree";
 import { EmployeeAvatar } from "@/components/EmployeeAvatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Building2,
   Users,
   Award,
-  Layers,
-  Plus,
-  Search,
-  Edit,
+  GraduationCap,
   ChevronRight,
+  ChevronDown,
+  Folder,
+  FolderOpen,
+  CheckCircle2,
+  AlertCircle,
+  XCircle,
 } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Link } from "wouter";
+import { cn } from "@/lib/utils";
 
-// todo: remove mock functionality
-const mockCostCenters = [
-  {
-    id: "1",
-    number: "100000",
-    name: "Logistik",
-    isParent: true,
-    employeeCount: 120,
-    children: [
-      { id: "1-1", number: "110000", name: "Lager A", isParent: false, employeeCount: 45 },
-      { id: "1-2", number: "120000", name: "Lager B", isParent: false, employeeCount: 38 },
-      { id: "1-3", number: "130000", name: "Versand", isParent: false, employeeCount: 37 },
-    ],
-  },
-  {
-    id: "2",
-    number: "200000",
-    name: "Produktion",
-    isParent: true,
-    employeeCount: 85,
-    children: [
-      { id: "2-1", number: "210000", name: "Fertigung 1", isParent: false, employeeCount: 42 },
-      { id: "2-2", number: "220000", name: "Fertigung 2", isParent: false, employeeCount: 43 },
-    ],
-  },
-  {
-    id: "3",
-    number: "300000",
-    name: "IT",
-    isParent: true,
-    employeeCount: 28,
-    children: [
-      { id: "3-1", number: "310000", name: "Infrastruktur", isParent: false, employeeCount: 12 },
-      { id: "3-2", number: "320000", name: "Entwicklung", isParent: false, employeeCount: 16 },
-    ],
-  },
-  {
-    id: "4",
-    number: "400000",
-    name: "Verwaltung",
-    isParent: true,
-    employeeCount: 15,
-    children: [
-      { id: "4-1", number: "410000", name: "Personal", isParent: false, employeeCount: 8 },
-      { id: "4-2", number: "420000", name: "Finanzen", isParent: false, employeeCount: 7 },
-    ],
-  },
-];
+interface CostCenter {
+  id: string;
+  name: string;
+  code: string;
+  parentId: string | null;
+}
 
-// todo: remove mock functionality
-const mockCostCenterDetails = {
-  "1-1": {
-    employees: [
-      { id: "1", firstName: "Marcus", lastName: "Bergmann", personnelNumber: "120001" },
-      { id: "2", firstName: "Elena", lastName: "Richter", personnelNumber: "120002" },
-      { id: "4", firstName: "Julia", lastName: "Wagner", personnelNumber: "120004" },
-    ],
-    skillsets: [
-      { id: "1", name: "Lagerist", assigned: 35 },
-      { id: "2", name: "Staplerfahrer", assigned: 20 },
-    ],
-    topSkills: [
-      { id: "1", name: "Gabelstapler-Bedienung", count: 42 },
-      { id: "2", name: "Lagerverwaltung", count: 38 },
-      { id: "3", name: "Arbeitssicherheit", count: 45 },
-    ],
-  },
-};
+interface Employee {
+  id: string;
+  firstName: string;
+  lastName: string;
+  personnelNumber: string;
+  costCenterId: string;
+  department: string | null;
+  skills: { skillId: string; level: number }[];
+  trainings: { trainingId: string; status: string }[];
+  jobProfiles: { jobProfileId: string }[];
+}
 
-export default function CostCenters() {
-  const [selectedCostCenter, setSelectedCostCenter] = useState<any>(null);
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+interface Skill {
+  id: string;
+  name: string;
+  category: string;
+}
 
-  const details = selectedCostCenter ? mockCostCenterDetails["1-1"] : null;
+interface JobProfile {
+  id: string;
+  name: string;
+}
+
+interface CostCenterNode extends CostCenter {
+  children: CostCenterNode[];
+  employeeCount: number;
+}
+
+function buildCostCenterTree(costCenters: CostCenter[], employees: Employee[]): CostCenterNode[] {
+  const employeeCountMap = new Map<string, number>();
+  employees.forEach(emp => {
+    const count = employeeCountMap.get(emp.costCenterId) || 0;
+    employeeCountMap.set(emp.costCenterId, count + 1);
+  });
+
+  const nodeMap = new Map<string, CostCenterNode>();
+  costCenters.forEach(cc => {
+    nodeMap.set(cc.id, {
+      ...cc,
+      children: [],
+      employeeCount: employeeCountMap.get(cc.id) || 0,
+    });
+  });
+
+  const roots: CostCenterNode[] = [];
+  costCenters.forEach(cc => {
+    const node = nodeMap.get(cc.id)!;
+    if (cc.parentId && nodeMap.has(cc.parentId)) {
+      nodeMap.get(cc.parentId)!.children.push(node);
+    } else if (!cc.parentId) {
+      roots.push(node);
+    }
+  });
+
+  const calculateTotalEmployees = (node: CostCenterNode): number => {
+    let total = node.employeeCount;
+    node.children.forEach(child => {
+      total += calculateTotalEmployees(child);
+    });
+    return total;
+  };
+
+  roots.forEach(root => {
+    root.employeeCount = calculateTotalEmployees(root);
+    root.children.forEach(child => {
+      child.employeeCount = calculateTotalEmployees(child);
+    });
+  });
+
+  return roots;
+}
+
+function CostCenterTreeItem({
+  node,
+  selectedId,
+  onSelect,
+  level = 0,
+}: {
+  node: CostCenterNode;
+  selectedId: string | null;
+  onSelect: (node: CostCenterNode) => void;
+  level?: number;
+}) {
+  const [isExpanded, setIsExpanded] = useState(true);
+  const hasChildren = node.children.length > 0;
+  const isSelected = selectedId === node.id;
 
   return (
-    <div className="space-y-6" data-testid="page-cost-centers">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <div
+        className={cn(
+          "flex items-center gap-2 py-1.5 px-2 rounded-md cursor-pointer hover-elevate",
+          isSelected && "bg-accent"
+        )}
+        style={{ paddingLeft: `${level * 16 + 8}px` }}
+        onClick={() => onSelect(node)}
+      >
+        {hasChildren ? (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsExpanded(!isExpanded);
+            }}
+            className="p-0.5"
+          >
+            {isExpanded ? (
+              <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+            ) : (
+              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+            )}
+          </button>
+        ) : (
+          <div className="w-4" />
+        )}
+        {hasChildren ? (
+          isExpanded ? (
+            <FolderOpen className="h-4 w-4 text-primary" />
+          ) : (
+            <Folder className="h-4 w-4 text-primary" />
+          )
+        ) : (
+          <Building2 className="h-4 w-4 text-muted-foreground" />
+        )}
+        <span className="text-sm font-medium flex-1 truncate">{node.name}</span>
+        <Badge variant="outline" className="text-[10px] font-mono">
+          {node.code}
+        </Badge>
+        <Badge variant="secondary" className="text-[10px]">
+          {node.employeeCount}
+        </Badge>
+      </div>
+      {isExpanded && hasChildren && (
+        <div>
+          {node.children.map(child => (
+            <CostCenterTreeItem
+              key={child.id}
+              node={child}
+              selectedId={selectedId}
+              onSelect={onSelect}
+              level={level + 1}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function CostCenters() {
+  const [selectedCostCenter, setSelectedCostCenter] = useState<CostCenterNode | null>(null);
+
+  const { data: costCenters = [], isLoading: loadingCostCenters } = useQuery<CostCenter[]>({
+    queryKey: ["/api/cost-centers"],
+  });
+
+  const { data: employees = [], isLoading: loadingEmployees } = useQuery<Employee[]>({
+    queryKey: ["/api/employees"],
+  });
+
+  const { data: skills = [] } = useQuery<Skill[]>({
+    queryKey: ["/api/skills"],
+  });
+
+  const { data: jobProfiles = [] } = useQuery<JobProfile[]>({
+    queryKey: ["/api/job-profiles"],
+  });
+
+  const isLoading = loadingCostCenters || loadingEmployees;
+
+  const costCenterTree = useMemo(() => {
+    return buildCostCenterTree(costCenters, employees);
+  }, [costCenters, employees]);
+
+  const selectedEmployees = useMemo(() => {
+    if (!selectedCostCenter) return [];
+    
+    const collectCostCenterIds = (node: CostCenterNode): string[] => {
+      const ids = [node.id];
+      node.children.forEach(child => {
+        ids.push(...collectCostCenterIds(child));
+      });
+      return ids;
+    };
+    
+    const relevantCostCenterIds = collectCostCenterIds(selectedCostCenter);
+    return employees.filter(emp => relevantCostCenterIds.includes(emp.costCenterId));
+  }, [selectedCostCenter, employees]);
+
+  const selectedStats = useMemo(() => {
+    if (!selectedEmployees.length) return null;
+
+    const skillCounts = new Map<string, number>();
+    const jobProfileCounts = new Map<string, number>();
+    let validTrainings = 0;
+    let expiringTrainings = 0;
+    let expiredTrainings = 0;
+
+    selectedEmployees.forEach(emp => {
+      emp.skills.forEach(s => {
+        const count = skillCounts.get(s.skillId) || 0;
+        skillCounts.set(s.skillId, count + 1);
+      });
+      emp.jobProfiles.forEach(jp => {
+        const count = jobProfileCounts.get(jp.jobProfileId) || 0;
+        jobProfileCounts.set(jp.jobProfileId, count + 1);
+      });
+      emp.trainings.forEach(t => {
+        if (t.status === "valid") validTrainings++;
+        else if (t.status === "expiring") expiringTrainings++;
+        else if (t.status === "expired") expiredTrainings++;
+      });
+    });
+
+    const topSkills = Array.from(skillCounts.entries())
+      .map(([skillId, count]) => ({
+        id: skillId,
+        name: skills.find(s => s.id === skillId)?.name || "Unbekannt",
+        count,
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+
+    const topJobProfiles = Array.from(jobProfileCounts.entries())
+      .map(([jpId, count]) => ({
+        id: jpId,
+        name: jobProfiles.find(jp => jp.id === jpId)?.name || "Unbekannt",
+        count,
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+
+    return {
+      topSkills,
+      topJobProfiles,
+      validTrainings,
+      expiringTrainings,
+      expiredTrainings,
+    };
+  }, [selectedEmployees, skills, jobProfiles]);
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6" data-testid="page-cost-centers">
         <div>
           <h1 className="text-2xl font-semibold">Kostenstellen</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Organisationsstruktur und Kostenstellen-Hierarchie verwalten
+            Organisationsstruktur und Kostenstellen-Hierarchie
           </p>
         </div>
-        <Button onClick={() => setIsCreateDialogOpen(true)} data-testid="button-create-cost-center">
-          <Plus className="h-4 w-4 mr-2" />
-          Kostenstelle hinzufügen
-        </Button>
+        <Skeleton className="h-[500px] w-full" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6" data-testid="page-cost-centers">
+      <div>
+        <h1 className="text-2xl font-semibold">Kostenstellen</h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Organisationsstruktur und Kostenstellen-Hierarchie
+        </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -133,63 +303,113 @@ export default function CostCenters() {
           </CardHeader>
           <CardContent>
             <ScrollArea className="h-[500px] pr-3">
-              <CostCenterTree
-                costCenters={mockCostCenters}
-                selectedId={selectedCostCenter?.id}
-                onSelect={setSelectedCostCenter}
-              />
+              {costCenterTree.map(node => (
+                <CostCenterTreeItem
+                  key={node.id}
+                  node={node}
+                  selectedId={selectedCostCenter?.id || null}
+                  onSelect={setSelectedCostCenter}
+                />
+              ))}
             </ScrollArea>
           </CardContent>
         </Card>
 
         <Card className="lg:col-span-2">
           <CardHeader className="pb-3">
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle className="text-sm font-medium">
-                {selectedCostCenter ? (
-                  <div className="flex items-center gap-2">
-                    <Building2 className="h-4 w-4" />
-                    {selectedCostCenter.name}
-                    <Badge variant="outline" className="text-xs font-mono">
-                      {selectedCostCenter.number}
-                    </Badge>
-                  </div>
-                ) : (
-                  "Kostenstelle auswählen"
-                )}
-              </CardTitle>
-              {selectedCostCenter && (
-                <Button variant="outline" size="sm">
-                  <Edit className="h-3.5 w-3.5 mr-1" />
-                  Bearbeiten
-                </Button>
+            <CardTitle className="text-sm font-medium">
+              {selectedCostCenter ? (
+                <div className="flex items-center gap-2">
+                  <Building2 className="h-4 w-4" />
+                  {selectedCostCenter.name}
+                  <Badge variant="outline" className="text-xs font-mono">
+                    {selectedCostCenter.code}
+                  </Badge>
+                </div>
+              ) : (
+                "Kostenstelle auswählen"
               )}
-            </div>
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            {selectedCostCenter && details ? (
+            {selectedCostCenter && selectedStats ? (
               <div className="space-y-6">
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   <div className="p-4 rounded-lg bg-muted/30 text-center">
-                    <div className="flex items-center justify-center gap-2 mb-1">
-                      <Users className="h-4 w-4 text-muted-foreground" />
-                    </div>
-                    <p className="text-2xl font-bold">{selectedCostCenter.employeeCount}</p>
+                    <Users className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
+                    <p className="text-2xl font-bold">{selectedEmployees.length}</p>
                     <p className="text-xs text-muted-foreground">Mitarbeiter</p>
                   </div>
                   <div className="p-4 rounded-lg bg-muted/30 text-center">
-                    <div className="flex items-center justify-center gap-2 mb-1">
-                      <Layers className="h-4 w-4 text-muted-foreground" />
+                    <div className="flex items-center justify-center gap-1 mb-1">
+                      <CheckCircle2 className="h-4 w-4 text-green-500" />
                     </div>
-                    <p className="text-2xl font-bold">{details.skillsets.length}</p>
-                    <p className="text-xs text-muted-foreground">Skillsets</p>
+                    <p className="text-2xl font-bold text-green-600">{selectedStats.validTrainings}</p>
+                    <p className="text-xs text-muted-foreground">Gültig</p>
                   </div>
                   <div className="p-4 rounded-lg bg-muted/30 text-center">
-                    <div className="flex items-center justify-center gap-2 mb-1">
-                      <Award className="h-4 w-4 text-muted-foreground" />
+                    <div className="flex items-center justify-center gap-1 mb-1">
+                      <AlertCircle className="h-4 w-4 text-yellow-500" />
                     </div>
-                    <p className="text-2xl font-bold">{details.topSkills.length}</p>
-                    <p className="text-xs text-muted-foreground">Top Skills</p>
+                    <p className="text-2xl font-bold text-yellow-600">{selectedStats.expiringTrainings}</p>
+                    <p className="text-xs text-muted-foreground">Läuft ab</p>
+                  </div>
+                  <div className="p-4 rounded-lg bg-muted/30 text-center">
+                    <div className="flex items-center justify-center gap-1 mb-1">
+                      <XCircle className="h-4 w-4 text-red-500" />
+                    </div>
+                    <p className="text-2xl font-bold text-red-600">{selectedStats.expiredTrainings}</p>
+                    <p className="text-xs text-muted-foreground">Abgelaufen</p>
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <h4 className="text-sm font-medium mb-3 flex items-center gap-2">
+                      <Award className="h-4 w-4 text-muted-foreground" />
+                      Top Skills
+                    </h4>
+                    <div className="space-y-2">
+                      {selectedStats.topSkills.map((skill) => (
+                        <div
+                          key={skill.id}
+                          className="flex items-center justify-between p-2 rounded-md bg-muted/30"
+                        >
+                          <span className="text-sm truncate">{skill.name}</span>
+                          <Badge variant="secondary" className="text-xs">
+                            {skill.count}
+                          </Badge>
+                        </div>
+                      ))}
+                      {selectedStats.topSkills.length === 0 && (
+                        <p className="text-sm text-muted-foreground">Keine Skills zugewiesen</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="text-sm font-medium mb-3 flex items-center gap-2">
+                      <GraduationCap className="h-4 w-4 text-muted-foreground" />
+                      Tätigkeitsbeschreibungen
+                    </h4>
+                    <div className="space-y-2">
+                      {selectedStats.topJobProfiles.map((jp) => (
+                        <div
+                          key={jp.id}
+                          className="flex items-center justify-between p-2 rounded-md bg-muted/30"
+                        >
+                          <span className="text-sm truncate">{jp.name}</span>
+                          <Badge variant="secondary" className="text-xs">
+                            {jp.count}
+                          </Badge>
+                        </div>
+                      ))}
+                      {selectedStats.topJobProfiles.length === 0 && (
+                        <p className="text-sm text-muted-foreground">Keine Profile zugewiesen</p>
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -198,55 +418,39 @@ export default function CostCenters() {
                 <div>
                   <h4 className="text-sm font-medium mb-3 flex items-center gap-2">
                     <Users className="h-4 w-4 text-muted-foreground" />
-                    Aktuelle Mitarbeiter
+                    Mitarbeiter ({selectedEmployees.length})
                   </h4>
-                  <div className="space-y-2">
-                    {details.employees.map((employee) => (
-                      <div
-                        key={employee.id}
-                        className="flex items-center justify-between p-2 rounded-md hover-elevate cursor-pointer"
-                      >
-                        <div className="flex items-center gap-3">
-                          <EmployeeAvatar
-                            firstName={employee.firstName}
-                            lastName={employee.lastName}
-                            size="sm"
-                          />
-                          <div>
-                            <p className="text-sm font-medium">
-                              {employee.firstName} {employee.lastName}
-                            </p>
-                            <p className="text-xs text-muted-foreground font-mono">
-                              {employee.personnelNumber}
-                            </p>
+                  <ScrollArea className="h-[200px]">
+                    <div className="space-y-2">
+                      {selectedEmployees.slice(0, 20).map((employee) => (
+                        <Link key={employee.id} href="/employees">
+                          <div className="flex items-center justify-between p-2 rounded-md hover-elevate cursor-pointer">
+                            <div className="flex items-center gap-3">
+                              <EmployeeAvatar
+                                firstName={employee.firstName}
+                                lastName={employee.lastName}
+                                size="sm"
+                              />
+                              <div>
+                                <p className="text-sm font-medium">
+                                  {employee.firstName} {employee.lastName}
+                                </p>
+                                <p className="text-xs text-muted-foreground font-mono">
+                                  {employee.personnelNumber}
+                                </p>
+                              </div>
+                            </div>
+                            <ChevronRight className="h-4 w-4 text-muted-foreground" />
                           </div>
-                        </div>
-                        <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <Separator />
-
-                <div>
-                  <h4 className="text-sm font-medium mb-3 flex items-center gap-2">
-                    <Award className="h-4 w-4 text-muted-foreground" />
-                    Top Skills
-                  </h4>
-                  <div className="space-y-2">
-                    {details.topSkills.map((skill) => (
-                      <div
-                        key={skill.id}
-                        className="flex items-center justify-between p-2 rounded-md bg-muted/30"
-                      >
-                        <span className="text-sm">{skill.name}</span>
-                        <Badge variant="secondary" className="text-xs">
-                          {skill.count} Mitarbeiter
-                        </Badge>
-                      </div>
-                    ))}
-                  </div>
+                        </Link>
+                      ))}
+                      {selectedEmployees.length > 20 && (
+                        <p className="text-xs text-muted-foreground text-center py-2">
+                          +{selectedEmployees.length - 20} weitere Mitarbeiter
+                        </p>
+                      )}
+                    </div>
+                  </ScrollArea>
                 </div>
               </div>
             ) : (
@@ -258,50 +462,6 @@ export default function CostCenters() {
           </CardContent>
         </Card>
       </div>
-
-      <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Kostenstelle hinzufügen</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="cc-number">Kostenstellennummer</Label>
-              <Input id="cc-number" placeholder="z.B. 150000" data-testid="input-cc-number" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="cc-name">Name</Label>
-              <Input id="cc-name" placeholder="z.B. Lager C" data-testid="input-cc-name" />
-            </div>
-            <div className="space-y-2">
-              <Label>Übergeordnete Kostenstelle</Label>
-              <Select>
-                <SelectTrigger data-testid="select-parent-cc">
-                  <SelectValue placeholder="Übergeordnete auswählen (optional)" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">Keine (Oberste Ebene)</SelectItem>
-                  <SelectItem value="1">100000 - Logistik</SelectItem>
-                  <SelectItem value="2">200000 - Produktion</SelectItem>
-                  <SelectItem value="3">300000 - IT</SelectItem>
-                  <SelectItem value="4">400000 - Verwaltung</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
-              Abbrechen
-            </Button>
-            <Button onClick={() => {
-              console.log("Kostenstelle erstellen");
-              setIsCreateDialogOpen(false);
-            }}>
-              Erstellen
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

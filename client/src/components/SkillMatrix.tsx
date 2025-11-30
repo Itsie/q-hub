@@ -6,7 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { EmployeeAvatar } from "./EmployeeAvatar";
 import { SkillLevelBadge } from "./SkillLevelBadge";
-import { Search, Filter, RotateCcw } from "lucide-react";
+import { Search, Filter, RotateCcw, Download } from "lucide-react";
+import { exportToCSV } from "@/lib/export";
 import {
   Select,
   SelectContent,
@@ -75,6 +76,35 @@ export function SkillMatrix({
     setSelectedCategory("all");
   };
 
+  const handleExport = () => {
+    const exportData: Record<string, unknown>[] = [];
+    
+    filteredEmployees.forEach(emp => {
+      const row: Record<string, unknown> = {
+        name: `${emp.firstName} ${emp.lastName}`,
+        personnelNumber: emp.personnelNumber,
+        costCenter: emp.costCenter,
+      };
+      
+      filteredSkills.forEach(skill => {
+        const skillLevel = getSkillLevel(emp.id, skill.id);
+        const key = `skill_${skill.id}`;
+        row[key] = skillLevel ? `${skillLevel.level}/${skillLevel.maxLevel}` : "-";
+      });
+      
+      exportData.push(row);
+    });
+
+    const columns = [
+      { key: "name", header: "Name" },
+      { key: "personnelNumber", header: "Personalnummer" },
+      { key: "costCenter", header: "Kostenstelle" },
+      ...filteredSkills.map(skill => ({ key: `skill_${skill.id}`, header: skill.name })),
+    ];
+
+    exportToCSV(exportData, columns, "qualifikations-matrix");
+  };
+
   return (
     <Card data-testid="skill-matrix">
       <CardHeader className="pb-3">
@@ -112,6 +142,10 @@ export function SkillMatrix({
             </Select>
             <Button variant="outline" size="icon" onClick={resetFilters} data-testid="button-reset-filters">
               <RotateCcw className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="sm" onClick={handleExport} data-testid="button-export-skill-matrix">
+              <Download className="h-4 w-4 mr-2" />
+              Export
             </Button>
           </div>
         </div>

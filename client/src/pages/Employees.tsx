@@ -23,7 +23,9 @@ import {
   Trash2,
   Loader2,
   X,
+  Download,
 } from "lucide-react";
+import { exportToCSV, getStatusLabel, formatDateForExport } from "@/lib/export";
 import {
   Select,
   SelectContent,
@@ -126,10 +128,7 @@ export default function Employees() {
 
   const addSkillMutation = useMutation({
     mutationFn: async ({ employeeId, skillId, level }: { employeeId: string; skillId: string; level: number }) => {
-      return apiRequest(`/api/employees/${employeeId}/skills`, {
-        method: "POST",
-        body: JSON.stringify({ skillId, level, isVerified: false }),
-      });
+      return apiRequest("POST", `/api/employees/${employeeId}/skills`, { skillId, level, isVerified: false });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
@@ -145,9 +144,7 @@ export default function Employees() {
 
   const removeSkillMutation = useMutation({
     mutationFn: async ({ employeeId, skillId }: { employeeId: string; skillId: string }) => {
-      return apiRequest(`/api/employees/${employeeId}/skills/${skillId}`, {
-        method: "DELETE",
-      });
+      return apiRequest("DELETE", `/api/employees/${employeeId}/skills/${skillId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
@@ -163,14 +160,7 @@ export default function Employees() {
       if (!completedAt) {
         throw new Error("Abschlussdatum ist erforderlich");
       }
-      
-      return apiRequest(`/api/employees/${employeeId}/trainings`, {
-        method: "POST",
-        body: JSON.stringify({
-          trainingId,
-          completedAt,
-        }),
-      });
+      return apiRequest("POST", `/api/employees/${employeeId}/trainings`, { trainingId, completedAt });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
@@ -186,10 +176,7 @@ export default function Employees() {
 
   const addJobProfileMutation = useMutation({
     mutationFn: async ({ employeeId, jobProfileId }: { employeeId: string; jobProfileId: string }) => {
-      return apiRequest(`/api/employees/${employeeId}/job-profiles`, {
-        method: "POST",
-        body: JSON.stringify({ jobProfileId }),
-      });
+      return apiRequest("POST", `/api/employees/${employeeId}/job-profiles`, { jobProfileId });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
@@ -204,9 +191,7 @@ export default function Employees() {
 
   const removeJobProfileMutation = useMutation({
     mutationFn: async ({ employeeId, jobProfileId }: { employeeId: string; jobProfileId: string }) => {
-      return apiRequest(`/api/employees/${employeeId}/job-profiles/${jobProfileId}`, {
-        method: "DELETE",
-      });
+      return apiRequest("DELETE", `/api/employees/${employeeId}/job-profiles/${jobProfileId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
@@ -248,6 +233,40 @@ export default function Employees() {
     return skill?.maxLevel || 5;
   };
 
+  const handleExportEmployees = () => {
+    const exportData = filteredEmployees.map(emp => ({
+      firstName: emp.firstName,
+      lastName: emp.lastName,
+      personnelNumber: emp.personnelNumber,
+      costCenter: emp.costCenter || "",
+      department: emp.department || "",
+      email: emp.email || "",
+      skillCount: emp.skills.length,
+      trainingCount: emp.trainings.length,
+      jobProfileCount: emp.jobProfiles.length,
+      validTrainings: emp.trainings.filter(t => t.status === "valid").length,
+      expiringTrainings: emp.trainings.filter(t => t.status === "expiring").length,
+      expiredTrainings: emp.trainings.filter(t => t.status === "expired").length,
+    }));
+
+    const columns = [
+      { key: "firstName", header: "Vorname" },
+      { key: "lastName", header: "Nachname" },
+      { key: "personnelNumber", header: "Personalnummer" },
+      { key: "costCenter", header: "Kostenstelle" },
+      { key: "department", header: "Abteilung" },
+      { key: "email", header: "E-Mail" },
+      { key: "skillCount", header: "Skills" },
+      { key: "trainingCount", header: "Unterweisungen" },
+      { key: "jobProfileCount", header: "Tätigkeiten" },
+      { key: "validTrainings", header: "Gültige Unterweisungen" },
+      { key: "expiringTrainings", header: "Ablaufende Unterweisungen" },
+      { key: "expiredTrainings", header: "Abgelaufene Unterweisungen" },
+    ];
+
+    exportToCSV(exportData, columns, "mitarbeiter-export");
+  };
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64" data-testid="page-employees-loading">
@@ -265,10 +284,16 @@ export default function Employees() {
             Mitarbeiter-Qualifikationen und Skills verwalten
           </p>
         </div>
-        <Button data-testid="button-add-employee">
-          <Plus className="h-4 w-4 mr-2" />
-          Mitarbeiter hinzufügen
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={handleExportEmployees} data-testid="button-export-employees">
+            <Download className="h-4 w-4 mr-2" />
+            Export
+          </Button>
+          <Button data-testid="button-add-employee">
+            <Plus className="h-4 w-4 mr-2" />
+            Mitarbeiter hinzufügen
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -315,18 +340,6 @@ export default function Employees() {
               name: s.name,
               level: s.level,
               maxLevel: s.maxLevel,
-            }))}
-            skillsets={employee.jobProfiles.map(jp => ({
-              id: jp.jobProfileId,
-              name: jp.name,
-              fit: 85,
-            }))}
-            trainings={employee.trainings.map(t => ({
-              id: t.trainingId,
-              name: t.name,
-              status: t.status,
-              completedAt: t.completedAt,
-              expiresAt: t.expiresAt,
             }))}
             onClick={() => setSelectedEmployee(employee)}
           />

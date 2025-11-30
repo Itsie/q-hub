@@ -1,10 +1,11 @@
+import { useQuery } from "@tanstack/react-query";
 import { StatCard } from "@/components/StatCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmployeeAvatar } from "@/components/EmployeeAvatar";
-import { StatusBadge } from "@/components/StatusBadge";
-import { SkillLevelBadge } from "@/components/SkillLevelBadge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Progress } from "@/components/ui/progress";
 import {
   Users,
   Award,
@@ -15,49 +16,226 @@ import {
   Clock,
   ChevronRight,
   Building2,
-  UserX,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
 } from "lucide-react";
 import { Link } from "wouter";
 
-// todo: remove mock functionality
-const mockStats = {
-  totalEmployees: 248,
-  activeSkills: 156,
-  skillsets: 24,
-  pendingTrainings: 42,
-};
+interface Employee {
+  id: string;
+  firstName: string;
+  lastName: string;
+  personnelNumber: string;
+  costCenterId: string;
+  department: string | null;
+  email: string | null;
+  isActive: boolean;
+  skills: EmployeeSkill[];
+  trainings: EmployeeTraining[];
+  jobProfiles: EmployeeJobProfile[];
+}
 
-// todo: remove mock functionality
-const mockExpiringTrainings = [
-  { id: "1", employee: { firstName: "Marcus", lastName: "Bergmann" }, training: "Gabelstapler-Schulung", expiresIn: 5 },
-  { id: "2", employee: { firstName: "Elena", lastName: "Richter" }, training: "Erste Hilfe", expiresIn: 12 },
-  { id: "3", employee: { firstName: "David", lastName: "Fischer" }, training: "Gefahrgut-Unterweisung", expiresIn: 18 },
-];
+interface EmployeeSkill {
+  id: string;
+  skillId: string;
+  level: number;
+  isVerified: boolean;
+}
 
-// todo: remove mock functionality
-const mockRecentActivities = [
-  { id: "1", type: "skill_added", employee: "Julia Wagner", skill: "Lagerverwaltung", level: 4, time: "vor 2 Stunden" },
-  { id: "2", type: "training_completed", employee: "Stefan Baumann", training: "Brandschutz", time: "vor 4 Stunden" },
-  { id: "3", type: "skillset_assigned", employee: "Lisa Kramer", skillset: "Lagerist", time: "vor 1 Tag" },
-];
+interface EmployeeTraining {
+  id: string;
+  trainingId: string;
+  completedAt: string | null;
+  expiresAt: string | null;
+  status: "valid" | "expiring" | "expired" | "pending";
+}
 
-// todo: remove mock functionality
-const mockTopSkills = [
-  { id: "1", name: "Gabelstapler", employees: 89, percentage: 36 },
-  { id: "2", name: "Erste Hilfe", employees: 156, percentage: 63 },
-  { id: "3", name: "Arbeitssicherheit", employees: 198, percentage: 80 },
-  { id: "4", name: "Lagerverwaltung", employees: 67, percentage: 27 },
-];
+interface EmployeeJobProfile {
+  jobProfileId: string;
+}
 
-// todo: remove mock functionality
-const mockUnmaintainedByCostCenter = [
-  { id: "1", name: "Logistik", number: "100000", totalEmployees: 120, unmaintained: 18, percentage: 15 },
-  { id: "2", name: "Produktion", number: "200000", totalEmployees: 85, unmaintained: 12, percentage: 14 },
-  { id: "3", name: "IT", number: "300000", totalEmployees: 28, unmaintained: 3, percentage: 11 },
-  { id: "4", name: "Verwaltung", number: "400000", totalEmployees: 15, unmaintained: 5, percentage: 33 },
-];
+interface Skill {
+  id: string;
+  name: string;
+  category: string;
+}
+
+interface Training {
+  id: string;
+  name: string;
+  category: string;
+  validityMonths: number;
+}
+
+interface CostCenter {
+  id: string;
+  name: string;
+  code: string;
+  parentId: string | null;
+}
+
+interface JobProfile {
+  id: string;
+  name: string;
+  skillRequirements: { skillId: string; requiredLevel: number; isMandatory: boolean }[];
+  trainingRequirements: { trainingId: string; isMandatory: boolean }[];
+}
 
 export default function Dashboard() {
+  const { data: employees = [], isLoading: loadingEmployees } = useQuery<Employee[]>({
+    queryKey: ["/api/employees"],
+  });
+
+  const { data: skills = [], isLoading: loadingSkills } = useQuery<Skill[]>({
+    queryKey: ["/api/skills"],
+  });
+
+  const { data: trainings = [], isLoading: loadingTrainings } = useQuery<Training[]>({
+    queryKey: ["/api/trainings"],
+  });
+
+  const { data: costCenters = [], isLoading: loadingCostCenters } = useQuery<CostCenter[]>({
+    queryKey: ["/api/cost-centers"],
+  });
+
+  const { data: jobProfiles = [], isLoading: loadingJobProfiles } = useQuery<JobProfile[]>({
+    queryKey: ["/api/job-profiles"],
+  });
+
+  const isLoading = loadingEmployees || loadingSkills || loadingTrainings || loadingCostCenters || loadingJobProfiles;
+
+  const stats = {
+    totalEmployees: employees.length,
+    activeSkills: skills.length,
+    jobProfiles: jobProfiles.length,
+    trainings: trainings.length,
+  };
+
+  const allEmployeeTrainings = employees.flatMap(e => 
+    e.trainings.map(t => ({
+      ...t,
+      employee: e,
+      trainingName: trainings.find(tr => tr.id === t.trainingId)?.name || "Unbekannt"
+    }))
+  );
+
+  const expiringTrainings = allEmployeeTrainings
+    .filter(t => t.status === "expiring")
+    .sort((a, b) => {
+      if (!a.expiresAt) return 1;
+      if (!b.expiresAt) return -1;
+      return new Date(a.expiresAt).getTime() - new Date(b.expiresAt).getTime();
+    })
+    .slice(0, 5);
+
+  const expiredTrainings = allEmployeeTrainings.filter(t => t.status === "expired");
+  const pendingTrainings = allEmployeeTrainings.filter(t => t.status === "pending");
+  const validTrainings = allEmployeeTrainings.filter(t => t.status === "valid");
+
+  const trainingStats = {
+    valid: validTrainings.length,
+    expiring: expiringTrainings.length,
+    expired: expiredTrainings.length,
+    pending: pendingTrainings.length,
+    total: allEmployeeTrainings.length,
+  };
+
+  const complianceRate = trainingStats.total > 0
+    ? Math.round((trainingStats.valid / trainingStats.total) * 100)
+    : 0;
+
+  const skillCounts = skills.map(skill => {
+    const count = employees.filter(e => 
+      e.skills.some(s => s.skillId === skill.id)
+    ).length;
+    return {
+      ...skill,
+      employeeCount: count,
+      percentage: employees.length > 0 ? Math.round((count / employees.length) * 100) : 0,
+    };
+  }).sort((a, b) => b.employeeCount - a.employeeCount).slice(0, 5);
+
+  const costCenterStats = costCenters
+    .filter(cc => cc.parentId !== null)
+    .map(cc => {
+      const ccEmployees = employees.filter(e => e.costCenterId === cc.id);
+      const withIssues = ccEmployees.filter(e => {
+        const hasExpired = e.trainings.some(t => t.status === "expired");
+        const hasPending = e.trainings.some(t => t.status === "pending");
+        const hasNoTrainings = e.trainings.length === 0;
+        return hasExpired || hasPending || hasNoTrainings;
+      });
+      return {
+        ...cc,
+        totalEmployees: ccEmployees.length,
+        withIssues: withIssues.length,
+        percentage: ccEmployees.length > 0 ? Math.round((withIssues.length / ccEmployees.length) * 100) : 0,
+      };
+    })
+    .filter(cc => cc.totalEmployees > 0)
+    .sort((a, b) => b.percentage - a.percentage);
+
+  const employeesWithGaps = employees.map(employee => {
+    const gaps: { type: "skill" | "training"; name: string; reason: string }[] = [];
+    
+    employee.jobProfiles.forEach(ejp => {
+      const jobProfile = jobProfiles.find(jp => jp.id === ejp.jobProfileId);
+      if (!jobProfile) return;
+
+      jobProfile.skillRequirements?.forEach(req => {
+        if (!req.isMandatory) return;
+        const empSkill = employee.skills.find(s => s.skillId === req.skillId);
+        const skill = skills.find(s => s.id === req.skillId);
+        if (!empSkill) {
+          gaps.push({ type: "skill", name: skill?.name || "Unbekannt", reason: "Fehlt" });
+        } else if (empSkill.level < req.requiredLevel) {
+          gaps.push({ type: "skill", name: skill?.name || "Unbekannt", reason: `Level ${empSkill.level}/${req.requiredLevel}` });
+        }
+      });
+
+      jobProfile.trainingRequirements?.forEach(req => {
+        if (!req.isMandatory) return;
+        const empTraining = employee.trainings.find(t => t.trainingId === req.trainingId);
+        const training = trainings.find(t => t.id === req.trainingId);
+        if (!empTraining) {
+          gaps.push({ type: "training", name: training?.name || "Unbekannt", reason: "Fehlt" });
+        } else if (empTraining.status === "expired") {
+          gaps.push({ type: "training", name: training?.name || "Unbekannt", reason: "Abgelaufen" });
+        } else if (empTraining.status === "pending") {
+          gaps.push({ type: "training", name: training?.name || "Unbekannt", reason: "Ausstehend" });
+        }
+      });
+    });
+
+    return { employee, gaps, hasGaps: gaps.length > 0 };
+  }).filter(e => e.hasGaps).slice(0, 5);
+
+  const getDaysUntilExpiry = (expiresAt: string | null) => {
+    if (!expiresAt) return 999;
+    const now = new Date();
+    const expiry = new Date(expiresAt);
+    return Math.ceil((expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+  };
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6" data-testid="page-dashboard">
+        <div>
+          <h1 className="text-2xl font-semibold">Dashboard</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Übersicht der Qualifikationen in Ihrer Organisation
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[...Array(4)].map((_, i) => (
+            <Skeleton key={i} className="h-32" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6" data-testid="page-dashboard">
       <div>
@@ -69,37 +247,71 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          title="Mitarbeiter gesamt"
-          value={mockStats.totalEmployees}
-          subtitle="In 12 Kostenstellen"
+          title="Mitarbeiter"
+          value={stats.totalEmployees}
+          subtitle={`In ${costCenters.filter(cc => cc.parentId !== null).length} Kostenstellen`}
           icon={Users}
-          trend={{ value: 5.2, isPositive: true }}
           color="primary"
         />
         <StatCard
-          title="Qualifikationen"
-          value={mockStats.activeSkills}
+          title="Skills"
+          value={stats.activeSkills}
           subtitle="Im Katalog"
           icon={Award}
           color="success"
         />
         <StatCard
           title="Tätigkeitsbeschreibungen"
-          value={mockStats.skillsets}
+          value={stats.jobProfiles}
           subtitle="Profile definiert"
           icon={Layers}
           color="default"
         />
         <StatCard
-          title="Ausstehende Unterweisungen"
-          value={mockStats.pendingTrainings}
-          subtitle="Erfordern Aufmerksamkeit"
+          title="Unterweisungen"
+          value={stats.trainings}
+          subtitle="Definiert"
           icon={GraduationCap}
-          color="warning"
+          color="default"
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-green-500" />
+              Compliance-Quote
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-4xl font-bold mb-2">{complianceRate}%</div>
+            <Progress value={complianceRate} className="h-2 mb-4" />
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="flex items-center gap-1">
+                <div className="h-2 w-2 rounded-full bg-green-500" />
+                <span className="text-muted-foreground">Gültig:</span>
+                <span className="font-medium">{trainingStats.valid}</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <div className="h-2 w-2 rounded-full bg-yellow-500" />
+                <span className="text-muted-foreground">Läuft ab:</span>
+                <span className="font-medium">{trainingStats.expiring}</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <div className="h-2 w-2 rounded-full bg-red-500" />
+                <span className="text-muted-foreground">Abgelaufen:</span>
+                <span className="font-medium">{trainingStats.expired}</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <div className="h-2 w-2 rounded-full bg-gray-400" />
+                <span className="text-muted-foreground">Ausstehend:</span>
+                <span className="font-medium">{trainingStats.pending}</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
             <div>
@@ -108,7 +320,7 @@ export default function Dashboard() {
                 Ablaufende Unterweisungen
               </CardTitle>
               <p className="text-xs text-muted-foreground mt-1">
-                Unterweisungen, die in 30 Tagen ablaufen
+                Unterweisungen, die bald ablaufen
               </p>
             </div>
             <Link href="/matrix/trainings">
@@ -119,41 +331,116 @@ export default function Dashboard() {
             </Link>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
-              {mockExpiringTrainings.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between gap-4 p-3 rounded-lg bg-muted/30"
-                >
-                  <div className="flex items-center gap-3">
-                    <EmployeeAvatar
-                      firstName={item.employee.firstName}
-                      lastName={item.employee.lastName}
-                      size="sm"
-                    />
-                    <div>
-                      <p className="text-sm font-medium">
-                        {item.employee.firstName} {item.employee.lastName}
-                      </p>
-                      <p className="text-xs text-muted-foreground">{item.training}</p>
+            {expiringTrainings.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                Keine ablaufenden Unterweisungen
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {expiringTrainings.map((item) => {
+                  const daysLeft = getDaysUntilExpiry(item.expiresAt);
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-4 p-3 rounded-lg bg-muted/30"
+                    >
+                      <div className="flex items-center gap-3">
+                        <EmployeeAvatar
+                          firstName={item.employee.firstName}
+                          lastName={item.employee.lastName}
+                          size="sm"
+                        />
+                        <div>
+                          <p className="text-sm font-medium">
+                            {item.employee.firstName} {item.employee.lastName}
+                          </p>
+                          <p className="text-xs text-muted-foreground">{item.trainingName}</p>
+                        </div>
+                      </div>
+                      <Badge
+                        variant="outline"
+                        className={`text-xs ${
+                          daysLeft <= 7
+                            ? "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/30"
+                            : "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/30"
+                        }`}
+                      >
+                        <Clock className="h-3 w-3 mr-1" />
+                        {daysLeft} Tage
+                      </Badge>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+            <div>
+              <CardTitle className="text-sm font-medium flex items-center gap-2">
+                <XCircle className="h-4 w-4 text-red-500" />
+                Soll-Ist-Abweichungen
+              </CardTitle>
+              <p className="text-xs text-muted-foreground mt-1">
+                Mitarbeiter mit fehlenden Qualifikationen
+              </p>
+            </div>
+            <Link href="/employees">
+              <Button variant="ghost" size="sm" data-testid="link-view-employees">
+                Alle Mitarbeiter
+                <ChevronRight className="h-4 w-4 ml-1" />
+              </Button>
+            </Link>
+          </CardHeader>
+          <CardContent>
+            {employeesWithGaps.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                Alle Mitarbeiter sind vollständig qualifiziert
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {employeesWithGaps.map(({ employee, gaps }) => (
+                  <div
+                    key={employee.id}
+                    className="p-3 rounded-lg bg-muted/30"
+                  >
+                    <div className="flex items-center gap-3 mb-2">
+                      <EmployeeAvatar
+                        firstName={employee.firstName}
+                        lastName={employee.lastName}
+                        size="sm"
+                      />
+                      <div>
+                        <p className="text-sm font-medium">
+                          {employee.firstName} {employee.lastName}
+                        </p>
+                        <p className="text-xs text-muted-foreground">{employee.department}</p>
+                      </div>
+                      <Badge variant="outline" className="ml-auto text-xs bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/30">
+                        {gaps.length} {gaps.length === 1 ? "Lücke" : "Lücken"}
+                      </Badge>
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {gaps.slice(0, 3).map((gap, i) => (
+                        <Badge key={i} variant="secondary" className="text-xs">
+                          {gap.type === "skill" ? <Award className="h-3 w-3 mr-1" /> : <GraduationCap className="h-3 w-3 mr-1" />}
+                          {gap.name}: {gap.reason}
+                        </Badge>
+                      ))}
+                      {gaps.length > 3 && (
+                        <Badge variant="secondary" className="text-xs">
+                          +{gaps.length - 3} weitere
+                        </Badge>
+                      )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Badge
-                      variant="outline"
-                      className={`text-xs ${
-                        item.expiresIn <= 7
-                          ? "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/30"
-                          : "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/30"
-                      }`}
-                    >
-                      <Clock className="h-3 w-3 mr-1" />
-                      {item.expiresIn} Tage
-                    </Badge>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -161,7 +448,7 @@ export default function Dashboard() {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-primary" />
-              Top Qualifikationen
+              Top Skills
             </CardTitle>
             <p className="text-xs text-muted-foreground mt-1">
               Häufigste Qualifikationen
@@ -169,12 +456,12 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {mockTopSkills.map((skill) => (
+              {skillCounts.map((skill) => (
                 <div key={skill.id}>
                   <div className="flex items-center justify-between text-sm mb-1">
                     <span className="font-medium truncate">{skill.name}</span>
                     <span className="text-xs text-muted-foreground">
-                      {skill.employees} Mitarbeiter
+                      {skill.employeeCount} Mitarbeiter
                     </span>
                   </div>
                   <div className="h-2 rounded-full bg-muted overflow-hidden">
@@ -194,11 +481,11 @@ export default function Dashboard() {
         <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
           <div>
             <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <UserX className="h-4 w-4 text-red-500" />
-              Ungepflegte Mitarbeiter nach Kostenstelle
+              <Building2 className="h-4 w-4 text-muted-foreground" />
+              Team-Übersicht nach Kostenstelle
             </CardTitle>
             <p className="text-xs text-muted-foreground mt-1">
-              Mitarbeiter ohne vollständige Qualifikationsdaten
+              Mitarbeiter mit Qualifikationslücken oder ausstehenden Unterweisungen
             </p>
           </div>
           <Link href="/cost-centers">
@@ -210,99 +497,43 @@ export default function Dashboard() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {mockUnmaintainedByCostCenter.map((cc) => (
+            {costCenterStats.slice(0, 8).map((cc) => (
               <div
                 key={cc.id}
                 className="p-4 rounded-lg border bg-card"
               >
                 <div className="flex items-center gap-2 mb-3">
                   <Building2 className="h-4 w-4 text-muted-foreground" />
-                  <span className="font-medium text-sm">{cc.name}</span>
+                  <span className="font-medium text-sm truncate">{cc.name}</span>
                   <Badge variant="outline" className="text-[10px] font-mono ml-auto">
-                    {cc.number}
+                    {cc.code}
                   </Badge>
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-2xl font-bold text-red-500">{cc.unmaintained}</span>
+                    <span className={`text-2xl font-bold ${cc.withIssues > 0 ? "text-red-500" : "text-green-500"}`}>
+                      {cc.withIssues}
+                    </span>
                     <span className="text-xs text-muted-foreground">
                       von {cc.totalEmployees}
                     </span>
                   </div>
                   <div className="h-2 rounded-full bg-muted overflow-hidden">
                     <div
-                      className="h-full bg-red-500 rounded-full transition-all"
-                      style={{ width: `${cc.percentage}%` }}
+                      className={`h-full rounded-full transition-all ${cc.percentage > 30 ? "bg-red-500" : cc.percentage > 0 ? "bg-yellow-500" : "bg-green-500"}`}
+                      style={{ width: `${Math.max(cc.percentage, 5)}%` }}
                     />
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    {cc.percentage}% ungepflegt
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium">Letzte Aktivitäten</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            {mockRecentActivities.map((activity) => (
-              <div
-                key={activity.id}
-                className="flex items-center justify-between gap-4 py-2 border-b last:border-0"
-              >
-                <div className="flex items-center gap-3">
-                  {activity.type === "skill_added" && (
-                    <div className="h-8 w-8 rounded-full bg-green-500/10 flex items-center justify-center">
-                      <Award className="h-4 w-4 text-green-500" />
-                    </div>
-                  )}
-                  {activity.type === "training_completed" && (
-                    <div className="h-8 w-8 rounded-full bg-blue-500/10 flex items-center justify-center">
-                      <GraduationCap className="h-4 w-4 text-blue-500" />
-                    </div>
-                  )}
-                  {activity.type === "skillset_assigned" && (
-                    <div className="h-8 w-8 rounded-full bg-purple-500/10 flex items-center justify-center">
-                      <Layers className="h-4 w-4 text-purple-500" />
-                    </div>
-                  )}
-                  <div>
-                    <p className="text-sm">
-                      <span className="font-medium">{activity.employee}</span>
-                      {activity.type === "skill_added" && (
-                        <>
-                          {" "}hat Qualifikation{" "}
-                          <span className="font-medium">{activity.skill}</span> erhalten
-                        </>
-                      )}
-                      {activity.type === "training_completed" && (
-                        <>
-                          {" "}hat{" "}
-                          <span className="font-medium">{activity.training}</span> abgeschlossen
-                        </>
-                      )}
-                      {activity.type === "skillset_assigned" && (
-                        <>
-                          {" "}wurde Tätigkeitsbeschreibung{" "}
-                          <span className="font-medium">{activity.skillset}</span> zugewiesen
-                        </>
-                      )}
+                  <div className="flex items-center gap-1">
+                    {cc.withIssues === 0 ? (
+                      <CheckCircle2 className="h-3 w-3 text-green-500" />
+                    ) : (
+                      <AlertCircle className="h-3 w-3 text-yellow-500" />
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      {cc.percentage}% mit Handlungsbedarf
                     </p>
                   </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  {"level" in activity && activity.level && (
-                    <SkillLevelBadge level={activity.level} size="sm" />
-                  )}
-                  <span className="text-xs text-muted-foreground whitespace-nowrap">
-                    {activity.time}
-                  </span>
                 </div>
               </div>
             ))}
