@@ -7,7 +7,6 @@ import { EmployeeAvatar } from "@/components/EmployeeAvatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RiskWarningsPanel } from "@/components/RiskWarningsPanel";
 import { useTour } from "@/hooks/useTour";
 import {
@@ -19,12 +18,8 @@ import {
   TrendingUp,
   Clock,
   ChevronRight,
-  Building2,
   CheckCircle2,
   XCircle,
-  AlertCircle,
-  Bell,
-  Send,
   Eye,
   CalendarClock,
 } from "lucide-react";
@@ -115,6 +110,15 @@ export default function Dashboard() {
 
   const isLoading = loadingEmployees || loadingSkills || loadingTrainings || loadingCostCenters || loadingJobProfiles;
 
+  const [, navigate] = useLocation();
+
+  const getDaysUntilExpiry = (expiresAt: string | null) => {
+    if (!expiresAt) return 999;
+    const now = new Date();
+    const expiry = new Date(expiresAt);
+    return Math.ceil((expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+  };
+
   const stats = {
     totalEmployees: employees.length,
     activeSkills: skills.length,
@@ -140,8 +144,23 @@ export default function Dashboard() {
     .slice(0, 5);
 
   const expiredTrainings = allEmployeeTrainings.filter(t => t.status === "expired");
-  const pendingTrainings = allEmployeeTrainings.filter(t => t.status === "pending");
   const validTrainings = allEmployeeTrainings.filter(t => t.status === "valid");
+  const pendingTrainings = allEmployeeTrainings.filter(t => t.status === "pending");
+
+  const unverifiedSkills = employees.flatMap(emp =>
+    emp.skills.filter(s => !s.isVerified).map(s => ({
+      id: `${emp.id}-${s.skillId}`,
+      employee: emp,
+      skill: skills.find(sk => sk.id === s.skillId),
+      level: s.level,
+    }))
+  );
+
+  const dueSoonTrainings = allEmployeeTrainings.filter(t => {
+    if (t.status !== "expiring" && t.status !== "valid") return false;
+    const days = getDaysUntilExpiry(t.expiresAt);
+    return days > 0 && days <= 30;
+  });
 
   const trainingStats = {
     valid: validTrainings.length,
@@ -165,26 +184,6 @@ export default function Dashboard() {
       percentage: employees.length > 0 ? Math.round((count / employees.length) * 100) : 0,
     };
   }).sort((a, b) => b.employeeCount - a.employeeCount).slice(0, 5);
-
-  const costCenterStats = costCenters
-    .filter(cc => cc.parentId !== null)
-    .map(cc => {
-      const ccEmployees = employees.filter(e => e.costCenterId === cc.id);
-      const withIssues = ccEmployees.filter(e => {
-        const hasExpired = e.trainings.some(t => t.status === "expired");
-        const hasPending = e.trainings.some(t => t.status === "pending");
-        const hasNoTrainings = e.trainings.length === 0;
-        return hasExpired || hasPending || hasNoTrainings;
-      });
-      return {
-        ...cc,
-        totalEmployees: ccEmployees.length,
-        withIssues: withIssues.length,
-        percentage: ccEmployees.length > 0 ? Math.round((withIssues.length / ccEmployees.length) * 100) : 0,
-      };
-    })
-    .filter(cc => cc.totalEmployees > 0)
-    .sort((a, b) => b.percentage - a.percentage);
 
   const employeesWithGaps = employees.map(employee => {
     const gaps: { type: "skill" | "training"; name: string; reason: string }[] = [];
@@ -219,45 +218,7 @@ export default function Dashboard() {
     });
 
     return { employee, gaps, hasGaps: gaps.length > 0 };
-  }).filter(e => e.hasGaps).slice(0, 5);
-
-  const getDaysUntilExpiry = (expiresAt: string | null) => {
-    if (!expiresAt) return 999;
-    const now = new Date();
-    const expiry = new Date(expiresAt);
-    return Math.ceil((expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-  };
-
-  const [, navigate] = useLocation();
-
-  const urgentActions = expiredTrainings.map(t => ({
-    id: t.id,
-    type: "expired" as const,
-    employee: t.employee,
-    trainingName: t.trainingName,
-    expiresAt: t.expiresAt,
-    daysOverdue: Math.abs(getDaysUntilExpiry(t.expiresAt)),
-  })).slice(0, 10);
-
-  const unverifiedSkills = employees.flatMap(emp =>
-    emp.skills
-      .filter(s => !s.isVerified)
-      .map(s => ({
-        id: `${emp.id}-${s.skillId}`,
-        employee: emp,
-        skill: skills.find(sk => sk.id === s.skillId),
-        level: s.level,
-      }))
-  ).slice(0, 10);
-
-  const dueSoonTrainings = allEmployeeTrainings
-    .filter(t => {
-      if (t.status !== "expiring" && t.status !== "valid") return false;
-      const days = getDaysUntilExpiry(t.expiresAt);
-      return days > 0 && days <= 30;
-    })
-    .sort((a, b) => getDaysUntilExpiry(a.expiresAt) - getDaysUntilExpiry(b.expiresAt))
-    .slice(0, 10);
+  }).filter(e => e.hasGaps).slice(0, 4);
 
   if (isLoading) {
     return (
@@ -286,194 +247,28 @@ export default function Dashboard() {
         </p>
       </div>
 
-      <Card data-testid="action-center">
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Bell className="h-5 w-5 text-primary" />
-              <CardTitle className="text-base font-semibold">Action Center</CardTitle>
-            </div>
-            <div className="flex items-center gap-2">
-              {urgentActions.length > 0 && (
-                <Badge variant="destructive" className="text-xs">
-                  {urgentActions.length} Dringend
-                </Badge>
-              )}
-              {unverifiedSkills.length > 0 && (
-                <Badge className="text-xs bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 border-yellow-500/30">
-                  {unverifiedSkills.length} Zu prüfen
-                </Badge>
-              )}
-              {dueSoonTrainings.length > 0 && (
-                <Badge className="text-xs bg-blue-500/20 text-blue-700 dark:text-blue-400 border-blue-500/30">
-                  {dueSoonTrainings.length} Fällig
-                </Badge>
-              )}
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="pt-0">
-          <Tabs defaultValue="urgent" className="w-full">
-            <TabsList className="grid w-full grid-cols-3 mb-4">
-              <TabsTrigger value="urgent" className="text-xs" data-testid="tab-urgent">
-                <XCircle className="h-3 w-3 mr-1.5 text-red-500" />
-                Dringend ({urgentActions.length})
-              </TabsTrigger>
-              <TabsTrigger value="review" className="text-xs" data-testid="tab-review">
-                <Eye className="h-3 w-3 mr-1.5 text-yellow-500" />
-                Zu prüfen ({unverifiedSkills.length})
-              </TabsTrigger>
-              <TabsTrigger value="due" className="text-xs" data-testid="tab-due">
-                <CalendarClock className="h-3 w-3 mr-1.5 text-blue-500" />
-                Fällig ({dueSoonTrainings.length})
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="urgent" className="mt-0">
-              <ScrollArea className="h-[200px]">
-                {urgentActions.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center h-full py-8 text-center">
-                    <CheckCircle2 className="h-8 w-8 text-green-500 mb-2" />
-                    <p className="text-sm text-muted-foreground">Keine dringenden Aktionen</p>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {urgentActions.map((item) => (
-                      <div
-                        key={item.id}
-                        className="flex items-center justify-between gap-3 p-3 rounded-lg bg-red-500/5 border border-red-500/20"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <EmployeeAvatar
-                            firstName={item.employee.firstName}
-                            lastName={item.employee.lastName}
-                            size="sm"
-                          />
-                          <div className="min-w-0">
-                            <p className="text-sm font-medium truncate">
-                              {item.employee.firstName} {item.employee.lastName}
-                            </p>
-                            <p className="text-xs text-muted-foreground truncate">
-                              {item.trainingName} - {item.daysOverdue} Tage überfällig
-                            </p>
-                          </div>
-                        </div>
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          className="shrink-0"
-                          onClick={() => navigate(`/employees/${item.employee.id}`)}
-                          data-testid={`button-action-urgent-${item.id}`}
-                        >
-                          <Send className="h-3 w-3 mr-1" />
-                          Einplanen
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </ScrollArea>
-            </TabsContent>
-
-            <TabsContent value="review" className="mt-0">
-              <ScrollArea className="h-[200px]">
-                {unverifiedSkills.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center h-full py-8 text-center">
-                    <CheckCircle2 className="h-8 w-8 text-green-500 mb-2" />
-                    <p className="text-sm text-muted-foreground">Alle Skills verifiziert</p>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {unverifiedSkills.map((item) => (
-                      <div
-                        key={item.id}
-                        className="flex items-center justify-between gap-3 p-3 rounded-lg bg-yellow-500/5 border border-yellow-500/20"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <EmployeeAvatar
-                            firstName={item.employee.firstName}
-                            lastName={item.employee.lastName}
-                            size="sm"
-                          />
-                          <div className="min-w-0">
-                            <p className="text-sm font-medium truncate">
-                              {item.employee.firstName} {item.employee.lastName}
-                            </p>
-                            <p className="text-xs text-muted-foreground truncate">
-                              {item.skill?.name || "Unbekannt"} - Level {item.level} (Selbsteinschätzung)
-                            </p>
-                          </div>
-                        </div>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="shrink-0 border-yellow-500/50 text-yellow-700 dark:text-yellow-400 hover:bg-yellow-500/10"
-                          onClick={() => navigate(`/employees/${item.employee.id}`)}
-                          data-testid={`button-action-review-${item.id}`}
-                        >
-                          <Eye className="h-3 w-3 mr-1" />
-                          Prüfen
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </ScrollArea>
-            </TabsContent>
-
-            <TabsContent value="due" className="mt-0">
-              <ScrollArea className="h-[200px]">
-                {dueSoonTrainings.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center h-full py-8 text-center">
-                    <CheckCircle2 className="h-8 w-8 text-green-500 mb-2" />
-                    <p className="text-sm text-muted-foreground">Keine bald fälligen Unterweisungen</p>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {dueSoonTrainings.map((item) => {
-                      const daysLeft = getDaysUntilExpiry(item.expiresAt);
-                      return (
-                        <div
-                          key={item.id}
-                          className="flex items-center justify-between gap-3 p-3 rounded-lg bg-blue-500/5 border border-blue-500/20"
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <EmployeeAvatar
-                              firstName={item.employee.firstName}
-                              lastName={item.employee.lastName}
-                              size="sm"
-                            />
-                            <div className="min-w-0">
-                              <p className="text-sm font-medium truncate">
-                                {item.employee.firstName} {item.employee.lastName}
-                              </p>
-                              <p className="text-xs text-muted-foreground truncate">
-                                {item.trainingName} - läuft in {daysLeft} Tagen ab
-                              </p>
-                            </div>
-                          </div>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="shrink-0 border-blue-500/50 text-blue-700 dark:text-blue-400 hover:bg-blue-500/10"
-                            onClick={() => navigate(`/employees/${item.employee.id}`)}
-                            data-testid={`button-action-due-${item.id}`}
-                          >
-                            <Send className="h-3 w-3 mr-1" />
-                            Erinnern
-                          </Button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </ScrollArea>
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
-
-      <RiskWarningsPanel />
+      {(unverifiedSkills.length > 0 || dueSoonTrainings.length > 0 || expiredTrainings.length > 0) && (
+        <div className="flex flex-wrap gap-2" data-testid="quick-alerts">
+          {expiredTrainings.length > 0 && (
+            <Badge variant="destructive" className="cursor-pointer" onClick={() => navigate("/matrix/trainings")} data-testid="badge-expired-alert">
+              <XCircle className="h-3 w-3 mr-1" />
+              {expiredTrainings.length} abgelaufene Unterweisungen
+            </Badge>
+          )}
+          {unverifiedSkills.length > 0 && (
+            <Badge className="bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 border-yellow-500/30 cursor-pointer" onClick={() => navigate("/employees")} data-testid="badge-unverified-alert">
+              <Eye className="h-3 w-3 mr-1" />
+              {unverifiedSkills.length} unverifizierte Skills
+            </Badge>
+          )}
+          {dueSoonTrainings.length > 0 && (
+            <Badge className="bg-blue-500/20 text-blue-700 dark:text-blue-400 border-blue-500/30 cursor-pointer" onClick={() => navigate("/matrix/trainings")} data-testid="badge-due-soon-alert">
+              <CalendarClock className="h-3 w-3 mr-1" />
+              {dueSoonTrainings.length} fällig in 30 Tagen
+            </Badge>
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
@@ -518,22 +313,22 @@ export default function Dashboard() {
             <div className="text-4xl font-bold mb-2">{complianceRate}%</div>
             <Progress value={complianceRate} className="h-2 mb-4" />
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 <div className="h-2 w-2 rounded-full bg-green-500" />
                 <span className="text-muted-foreground">Gültig:</span>
                 <span className="font-medium">{trainingStats.valid}</span>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 <div className="h-2 w-2 rounded-full bg-yellow-500" />
                 <span className="text-muted-foreground">Läuft ab:</span>
                 <span className="font-medium">{trainingStats.expiring}</span>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 <div className="h-2 w-2 rounded-full bg-red-500" />
                 <span className="text-muted-foreground">Abgelaufen:</span>
                 <span className="font-medium">{trainingStats.expired}</span>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 <div className="h-2 w-2 rounded-full bg-gray-400" />
                 <span className="text-muted-foreground">Ausstehend:</span>
                 <span className="font-medium">{trainingStats.pending}</span>
@@ -549,9 +344,6 @@ export default function Dashboard() {
                 <AlertTriangle className="h-4 w-4 text-yellow-500" />
                 Ablaufende Unterweisungen
               </CardTitle>
-              <p className="text-xs text-muted-foreground mt-1">
-                Unterweisungen, die bald ablaufen
-              </p>
             </div>
             <Link href="/matrix/trainings">
               <Button variant="ghost" size="sm" data-testid="link-view-all-trainings">
@@ -562,50 +354,56 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent>
             {expiringTrainings.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-4">
-                Keine ablaufenden Unterweisungen
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {expiringTrainings.map((item) => {
-                  const daysLeft = getDaysUntilExpiry(item.expiresAt);
-                  return (
-                    <div
-                      key={item.id}
-                      className="flex items-center justify-between gap-4 p-3 rounded-lg bg-muted/30"
-                    >
-                      <div className="flex items-center gap-3">
-                        <EmployeeAvatar
-                          firstName={item.employee.firstName}
-                          lastName={item.employee.lastName}
-                          size="sm"
-                        />
-                        <div>
-                          <p className="text-sm font-medium">
-                            {item.employee.firstName} {item.employee.lastName}
-                          </p>
-                          <p className="text-xs text-muted-foreground">{item.trainingName}</p>
-                        </div>
-                      </div>
-                      <Badge
-                        variant="outline"
-                        className={`text-xs ${
-                          daysLeft <= 7
-                            ? "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/30"
-                            : "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/30"
-                        }`}
-                      >
-                        <Clock className="h-3 w-3 mr-1" />
-                        {daysLeft} Tage
-                      </Badge>
-                    </div>
-                  );
-                })}
+              <div className="flex flex-col items-center py-6 text-center">
+                <CheckCircle2 className="h-8 w-8 text-green-500 mb-2" />
+                <p className="text-sm text-muted-foreground">Keine ablaufenden Unterweisungen</p>
               </div>
+            ) : (
+              <ScrollArea className="h-[180px]">
+                <div className="space-y-2">
+                  {expiringTrainings.map((item) => {
+                    const daysLeft = getDaysUntilExpiry(item.expiresAt);
+                    return (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-3 p-2 rounded-lg bg-muted/30 hover-elevate cursor-pointer"
+                        onClick={() => navigate(`/employees/${item.employee.id}`)}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <EmployeeAvatar
+                            firstName={item.employee.firstName}
+                            lastName={item.employee.lastName}
+                            size="sm"
+                          />
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium truncate">
+                              {item.employee.firstName} {item.employee.lastName}
+                            </p>
+                            <p className="text-xs text-muted-foreground truncate">{item.trainingName}</p>
+                          </div>
+                        </div>
+                        <Badge
+                          variant="outline"
+                          className={`text-xs shrink-0 ${
+                            daysLeft <= 7
+                              ? "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/30"
+                              : "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/30"
+                          }`}
+                        >
+                          <Clock className="h-3 w-3 mr-1" />
+                          {daysLeft} Tage
+                        </Badge>
+                      </div>
+                    );
+                  })}
+                </div>
+              </ScrollArea>
             )}
           </CardContent>
         </Card>
       </div>
+
+      <RiskWarningsPanel compact />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card>
@@ -615,58 +413,42 @@ export default function Dashboard() {
                 <XCircle className="h-4 w-4 text-red-500" />
                 Soll-Ist-Abweichungen
               </CardTitle>
-              <p className="text-xs text-muted-foreground mt-1">
-                Mitarbeiter mit fehlenden Qualifikationen
-              </p>
             </div>
             <Link href="/employees">
               <Button variant="ghost" size="sm" data-testid="link-view-employees">
-                Alle Mitarbeiter
+                Alle
                 <ChevronRight className="h-4 w-4 ml-1" />
               </Button>
             </Link>
           </CardHeader>
           <CardContent>
             {employeesWithGaps.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-4">
-                Alle Mitarbeiter sind vollständig qualifiziert
-              </p>
+              <div className="flex flex-col items-center py-6 text-center">
+                <CheckCircle2 className="h-8 w-8 text-green-500 mb-2" />
+                <p className="text-sm text-muted-foreground">Alle Mitarbeiter vollständig qualifiziert</p>
+              </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {employeesWithGaps.map(({ employee, gaps }) => (
                   <div
                     key={employee.id}
-                    className="p-3 rounded-lg bg-muted/30"
+                    className="flex items-center gap-3 p-2 rounded-lg bg-muted/30 hover-elevate cursor-pointer"
+                    onClick={() => navigate(`/employees/${employee.id}`)}
                   >
-                    <div className="flex items-center gap-3 mb-2">
-                      <EmployeeAvatar
-                        firstName={employee.firstName}
-                        lastName={employee.lastName}
-                        size="sm"
-                      />
-                      <div>
-                        <p className="text-sm font-medium">
-                          {employee.firstName} {employee.lastName}
-                        </p>
-                        <p className="text-xs text-muted-foreground">{employee.department}</p>
-                      </div>
-                      <Badge variant="outline" className="ml-auto text-xs bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/30">
-                        {gaps.length} {gaps.length === 1 ? "Lücke" : "Lücken"}
-                      </Badge>
+                    <EmployeeAvatar
+                      firstName={employee.firstName}
+                      lastName={employee.lastName}
+                      size="sm"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium truncate">
+                        {employee.firstName} {employee.lastName}
+                      </p>
+                      <p className="text-xs text-muted-foreground truncate">{employee.department}</p>
                     </div>
-                    <div className="flex flex-wrap gap-1">
-                      {gaps.slice(0, 3).map((gap, i) => (
-                        <Badge key={i} variant="secondary" className="text-xs">
-                          {gap.type === "skill" ? <Award className="h-3 w-3 mr-1" /> : <GraduationCap className="h-3 w-3 mr-1" />}
-                          {gap.name}: {gap.reason}
-                        </Badge>
-                      ))}
-                      {gaps.length > 3 && (
-                        <Badge variant="secondary" className="text-xs">
-                          +{gaps.length - 3} weitere
-                        </Badge>
-                      )}
-                    </div>
+                    <Badge variant="outline" className="text-xs bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/30">
+                      {gaps.length} {gaps.length === 1 ? "Lücke" : "Lücken"}
+                    </Badge>
                   </div>
                 ))}
               </div>
@@ -675,26 +457,29 @@ export default function Dashboard() {
         </Card>
 
         <Card>
-          <CardHeader className="pb-2">
+          <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-primary" />
               Top Skills
             </CardTitle>
-            <p className="text-xs text-muted-foreground mt-1">
-              Häufigste Qualifikationen
-            </p>
+            <Link href="/skills">
+              <Button variant="ghost" size="sm" data-testid="link-view-skills">
+                Alle
+                <ChevronRight className="h-4 w-4 ml-1" />
+              </Button>
+            </Link>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
+            <div className="space-y-3">
               {skillCounts.map((skill) => (
                 <div key={skill.id}>
                   <div className="flex items-center justify-between text-sm mb-1">
                     <span className="font-medium truncate">{skill.name}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {skill.employeeCount} Mitarbeiter
+                    <span className="text-xs text-muted-foreground shrink-0 ml-2">
+                      {skill.employeeCount} MA
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-muted overflow-hidden">
+                  <div className="h-1.5 rounded-full bg-muted overflow-hidden">
                     <div
                       className="h-full bg-primary rounded-full transition-all"
                       style={{ width: `${skill.percentage}%` }}
@@ -707,69 +492,43 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
-          <div>
-            <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <Building2 className="h-4 w-4 text-muted-foreground" />
-              Team-Übersicht nach Kostenstelle
-            </CardTitle>
-            <p className="text-xs text-muted-foreground mt-1">
-              Mitarbeiter mit Qualifikationslücken oder ausstehenden Unterweisungen
-            </p>
-          </div>
-          <Link href="/cost-centers">
-            <Button variant="ghost" size="sm" data-testid="link-view-cost-centers">
-              Kostenstellen
-              <ChevronRight className="h-4 w-4 ml-1" />
-            </Button>
-          </Link>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {costCenterStats.slice(0, 8).map((cc) => (
-              <div
-                key={cc.id}
-                className="p-4 rounded-lg border bg-card"
-              >
-                <div className="flex items-center gap-2 mb-3">
-                  <Building2 className="h-4 w-4 text-muted-foreground" />
-                  <span className="font-medium text-sm truncate">{cc.name}</span>
-                  <Badge variant="outline" className="text-[10px] font-mono ml-auto">
-                    {cc.code}
+      {expiredTrainings.length > 0 && (
+        <Card className="border-red-200 dark:border-red-900 bg-red-50/30 dark:bg-red-950/10">
+          <CardHeader className="pb-2">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-sm font-medium flex items-center gap-2">
+                <XCircle className="h-4 w-4 text-red-500" />
+                Abgelaufene Unterweisungen
+              </CardTitle>
+              <Badge variant="destructive" className="text-xs">
+                {expiredTrainings.length} überfällig
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <ScrollArea className="max-h-[120px]">
+              <div className="flex flex-wrap gap-2">
+                {expiredTrainings.slice(0, 8).map((item) => (
+                  <Badge
+                    key={item.id}
+                    variant="outline"
+                    className="cursor-pointer hover-elevate border-red-500/30"
+                    onClick={() => navigate(`/employees/${item.employee.id}`)}
+                    data-testid={`badge-expired-${item.id}`}
+                  >
+                    {item.employee.firstName} {item.employee.lastName.charAt(0)}. - {item.trainingName}
                   </Badge>
-                </div>
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className={`text-2xl font-bold ${cc.withIssues > 0 ? "text-red-500" : "text-green-500"}`}>
-                      {cc.withIssues}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      von {cc.totalEmployees}
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-muted overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all ${cc.percentage > 30 ? "bg-red-500" : cc.percentage > 0 ? "bg-yellow-500" : "bg-green-500"}`}
-                      style={{ width: `${Math.max(cc.percentage, 5)}%` }}
-                    />
-                  </div>
-                  <div className="flex items-center gap-1">
-                    {cc.withIssues === 0 ? (
-                      <CheckCircle2 className="h-3 w-3 text-green-500" />
-                    ) : (
-                      <AlertCircle className="h-3 w-3 text-yellow-500" />
-                    )}
-                    <p className="text-xs text-muted-foreground">
-                      {cc.percentage}% mit Handlungsbedarf
-                    </p>
-                  </div>
-                </div>
+                ))}
+                {expiredTrainings.length > 8 && (
+                  <Badge variant="secondary">
+                    +{expiredTrainings.length - 8} weitere
+                  </Badge>
+                )}
               </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+            </ScrollArea>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
