@@ -5,6 +5,8 @@ import {
   type EmployeeRestriction, type InsertEmployeeRestriction,
   type Skill, type InsertSkill,
   type Training, type InsertTraining,
+  type TrainingSession, type InsertTrainingSession,
+  type SessionParticipant, type InsertSessionParticipant,
   type Employee, type InsertEmployee,
   type JobProfile, type InsertJobProfile,
   type JobProfileSkillRequirement, type InsertJobProfileSkillRequirement,
@@ -24,6 +26,8 @@ import {
   employeeRestrictions,
   skills,
   trainings,
+  trainingSessions,
+  sessionParticipants,
   employees,
   jobProfiles,
   jobProfileSkillRequirements,
@@ -136,6 +140,20 @@ export interface IStorage {
   markNotificationAsRead(id: string): Promise<Notification | undefined>;
   markAllNotificationsAsRead(userId: string): Promise<boolean>;
   generateExpiryNotifications(): Promise<number>;
+
+  getTrainingSessions(): Promise<TrainingSession[]>;
+  getTrainingSession(id: string): Promise<TrainingSession | undefined>;
+  getTrainingSessionsForTraining(trainingId: string): Promise<TrainingSession[]>;
+  createTrainingSession(session: InsertTrainingSession): Promise<TrainingSession>;
+  updateTrainingSession(id: string, session: Partial<InsertTrainingSession>): Promise<TrainingSession | undefined>;
+  deleteTrainingSession(id: string): Promise<boolean>;
+
+  getSessionParticipants(sessionId: string): Promise<SessionParticipant[]>;
+  getSessionParticipant(id: string): Promise<SessionParticipant | undefined>;
+  getEmployeeSessions(employeeId: string): Promise<SessionParticipant[]>;
+  createSessionParticipant(participant: InsertSessionParticipant): Promise<SessionParticipant>;
+  updateSessionParticipant(id: string, participant: Partial<InsertSessionParticipant>): Promise<SessionParticipant | undefined>;
+  deleteSessionParticipant(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -648,6 +666,63 @@ export class DatabaseStorage implements IStorage {
     }
 
     return notificationsCreated;
+  }
+
+  async getTrainingSessions(): Promise<TrainingSession[]> {
+    return db.select().from(trainingSessions).orderBy(desc(trainingSessions.scheduledDate));
+  }
+
+  async getTrainingSession(id: string): Promise<TrainingSession | undefined> {
+    const result = await db.select().from(trainingSessions).where(eq(trainingSessions.id, id));
+    return result[0];
+  }
+
+  async getTrainingSessionsForTraining(trainingId: string): Promise<TrainingSession[]> {
+    return db.select().from(trainingSessions).where(eq(trainingSessions.trainingId, trainingId)).orderBy(desc(trainingSessions.scheduledDate));
+  }
+
+  async createTrainingSession(session: InsertTrainingSession): Promise<TrainingSession> {
+    const result = await db.insert(trainingSessions).values(session).returning();
+    return result[0];
+  }
+
+  async updateTrainingSession(id: string, session: Partial<InsertTrainingSession>): Promise<TrainingSession | undefined> {
+    const result = await db.update(trainingSessions).set(session).where(eq(trainingSessions.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteTrainingSession(id: string): Promise<boolean> {
+    await db.delete(sessionParticipants).where(eq(sessionParticipants.sessionId, id));
+    const result = await db.delete(trainingSessions).where(eq(trainingSessions.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async getSessionParticipants(sessionId: string): Promise<SessionParticipant[]> {
+    return db.select().from(sessionParticipants).where(eq(sessionParticipants.sessionId, sessionId));
+  }
+
+  async getSessionParticipant(id: string): Promise<SessionParticipant | undefined> {
+    const result = await db.select().from(sessionParticipants).where(eq(sessionParticipants.id, id));
+    return result[0];
+  }
+
+  async getEmployeeSessions(employeeId: string): Promise<SessionParticipant[]> {
+    return db.select().from(sessionParticipants).where(eq(sessionParticipants.employeeId, employeeId));
+  }
+
+  async createSessionParticipant(participant: InsertSessionParticipant): Promise<SessionParticipant> {
+    const result = await db.insert(sessionParticipants).values(participant).returning();
+    return result[0];
+  }
+
+  async updateSessionParticipant(id: string, participant: Partial<InsertSessionParticipant>): Promise<SessionParticipant | undefined> {
+    const result = await db.update(sessionParticipants).set(participant).where(eq(sessionParticipants.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteSessionParticipant(id: string): Promise<boolean> {
+    const result = await db.delete(sessionParticipants).where(eq(sessionParticipants.id, id)).returning();
+    return result.length > 0;
   }
 }
 
@@ -1782,6 +1857,54 @@ export class MemStorage implements IStorage {
     }
 
     return notificationsCreated;
+  }
+
+  async getTrainingSessions(): Promise<TrainingSession[]> {
+    return [];
+  }
+
+  async getTrainingSession(id: string): Promise<TrainingSession | undefined> {
+    return undefined;
+  }
+
+  async getTrainingSessionsForTraining(trainingId: string): Promise<TrainingSession[]> {
+    return [];
+  }
+
+  async createTrainingSession(session: InsertTrainingSession): Promise<TrainingSession> {
+    throw new Error("Not implemented in MemStorage");
+  }
+
+  async updateTrainingSession(id: string, session: Partial<InsertTrainingSession>): Promise<TrainingSession | undefined> {
+    return undefined;
+  }
+
+  async deleteTrainingSession(id: string): Promise<boolean> {
+    return false;
+  }
+
+  async getSessionParticipants(sessionId: string): Promise<SessionParticipant[]> {
+    return [];
+  }
+
+  async getSessionParticipant(id: string): Promise<SessionParticipant | undefined> {
+    return undefined;
+  }
+
+  async getEmployeeSessions(employeeId: string): Promise<SessionParticipant[]> {
+    return [];
+  }
+
+  async createSessionParticipant(participant: InsertSessionParticipant): Promise<SessionParticipant> {
+    throw new Error("Not implemented in MemStorage");
+  }
+
+  async updateSessionParticipant(id: string, participant: Partial<InsertSessionParticipant>): Promise<SessionParticipant | undefined> {
+    return undefined;
+  }
+
+  async deleteSessionParticipant(id: string): Promise<boolean> {
+    return false;
   }
 }
 

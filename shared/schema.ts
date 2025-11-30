@@ -82,6 +82,40 @@ export const insertTrainingSchema = createInsertSchema(trainings).omit({ id: tru
 export type InsertTraining = z.infer<typeof insertTrainingSchema>;
 export type Training = typeof trainings.$inferSelect;
 
+export const trainingSessions = pgTable("training_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  trainingId: varchar("training_id").notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  scheduledDate: date("scheduled_date").notNull(),
+  startTime: text("start_time").notNull(),
+  endTime: text("end_time"),
+  location: text("location"),
+  instructor: text("instructor"),
+  maxParticipants: integer("max_participants"),
+  status: text("status").notNull().default("scheduled"),
+  createdBy: varchar("created_by"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertTrainingSessionSchema = createInsertSchema(trainingSessions).omit({ id: true, createdAt: true });
+export type InsertTrainingSession = z.infer<typeof insertTrainingSessionSchema>;
+export type TrainingSession = typeof trainingSessions.$inferSelect;
+
+export const sessionParticipants = pgTable("session_participants", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: varchar("session_id").notNull(),
+  employeeId: varchar("employee_id").notNull(),
+  status: text("status").notNull().default("registered"),
+  registeredAt: timestamp("registered_at").notNull().defaultNow(),
+  completedAt: timestamp("completed_at"),
+  notes: text("notes"),
+});
+
+export const insertSessionParticipantSchema = createInsertSchema(sessionParticipants).omit({ id: true, registeredAt: true });
+export type InsertSessionParticipant = z.infer<typeof insertSessionParticipantSchema>;
+export type SessionParticipant = typeof sessionParticipants.$inferSelect;
+
 export const employees = pgTable("employees", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   firstName: text("first_name").notNull(),
