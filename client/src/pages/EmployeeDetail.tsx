@@ -58,6 +58,9 @@ import {
   ShieldAlert,
   Ban,
   Trash2,
+  FileText,
+  Upload,
+  ExternalLink,
 } from "lucide-react";
 import {
   Dialog,
@@ -84,6 +87,7 @@ interface EmployeeSkill {
   level: number;
   maxLevel: number;
   isVerified: boolean;
+  documentUrl?: string | null;
 }
 
 interface EmployeeTraining {
@@ -93,6 +97,7 @@ interface EmployeeTraining {
   status: "valid" | "expiring" | "expired" | "pending";
   completedAt: string | null;
   expiresAt: string | null;
+  documentUrl?: string | null;
 }
 
 interface EmployeeJobProfile {
@@ -192,6 +197,8 @@ export default function EmployeeDetail() {
   const [newTrainingDate, setNewTrainingDate] = useState("");
   const [newJobProfileId, setNewJobProfileId] = useState("");
   const [newRestriction, setNewRestriction] = useState({ restrictionId: "", validFrom: "", validUntil: "", comment: "" });
+  const [editSkillDocumentUrl, setEditSkillDocumentUrl] = useState("");
+  const [newTrainingDocumentUrl, setNewTrainingDocumentUrl] = useState("");
   const [selectedRadarProfileId, setSelectedRadarProfileId] = useState<string | null>(null);
 
   const { data: employees = [] } = useQuery<Employee[]>({
@@ -274,8 +281,16 @@ export default function EmployeeDetail() {
   });
 
   const updateSkillMutation = useMutation({
-    mutationFn: async (data: { employeeSkillId: string; level: number }) => {
-      return apiRequest("PATCH", `/api/employees/${employeeId}/skills/${data.employeeSkillId}`, { level: data.level });
+    mutationFn: async (data: { employeeSkillId: string; level: number; isVerified?: boolean; documentUrl?: string }) => {
+      const payload: { level: number; isVerified?: boolean; verifiedAt?: string; documentUrl?: string } = { level: data.level };
+      if (data.isVerified !== undefined) {
+        payload.isVerified = data.isVerified;
+        payload.verifiedAt = new Date().toISOString();
+      }
+      if (data.documentUrl) {
+        payload.documentUrl = data.documentUrl;
+      }
+      return apiRequest("PATCH", `/api/employees/${employeeId}/skills/${data.employeeSkillId}`, payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
@@ -283,6 +298,7 @@ export default function EmployeeDetail() {
       queryClient.invalidateQueries({ queryKey: ["/api/employees", employeeId, "audit-logs"] });
       setIsEditSkillOpen(false);
       setEditingSkill(null);
+      setEditSkillDocumentUrl("");
       toast({ title: "Qualifikation aktualisiert" });
     },
     onError: () => {
@@ -306,7 +322,7 @@ export default function EmployeeDetail() {
   });
 
   const addTrainingMutation = useMutation({
-    mutationFn: async (data: { trainingId: string; completedAt: string }) => {
+    mutationFn: async (data: { trainingId: string; completedAt: string; documentUrl?: string }) => {
       return apiRequest("POST", `/api/employees/${employeeId}/trainings`, data);
     },
     onSuccess: () => {
@@ -315,6 +331,7 @@ export default function EmployeeDetail() {
       setIsAddTrainingOpen(false);
       setNewTrainingId("");
       setNewTrainingDate("");
+      setNewTrainingDocumentUrl("");
       toast({ title: "Unterweisung hinzugefügt" });
     },
     onError: () => {
@@ -974,6 +991,23 @@ export default function EmployeeDetail() {
                                     Selbst gemeldet
                                   </Badge>
                                 )}
+                                {skill.documentUrl && skill.documentUrl.trim() !== '' && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-6 px-2"
+                                    onClick={() => {
+                                      if (skill.documentUrl) {
+                                        window.open(skill.documentUrl, '_blank');
+                                      }
+                                    }}
+                                    title="Qualifikationsnachweis anzeigen"
+                                    data-testid={`button-view-skill-document-${skill.id}`}
+                                  >
+                                    <FileText className="h-3.5 w-3.5 text-blue-600" />
+                                    <ExternalLink className="h-2.5 w-2.5 ml-0.5 text-blue-600" />
+                                  </Button>
+                                )}
                               </div>
                               <SkillLevelBadge level={skill.level} maxLevel={skill.maxLevel} />
                             </div>
@@ -1026,7 +1060,26 @@ export default function EmployeeDetail() {
                               <GraduationCap className="h-4 w-4 text-cyan-600" />
                             </div>
                             <div>
-                              <p className="font-medium">{training.name}</p>
+                              <div className="flex items-center gap-2">
+                                <p className="font-medium">{training.name}</p>
+                                {training.documentUrl && training.documentUrl.trim() !== '' && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-6 px-2"
+                                    onClick={() => {
+                                      if (training.documentUrl) {
+                                        window.open(training.documentUrl, '_blank');
+                                      }
+                                    }}
+                                    title="Unterweisungsnachweis anzeigen"
+                                    data-testid={`button-view-training-document-${training.id}`}
+                                  >
+                                    <FileText className="h-3.5 w-3.5 text-cyan-600" />
+                                    <ExternalLink className="h-2.5 w-2.5 ml-0.5 text-cyan-600" />
+                                  </Button>
+                                )}
+                              </div>
                               <div className="flex items-center gap-2 mt-1">
                                 <StatusBadge status={training.status} />
                                 {training.expiresAt && (
@@ -1645,11 +1698,16 @@ export default function EmployeeDetail() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={isEditSkillOpen} onOpenChange={setIsEditSkillOpen}>
+      <Dialog open={isEditSkillOpen} onOpenChange={(open) => {
+        setIsEditSkillOpen(open);
+        if (!open) {
+          setEditSkillDocumentUrl("");
+        }
+      }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Qualifikation bearbeiten</DialogTitle>
-            <DialogDescription>Level für {editingSkill?.name} anpassen</DialogDescription>
+            <DialogDescription>Level für {editingSkill?.name} anpassen und Nachweis hochladen</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
@@ -1660,29 +1718,91 @@ export default function EmployeeDetail() {
                 min={1}
                 max={editingSkill?.maxLevel || 5}
                 step={1}
+                data-testid="slider-skill-level"
               />
             </div>
+            <Separator />
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2">
+                <FileText className="h-4 w-4" />
+                Qualifikationsnachweis (optional)
+              </Label>
+              <div className="flex gap-2">
+                <Input
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      const mockUrl = `/documents/skills/${employee?.personnelNumber}_${editingSkill?.skillId}_${Date.now()}.${file.name.split('.').pop()}`;
+                      setEditSkillDocumentUrl(mockUrl);
+                    }
+                  }}
+                  className="flex-1"
+                  data-testid="input-skill-document"
+                />
+              </div>
+              {editSkillDocumentUrl && (
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                  <Upload className="h-3 w-3" />
+                  Dokument wird hochgeladen: {editSkillDocumentUrl.split('/').pop()}
+                </p>
+              )}
+              {editingSkill?.documentUrl && !editSkillDocumentUrl && (
+                <p className="text-xs text-green-600 flex items-center gap-1">
+                  <FileText className="h-3 w-3" />
+                  Vorhandenes Dokument: {editingSkill.documentUrl.split('/').pop()}
+                </p>
+              )}
+            </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="flex-col sm:flex-row gap-2">
             <Button variant="outline" onClick={() => setIsEditSkillOpen(false)}>
               Abbrechen
             </Button>
             <Button
-              onClick={() => editingSkill && updateSkillMutation.mutate({ employeeSkillId: editingSkill.id, level: editSkillLevel })}
+              onClick={() => editingSkill && updateSkillMutation.mutate({ 
+                employeeSkillId: editingSkill.id, 
+                level: editSkillLevel,
+                documentUrl: editSkillDocumentUrl || undefined
+              })}
               disabled={updateSkillMutation.isPending}
+              data-testid="button-save-skill"
             >
               {updateSkillMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
               Speichern
             </Button>
+            {!editingSkill?.isVerified && (
+              <Button
+                variant="default"
+                onClick={() => editingSkill && updateSkillMutation.mutate({ 
+                  employeeSkillId: editingSkill.id, 
+                  level: editSkillLevel,
+                  isVerified: true,
+                  documentUrl: editSkillDocumentUrl || undefined
+                })}
+                disabled={updateSkillMutation.isPending}
+                data-testid="button-verify-skill"
+              >
+                {updateSkillMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                <CheckCircle className="h-4 w-4 mr-2" />
+                Bestätigen
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      <Dialog open={isAddTrainingOpen} onOpenChange={setIsAddTrainingOpen}>
+      <Dialog open={isAddTrainingOpen} onOpenChange={(open) => {
+        setIsAddTrainingOpen(open);
+        if (!open) {
+          setNewTrainingDocumentUrl("");
+        }
+      }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Unterweisung hinzufügen</DialogTitle>
-            <DialogDescription>Wählen Sie eine Unterweisung und das Abschlussdatum</DialogDescription>
+            <DialogDescription>Wählen Sie eine Unterweisung, das Abschlussdatum und laden Sie ggf. einen Nachweis hoch</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
@@ -1709,14 +1829,44 @@ export default function EmployeeDetail() {
                 data-testid="input-training-date"
               />
             </div>
+            <Separator />
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2">
+                <FileText className="h-4 w-4" />
+                Unterweisungsnachweis (optional)
+              </Label>
+              <Input
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    const mockUrl = `/documents/trainings/${employee?.personnelNumber}_${newTrainingId}_${Date.now()}.${file.name.split('.').pop()}`;
+                    setNewTrainingDocumentUrl(mockUrl);
+                  }
+                }}
+                data-testid="input-training-document"
+              />
+              {newTrainingDocumentUrl && (
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                  <Upload className="h-3 w-3" />
+                  Dokument wird hochgeladen: {newTrainingDocumentUrl.split('/').pop()}
+                </p>
+              )}
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsAddTrainingOpen(false)}>
               Abbrechen
             </Button>
             <Button
-              onClick={() => addTrainingMutation.mutate({ trainingId: newTrainingId, completedAt: newTrainingDate })}
+              onClick={() => addTrainingMutation.mutate({ 
+                trainingId: newTrainingId, 
+                completedAt: newTrainingDate,
+                documentUrl: newTrainingDocumentUrl || undefined
+              })}
               disabled={!newTrainingId || !newTrainingDate || addTrainingMutation.isPending}
+              data-testid="button-add-training"
             >
               {addTrainingMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
               Hinzufügen

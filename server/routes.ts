@@ -383,7 +383,7 @@ export async function registerRoutes(
 
   app.post("/api/employees/:id/trainings", async (req, res) => {
     const employeeId = req.params.id;
-    const { trainingId, completedAt } = req.body;
+    const { trainingId, completedAt, documentUrl } = req.body;
     
     if (!trainingId) {
       return res.status(400).json({ error: "trainingId ist erforderlich" });
@@ -425,7 +425,8 @@ export async function registerRoutes(
       trainingId,
       completedAt: completedAt || null,
       expiresAt,
-      status
+      status,
+      documentUrl: documentUrl || null
     });
     
     await storage.createAuditLog({
@@ -438,7 +439,8 @@ export async function registerRoutes(
         trainingName: training.name,
         completedAt,
         expiresAt,
-        status
+        status,
+        documentUrl: documentUrl || null
       })
     });
     

@@ -1149,7 +1149,8 @@ export class MemStorage implements IStorage {
       skillId: employeeSkill.skillId,
       level: employeeSkill.level,
       isVerified: employeeSkill.isVerified ?? false,
-      verifiedAt: employeeSkill.verifiedAt ?? null
+      verifiedAt: employeeSkill.verifiedAt ?? null,
+      documentUrl: employeeSkill.documentUrl ?? null
     };
     this.employeeSkills.set(id, es);
     return es;
@@ -1181,7 +1182,8 @@ export class MemStorage implements IStorage {
       trainingId: employeeTraining.trainingId,
       completedAt: employeeTraining.completedAt ?? null,
       expiresAt: employeeTraining.expiresAt ?? null,
-      status: employeeTraining.status ?? "pending"
+      status: employeeTraining.status ?? "pending",
+      documentUrl: employeeTraining.documentUrl ?? null
     };
     this.employeeTrainings.set(id, et);
     return et;
