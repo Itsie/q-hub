@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { EmployeeAvatar } from "@/components/EmployeeAvatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Users,
   Award,
@@ -19,8 +21,12 @@ import {
   CheckCircle2,
   XCircle,
   AlertCircle,
+  Bell,
+  Send,
+  Eye,
+  CalendarClock,
 } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 
 interface Employee {
   id: string;
@@ -218,6 +224,37 @@ export default function Dashboard() {
     return Math.ceil((expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
   };
 
+  const [, navigate] = useLocation();
+
+  const urgentActions = expiredTrainings.map(t => ({
+    id: t.id,
+    type: "expired" as const,
+    employee: t.employee,
+    trainingName: t.trainingName,
+    expiresAt: t.expiresAt,
+    daysOverdue: Math.abs(getDaysUntilExpiry(t.expiresAt)),
+  })).slice(0, 10);
+
+  const unverifiedSkills = employees.flatMap(emp =>
+    emp.skills
+      .filter(s => !s.isVerified)
+      .map(s => ({
+        id: `${emp.id}-${s.skillId}`,
+        employee: emp,
+        skill: skills.find(sk => sk.id === s.skillId),
+        level: s.level,
+      }))
+  ).slice(0, 10);
+
+  const dueSoonTrainings = allEmployeeTrainings
+    .filter(t => {
+      if (t.status !== "expiring" && t.status !== "valid") return false;
+      const days = getDaysUntilExpiry(t.expiresAt);
+      return days > 0 && days <= 30;
+    })
+    .sort((a, b) => getDaysUntilExpiry(a.expiresAt) - getDaysUntilExpiry(b.expiresAt))
+    .slice(0, 10);
+
   if (isLoading) {
     return (
       <div className="space-y-6" data-testid="page-dashboard">
@@ -244,6 +281,193 @@ export default function Dashboard() {
           Übersicht der Qualifikationen in Ihrer Organisation
         </p>
       </div>
+
+      <Card data-testid="action-center">
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Bell className="h-5 w-5 text-primary" />
+              <CardTitle className="text-base font-semibold">Action Center</CardTitle>
+            </div>
+            <div className="flex items-center gap-2">
+              {urgentActions.length > 0 && (
+                <Badge variant="destructive" className="text-xs">
+                  {urgentActions.length} Dringend
+                </Badge>
+              )}
+              {unverifiedSkills.length > 0 && (
+                <Badge className="text-xs bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 border-yellow-500/30">
+                  {unverifiedSkills.length} Zu prüfen
+                </Badge>
+              )}
+              {dueSoonTrainings.length > 0 && (
+                <Badge className="text-xs bg-blue-500/20 text-blue-700 dark:text-blue-400 border-blue-500/30">
+                  {dueSoonTrainings.length} Fällig
+                </Badge>
+              )}
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-0">
+          <Tabs defaultValue="urgent" className="w-full">
+            <TabsList className="grid w-full grid-cols-3 mb-4">
+              <TabsTrigger value="urgent" className="text-xs" data-testid="tab-urgent">
+                <XCircle className="h-3 w-3 mr-1.5 text-red-500" />
+                Dringend ({urgentActions.length})
+              </TabsTrigger>
+              <TabsTrigger value="review" className="text-xs" data-testid="tab-review">
+                <Eye className="h-3 w-3 mr-1.5 text-yellow-500" />
+                Zu prüfen ({unverifiedSkills.length})
+              </TabsTrigger>
+              <TabsTrigger value="due" className="text-xs" data-testid="tab-due">
+                <CalendarClock className="h-3 w-3 mr-1.5 text-blue-500" />
+                Fällig ({dueSoonTrainings.length})
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="urgent" className="mt-0">
+              <ScrollArea className="h-[200px]">
+                {urgentActions.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center h-full py-8 text-center">
+                    <CheckCircle2 className="h-8 w-8 text-green-500 mb-2" />
+                    <p className="text-sm text-muted-foreground">Keine dringenden Aktionen</p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {urgentActions.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-3 p-3 rounded-lg bg-red-500/5 border border-red-500/20"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <EmployeeAvatar
+                            firstName={item.employee.firstName}
+                            lastName={item.employee.lastName}
+                            size="sm"
+                          />
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium truncate">
+                              {item.employee.firstName} {item.employee.lastName}
+                            </p>
+                            <p className="text-xs text-muted-foreground truncate">
+                              {item.trainingName} - {item.daysOverdue} Tage überfällig
+                            </p>
+                          </div>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          className="shrink-0"
+                          onClick={() => navigate(`/employees/${item.employee.id}`)}
+                          data-testid={`button-action-urgent-${item.id}`}
+                        >
+                          <Send className="h-3 w-3 mr-1" />
+                          Einplanen
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </ScrollArea>
+            </TabsContent>
+
+            <TabsContent value="review" className="mt-0">
+              <ScrollArea className="h-[200px]">
+                {unverifiedSkills.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center h-full py-8 text-center">
+                    <CheckCircle2 className="h-8 w-8 text-green-500 mb-2" />
+                    <p className="text-sm text-muted-foreground">Alle Skills verifiziert</p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {unverifiedSkills.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-3 p-3 rounded-lg bg-yellow-500/5 border border-yellow-500/20"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <EmployeeAvatar
+                            firstName={item.employee.firstName}
+                            lastName={item.employee.lastName}
+                            size="sm"
+                          />
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium truncate">
+                              {item.employee.firstName} {item.employee.lastName}
+                            </p>
+                            <p className="text-xs text-muted-foreground truncate">
+                              {item.skill?.name || "Unbekannt"} - Level {item.level} (Selbsteinschätzung)
+                            </p>
+                          </div>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="shrink-0 border-yellow-500/50 text-yellow-700 dark:text-yellow-400 hover:bg-yellow-500/10"
+                          onClick={() => navigate(`/employees/${item.employee.id}`)}
+                          data-testid={`button-action-review-${item.id}`}
+                        >
+                          <Eye className="h-3 w-3 mr-1" />
+                          Prüfen
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </ScrollArea>
+            </TabsContent>
+
+            <TabsContent value="due" className="mt-0">
+              <ScrollArea className="h-[200px]">
+                {dueSoonTrainings.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center h-full py-8 text-center">
+                    <CheckCircle2 className="h-8 w-8 text-green-500 mb-2" />
+                    <p className="text-sm text-muted-foreground">Keine bald fälligen Unterweisungen</p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {dueSoonTrainings.map((item) => {
+                      const daysLeft = getDaysUntilExpiry(item.expiresAt);
+                      return (
+                        <div
+                          key={item.id}
+                          className="flex items-center justify-between gap-3 p-3 rounded-lg bg-blue-500/5 border border-blue-500/20"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <EmployeeAvatar
+                              firstName={item.employee.firstName}
+                              lastName={item.employee.lastName}
+                              size="sm"
+                            />
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium truncate">
+                                {item.employee.firstName} {item.employee.lastName}
+                              </p>
+                              <p className="text-xs text-muted-foreground truncate">
+                                {item.trainingName} - läuft in {daysLeft} Tagen ab
+                              </p>
+                            </div>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="shrink-0 border-blue-500/50 text-blue-700 dark:text-blue-400 hover:bg-blue-500/10"
+                            onClick={() => navigate(`/employees/${item.employee.id}`)}
+                            data-testid={`button-action-due-${item.id}`}
+                          >
+                            <Send className="h-3 w-3 mr-1" />
+                            Erinnern
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </ScrollArea>
+            </TabsContent>
+          </Tabs>
+        </CardContent>
+      </Card>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
