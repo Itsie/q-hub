@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useRoute, useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,6 +16,16 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { FitIndicator } from "@/components/FitIndicator";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import {
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  Radar,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+} from "recharts";
 import {
   ArrowLeft,
   User,
@@ -143,6 +153,7 @@ export default function EmployeeDetail() {
   const [newTrainingId, setNewTrainingId] = useState("");
   const [newTrainingDate, setNewTrainingDate] = useState("");
   const [newJobProfileId, setNewJobProfileId] = useState("");
+  const [selectedRadarProfileId, setSelectedRadarProfileId] = useState<string | null>(null);
 
   const { data: employees = [] } = useQuery<Employee[]>({
     queryKey: ["/api/employees"],
@@ -387,6 +398,35 @@ export default function EmployeeDetail() {
 
   const statusCounts = getStatusCounts();
 
+  const effectiveRadarProfileId = selectedRadarProfileId || employee.jobProfiles[0]?.jobProfileId || null;
+  const selectedRadarProfile = effectiveRadarProfileId 
+    ? jobProfiles.find(jp => jp.id === effectiveRadarProfileId) 
+    : null;
+
+  const radarChartData = useMemo(() => {
+    if (!selectedRadarProfile?.skillRequirements || selectedRadarProfile.skillRequirements.length === 0) {
+      return [];
+    }
+
+    return selectedRadarProfile.skillRequirements.map(req => {
+      const skill = skills.find(s => s.id === req.skillId);
+      const employeeSkill = employee.skills.find(es => es.skillId === req.skillId);
+      const skillName = skill?.name || req.skillName || "Unbekannt";
+      const shortName = skillName.length > 15 ? skillName.substring(0, 12) + "..." : skillName;
+      
+      return {
+        skill: shortName,
+        fullName: skillName,
+        istLevel: employeeSkill?.level || 0,
+        sollLevel: req.requiredLevel,
+        maxLevel: skill?.maxLevel || 5,
+        gap: req.requiredLevel - (employeeSkill?.level || 0),
+      };
+    });
+  }, [selectedRadarProfile, employee.skills, skills]);
+
+  const hasSkillGaps = radarChartData.some(d => d.gap > 0);
+
   return (
     <div className="space-y-6" data-testid="page-employee-detail">
       <div className="flex items-center gap-4">
@@ -608,6 +648,126 @@ export default function EmployeeDetail() {
                       <p className="text-2xl font-bold">{statusCounts.pending}</p>
                     </div>
                   </div>
+
+                  {employee.jobProfiles.length > 0 && radarChartData.length > 0 && (
+                    <div className="p-4 rounded-lg border" data-testid="skill-radar-chart">
+                      <div className="flex items-center justify-between gap-4 mb-4">
+                        <div className="flex items-center gap-2">
+                          <Target className="h-5 w-5 text-primary" />
+                          <h3 className="text-sm font-medium">Skill-Vergleich: Ist vs. Soll</h3>
+                          {hasSkillGaps && (
+                            <Badge variant="outline" className="text-xs bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/30">
+                              <AlertTriangle className="h-3 w-3 mr-1" />
+                              Lücken vorhanden
+                            </Badge>
+                          )}
+                        </div>
+                        {employee.jobProfiles.length > 1 && (
+                          <Select
+                            value={effectiveRadarProfileId || ""}
+                            onValueChange={(value) => setSelectedRadarProfileId(value)}
+                          >
+                            <SelectTrigger className="w-[220px]" data-testid="select-radar-profile">
+                              <SelectValue placeholder="Profil auswählen" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {employee.jobProfiles.map((ejp) => (
+                                <SelectItem key={ejp.jobProfileId} value={ejp.jobProfileId}>
+                                  {ejp.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </div>
+                      <div className="h-[320px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <RadarChart cx="50%" cy="50%" outerRadius="75%" data={radarChartData}>
+                            <PolarGrid strokeDasharray="3 3" className="stroke-muted-foreground/30" />
+                            <PolarAngleAxis 
+                              dataKey="skill" 
+                              tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+                              tickLine={false}
+                            />
+                            <PolarRadiusAxis 
+                              angle={90} 
+                              domain={[0, 5]} 
+                              tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
+                              tickCount={6}
+                              axisLine={false}
+                            />
+                            <Radar
+                              name="Soll-Level"
+                              dataKey="sollLevel"
+                              stroke="hsl(var(--primary))"
+                              fill="transparent"
+                              strokeWidth={2}
+                              strokeDasharray="5 5"
+                            />
+                            <Radar
+                              name="Ist-Level"
+                              dataKey="istLevel"
+                              stroke="hsl(142, 76%, 36%)"
+                              fill="hsl(142, 76%, 36%)"
+                              fillOpacity={0.3}
+                              strokeWidth={2}
+                            />
+                            <Legend 
+                              wrapperStyle={{ fontSize: 12 }}
+                              iconType="line"
+                            />
+                            <Tooltip
+                              content={({ active, payload }) => {
+                                if (active && payload && payload.length) {
+                                  const data = payload[0].payload;
+                                  return (
+                                    <div className="bg-popover border rounded-md p-3 shadow-lg">
+                                      <p className="font-medium text-sm mb-1">{data.fullName}</p>
+                                      <div className="space-y-1 text-xs">
+                                        <div className="flex items-center gap-2">
+                                          <div className="h-2 w-2 rounded-full bg-green-500" />
+                                          <span>Ist-Level: {data.istLevel}/{data.maxLevel}</span>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                          <div className="h-2 w-2 rounded-full bg-primary" />
+                                          <span>Soll-Level: {data.sollLevel}/{data.maxLevel}</span>
+                                        </div>
+                                        {data.gap > 0 && (
+                                          <div className="flex items-center gap-2 text-yellow-600 dark:text-yellow-400">
+                                            <AlertTriangle className="h-3 w-3" />
+                                            <span>Lücke: {data.gap} Level</span>
+                                          </div>
+                                        )}
+                                        {data.gap <= 0 && (
+                                          <div className="flex items-center gap-2 text-green-600 dark:text-green-400">
+                                            <CheckCircle className="h-3 w-3" />
+                                            <span>Anforderung erfüllt</span>
+                                          </div>
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                                }
+                                return null;
+                              }}
+                            />
+                          </RadarChart>
+                        </ResponsiveContainer>
+                      </div>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {radarChartData.filter(d => d.gap > 0).map((item, idx) => (
+                          <Badge 
+                            key={idx} 
+                            variant="outline" 
+                            className="text-xs bg-red-500/5 text-red-700 dark:text-red-400 border-red-500/30"
+                          >
+                            <TrendingUp className="h-3 w-3 mr-1" />
+                            {item.fullName}: +{item.gap} Level benötigt
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {employee.jobProfiles.length > 0 && (
                     <div>
