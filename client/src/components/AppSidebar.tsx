@@ -18,16 +18,12 @@ import {
   Layers,
   Grid3X3,
   GraduationCap,
-  Building2,
   Settings,
   HelpCircle,
   Sparkles,
   Bot,
   ClipboardList,
-  AlertTriangle,
   CheckSquare,
-  Search,
-  Briefcase,
   Calendar,
 } from "lucide-react";
 import { QHubLogo } from "./QHubLogo";
@@ -47,11 +43,6 @@ const overviewNavItems = [
     title: "Mitarbeiter",
     url: "/employees",
     icon: Users,
-  },
-  {
-    title: "Expertensuche",
-    url: "/search",
-    icon: Search,
   },
 ];
 
@@ -78,11 +69,6 @@ const assignNavItems = [
     title: "Schnellzuweisung",
     url: "/bulk-assign",
     icon: Sparkles,
-  },
-  {
-    title: "Talent-Marktplatz",
-    url: "/marketplace",
-    icon: Briefcase,
   },
   {
     title: "KI-Assistent",
