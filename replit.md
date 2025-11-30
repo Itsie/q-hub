@@ -190,15 +190,23 @@ Based on design documents, the system requires these core entities:
 ### API Integration Points
 
 **Current State:**
-- Placeholder routes in server/routes.ts
-- Storage interface defined but using in-memory implementation
-- No external API integrations currently implemented
+- Full CRUD routes in server/routes.ts for all entities
+- Storage interface with in-memory (MemStorage) and PostgreSQL (DatabaseStorage) implementations
+- OpenAI integration for AI-powered features
+
+**AI Endpoints (Talent Marketplace):**
+- POST `/api/ai/match-candidates` - Find best employee matches for a project
+  - Input: `{ projectId }` or `{ description }`
+  - Output: Top 3 candidates with matchScore (0-100), matchingSkills, missingSkills, reasoning
+- POST `/api/ai/match-projects-for-employee` - Find best project matches for an employee
+  - Input: `{ employeeId }`
+  - Output: Matching projects with matchScore, matchingSkills, developmentOpportunities, reasoning
+- POST `/api/ai/analyze-requirements` - Analyze requirements and recommend employees
+- POST `/api/ai/chat` - General Q-Hub assistant chat
 
 **Planned Integration Needs:**
-- CRUD operations for all entities (employees, skills, skillsets, trainings, cost centers)
 - Bulk assignment endpoints for mass operations
 - Matrix data endpoints for skill/training overviews
-- Filtering and search endpoints
 - Import/export capabilities (planned xlsx support)
 - Potential external HR system integration points
 
