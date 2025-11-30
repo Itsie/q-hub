@@ -281,9 +281,9 @@ export async function registerRoutes(
     res.status(201).json(employeeSkill);
   });
 
-  app.delete("/api/employees/:employeeId/skills/:skillId", async (req, res) => {
+  app.delete("/api/employees/:employeeId/skills/:employeeSkillId", async (req, res) => {
     const skills = await storage.getEmployeeSkills(req.params.employeeId);
-    const skill = skills.find(s => s.skillId === req.params.skillId);
+    const skill = skills.find(s => s.id === req.params.employeeSkillId);
     if (!skill) {
       return res.status(404).json({ error: "Skill-Zuweisung nicht gefunden" });
     }
@@ -291,10 +291,11 @@ export async function registerRoutes(
     res.status(204).send();
   });
 
-  app.patch("/api/employees/:employeeId/skills/:skillId", async (req, res) => {
+  app.patch("/api/employees/:employeeId/skills/:employeeSkillId", async (req, res) => {
     const employeeId = req.params.employeeId;
+    const employeeSkillId = req.params.employeeSkillId;
     const skills = await storage.getEmployeeSkills(employeeId);
-    const skill = skills.find(s => s.skillId === req.params.skillId);
+    const skill = skills.find(s => s.id === employeeSkillId);
     if (!skill) {
       return res.status(404).json({ error: "Skill-Zuweisung nicht gefunden" });
     }
@@ -310,7 +311,7 @@ export async function registerRoutes(
     if (newLevel !== undefined && newLevel !== previousLevel) {
       await storage.createSkillHistory({
         employeeId,
-        skillId: req.params.skillId,
+        skillId: skill.skillId,
         previousLevel,
         newLevel,
         changedBy: req.body.changedBy || null,
