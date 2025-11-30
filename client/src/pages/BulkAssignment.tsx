@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BulkAssignmentPanel } from "@/components/BulkAssignmentPanel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { EmployeeAvatar } from "@/components/EmployeeAvatar";
 import { Separator } from "@/components/ui/separator";
+import { Progress } from "@/components/ui/progress";
 import {
   Award,
   Layers,
@@ -17,54 +19,55 @@ import {
   Search,
   Check,
   Calendar,
+  Loader2,
 } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import type { Skill, Training, JobProfile } from "@shared/schema";
 
-// todo: remove mock functionality
-const mockEmployees = [
-  { id: "1", firstName: "Marcus", lastName: "Bergmann", personnelNumber: "120001", costCenter: "Logistik" },
-  { id: "2", firstName: "Elena", lastName: "Richter", personnelNumber: "120002", costCenter: "Logistik" },
-  { id: "3", firstName: "David", lastName: "Fischer", personnelNumber: "120003", costCenter: "Produktion" },
-  { id: "4", firstName: "Julia", lastName: "Wagner", personnelNumber: "120004", costCenter: "Logistik" },
-  { id: "5", firstName: "Stefan", lastName: "Baumann", personnelNumber: "120005", costCenter: "Produktion" },
-  { id: "6", firstName: "Lisa", lastName: "Kramer", personnelNumber: "120006", costCenter: "Logistik" },
-];
+interface Employee {
+  id: string;
+  firstName: string;
+  lastName: string;
+  personnelNumber: string;
+  costCenterId: string;
+  department: string;
+  email: string;
+  isActive: boolean;
+  costCenter: string;
+  skills: Array<{
+    id: string;
+    skillId: string;
+    level: number;
+    name: string;
+  }>;
+  trainings: Array<{
+    id: string;
+    trainingId: string;
+    name: string;
+  }>;
+  jobProfiles: Array<{
+    id: string;
+    jobProfileId: string;
+    name: string;
+  }>;
+}
 
-// todo: remove mock functionality
-const mockSkills = [
-  { id: "1", name: "Gabelstapler-Bedienung", category: "Logistik", maxLevel: 5 },
-  { id: "2", name: "Erste Hilfe", category: "Sicherheit", maxLevel: 5 },
-  { id: "3", name: "Gefahrstoffe", category: "Sicherheit", maxLevel: 5 },
-  { id: "4", name: "IT-Systeme", category: "IT", maxLevel: 5 },
-  { id: "5", name: "Lagerverwaltung", category: "Logistik", maxLevel: 5 },
-  { id: "6", name: "Verpackung", category: "Logistik", maxLevel: 5 },
-];
-
-// todo: remove mock functionality
-const mockTrainings = [
-  { id: "1", name: "Gabelstapler-Schulung", category: "Sicherheit", validityMonths: 24 },
-  { id: "2", name: "Erste-Hilfe-Zertifizierung", category: "Sicherheit", validityMonths: 12 },
-  { id: "3", name: "Brandschutz-Schulung", category: "Sicherheit", validityMonths: 12 },
-  { id: "4", name: "Gefahrgut-Unterweisung", category: "Compliance", validityMonths: 24 },
-  { id: "5", name: "DSGVO-Schulung", category: "Compliance", validityMonths: 12 },
-];
-
-// todo: remove mock functionality
-const mockSkillsets = [
-  { id: "1", name: "Lagerist", skills: 8 },
-  { id: "2", name: "Produktionsmitarbeiter", skills: 6 },
-  { id: "3", name: "Fahrer", skills: 5 },
-  { id: "4", name: "IT-Support-Spezialist", skills: 7 },
-];
-
-const categories = ["Logistik", "Sicherheit", "IT", "Compliance"];
+interface ExtendedJobProfile extends JobProfile {
+  skillRequirements: Array<{
+    id: string;
+    skillId: string;
+    requiredLevel: number;
+    isMandatory: boolean;
+    skillName: string;
+  }>;
+  trainingRequirements: Array<{
+    id: string;
+    trainingId: string;
+    isMandatory: boolean;
+    trainingName: string;
+  }>;
+}
 
 export default function BulkAssignment() {
   const { toast } = useToast();
@@ -76,13 +79,37 @@ export default function BulkAssignment() {
   const [selectedTraining, setSelectedTraining] = useState<string>("");
   const [selectedEmployeesForSkillset, setSelectedEmployeesForSkillset] = useState<Set<string>>(new Set());
   const [selectedSkillset, setSelectedSkillset] = useState<string>("");
+  const [isAssigning, setIsAssigning] = useState(false);
+  const [assignmentProgress, setAssignmentProgress] = useState(0);
 
-  const filteredTrainings = mockTrainings.filter((t) =>
+  const { data: employees = [], isLoading: isLoadingEmployees } = useQuery<Employee[]>({
+    queryKey: ["/api/employees"],
+  });
+
+  const { data: skills = [], isLoading: isLoadingSkills } = useQuery<Skill[]>({
+    queryKey: ["/api/skills"],
+  });
+
+  const { data: trainings = [], isLoading: isLoadingTrainings } = useQuery<Training[]>({
+    queryKey: ["/api/trainings"],
+  });
+
+  const { data: jobProfiles = [], isLoading: isLoadingJobProfiles } = useQuery<ExtendedJobProfile[]>({
+    queryKey: ["/api/job-profiles"],
+  });
+
+  const categories = Array.from(new Set(skills.map(s => s.category)));
+
+  const filteredTrainings = trainings.filter((t) =>
     t.name.toLowerCase().includes(trainingSearchTerm.toLowerCase())
   );
 
-  const filteredEmployeesForTraining = mockEmployees.filter((emp) =>
+  const filteredEmployeesForTraining = employees.filter((emp) =>
     `${emp.firstName} ${emp.lastName}`.toLowerCase().includes(employeeSearchTerm.toLowerCase())
+  );
+
+  const filteredJobProfiles = jobProfiles.filter((jp) =>
+    jp.name.toLowerCase().includes(skillsetSearchTerm.toLowerCase())
   );
 
   const toggleEmployeeForTraining = (id: string) => {
@@ -105,27 +132,194 @@ export default function BulkAssignment() {
     setSelectedEmployeesForSkillset(newSelected);
   };
 
-  const handleAssignTraining = () => {
-    if (selectedTraining && selectedEmployeesForTraining.size > 0) {
+  const handleAssignSkills = async (
+    employeeIds: string[],
+    assignments: { skillId: string; level: number }[]
+  ) => {
+    if (employeeIds.length === 0 || assignments.length === 0) return;
+
+    setIsAssigning(true);
+    setAssignmentProgress(0);
+
+    const totalOperations = employeeIds.length * assignments.length;
+    let completedOperations = 0;
+    let successCount = 0;
+    let errorCount = 0;
+
+    try {
+      const promises = employeeIds.flatMap((employeeId) =>
+        assignments.map(async (assignment) => {
+          try {
+            await apiRequest("POST", `/api/employees/${employeeId}/skills`, {
+              skillId: assignment.skillId,
+              level: assignment.level,
+            });
+            successCount++;
+          } catch {
+            errorCount++;
+          } finally {
+            completedOperations++;
+            setAssignmentProgress(Math.round((completedOperations / totalOperations) * 100));
+          }
+        })
+      );
+
+      await Promise.all(promises);
+
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+
+      if (errorCount === 0) {
+        toast({
+          title: "Qualifikationen zugewiesen",
+          description: `${assignments.length} Qualifikation(en) wurden erfolgreich ${employeeIds.length} Mitarbeiter(n) zugewiesen.`,
+        });
+      } else {
+        toast({
+          title: "Zuweisung teilweise erfolgreich",
+          description: `${successCount} erfolgreich, ${errorCount} fehlgeschlagen (evtl. bereits vorhanden).`,
+          variant: errorCount > successCount ? "destructive" : "default",
+        });
+      }
+    } catch {
       toast({
-        title: "Unterweisung zugewiesen",
-        description: `Unterweisung wurde ${selectedEmployeesForTraining.size} Mitarbeiter(n) zugewiesen.`,
+        title: "Fehler bei der Zuweisung",
+        description: "Es ist ein unerwarteter Fehler aufgetreten.",
+        variant: "destructive",
       });
-      setSelectedEmployeesForTraining(new Set());
-      setSelectedTraining("");
+    } finally {
+      setIsAssigning(false);
+      setAssignmentProgress(0);
     }
   };
 
-  const handleAssignSkillset = () => {
-    if (selectedSkillset && selectedEmployeesForSkillset.size > 0) {
-      toast({
-        title: "Tätigkeitsprofil zugewiesen",
-        description: `Tätigkeitsprofil wurde ${selectedEmployeesForSkillset.size} Mitarbeiter(n) zugewiesen.`,
+  const handleAssignTraining = async () => {
+    if (!selectedTraining || selectedEmployeesForTraining.size === 0) return;
+
+    setIsAssigning(true);
+    setAssignmentProgress(0);
+
+    const employeeIds = Array.from(selectedEmployeesForTraining);
+    const totalOperations = employeeIds.length;
+    let completedOperations = 0;
+    let successCount = 0;
+    let errorCount = 0;
+
+    const today = new Date().toISOString().split("T")[0];
+
+    try {
+      const promises = employeeIds.map(async (employeeId) => {
+        try {
+          await apiRequest("POST", `/api/employees/${employeeId}/trainings`, {
+            trainingId: selectedTraining,
+            completedAt: today,
+          });
+          successCount++;
+        } catch {
+          errorCount++;
+        } finally {
+          completedOperations++;
+          setAssignmentProgress(Math.round((completedOperations / totalOperations) * 100));
+        }
       });
-      setSelectedEmployeesForSkillset(new Set());
-      setSelectedSkillset("");
+
+      await Promise.all(promises);
+
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+
+      if (errorCount === 0) {
+        toast({
+          title: "Unterweisung zugewiesen",
+          description: `Unterweisung wurde erfolgreich ${employeeIds.length} Mitarbeiter(n) zugewiesen.`,
+        });
+      } else {
+        toast({
+          title: "Zuweisung teilweise erfolgreich",
+          description: `${successCount} erfolgreich, ${errorCount} fehlgeschlagen (evtl. bereits vorhanden).`,
+          variant: errorCount > successCount ? "destructive" : "default",
+        });
+      }
+
+      setSelectedEmployeesForTraining(new Set());
+      setSelectedTraining("");
+    } catch {
+      toast({
+        title: "Fehler bei der Zuweisung",
+        description: "Es ist ein unerwarteter Fehler aufgetreten.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsAssigning(false);
+      setAssignmentProgress(0);
     }
   };
+
+  const handleAssignSkillset = async () => {
+    if (!selectedSkillset || selectedEmployeesForSkillset.size === 0) return;
+
+    setIsAssigning(true);
+    setAssignmentProgress(0);
+
+    const employeeIds = Array.from(selectedEmployeesForSkillset);
+    const totalOperations = employeeIds.length;
+    let completedOperations = 0;
+    let successCount = 0;
+    let errorCount = 0;
+
+    try {
+      const promises = employeeIds.map(async (employeeId) => {
+        try {
+          await apiRequest("POST", `/api/employees/${employeeId}/job-profiles`, {
+            jobProfileId: selectedSkillset,
+          });
+          successCount++;
+        } catch {
+          errorCount++;
+        } finally {
+          completedOperations++;
+          setAssignmentProgress(Math.round((completedOperations / totalOperations) * 100));
+        }
+      });
+
+      await Promise.all(promises);
+
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+
+      if (errorCount === 0) {
+        toast({
+          title: "Tätigkeitsprofil zugewiesen",
+          description: `Tätigkeitsprofil wurde erfolgreich ${employeeIds.length} Mitarbeiter(n) zugewiesen.`,
+        });
+      } else {
+        toast({
+          title: "Zuweisung teilweise erfolgreich",
+          description: `${successCount} erfolgreich, ${errorCount} fehlgeschlagen (evtl. bereits vorhanden).`,
+          variant: errorCount > successCount ? "destructive" : "default",
+        });
+      }
+
+      setSelectedEmployeesForSkillset(new Set());
+      setSelectedSkillset("");
+    } catch {
+      toast({
+        title: "Fehler bei der Zuweisung",
+        description: "Es ist ein unerwarteter Fehler aufgetreten.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsAssigning(false);
+      setAssignmentProgress(0);
+    }
+  };
+
+  const isLoading = isLoadingEmployees || isLoadingSkills || isLoadingTrainings || isLoadingJobProfiles;
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-64" data-testid="page-bulk-assignment-loading">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6" data-testid="page-bulk-assignment">
@@ -136,17 +330,32 @@ export default function BulkAssignment() {
         </p>
       </div>
 
+      {isAssigning && (
+        <Card className="border-primary/50">
+          <CardContent className="py-4">
+            <div className="flex items-center gap-4">
+              <Loader2 className="h-5 w-5 animate-spin text-primary" />
+              <div className="flex-1">
+                <p className="text-sm font-medium">Zuweisung läuft...</p>
+                <Progress value={assignmentProgress} className="mt-2 h-2" />
+              </div>
+              <span className="text-sm text-muted-foreground">{assignmentProgress}%</span>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       <Tabs value={selectedTab} onValueChange={setSelectedTab}>
         <TabsList>
-          <TabsTrigger value="skills" className="flex items-center gap-1.5">
+          <TabsTrigger value="skills" className="flex items-center gap-1.5" data-testid="tab-bulk-skills">
             <Award className="h-4 w-4" />
             Qualifikationen
           </TabsTrigger>
-          <TabsTrigger value="trainings" className="flex items-center gap-1.5">
+          <TabsTrigger value="trainings" className="flex items-center gap-1.5" data-testid="tab-bulk-trainings">
             <GraduationCap className="h-4 w-4" />
             Unterweisungen
           </TabsTrigger>
-          <TabsTrigger value="skillsets" className="flex items-center gap-1.5">
+          <TabsTrigger value="skillsets" className="flex items-center gap-1.5" data-testid="tab-bulk-skillsets">
             <Layers className="h-4 w-4" />
             Tätigkeitsprofile
           </TabsTrigger>
@@ -154,15 +363,21 @@ export default function BulkAssignment() {
 
         <TabsContent value="skills" className="mt-6">
           <BulkAssignmentPanel
-            employees={mockEmployees}
-            skills={mockSkills}
+            employees={employees.map(e => ({
+              id: e.id,
+              firstName: e.firstName,
+              lastName: e.lastName,
+              personnelNumber: e.personnelNumber,
+              costCenter: e.costCenter,
+            }))}
+            skills={skills.map(s => ({
+              id: s.id,
+              name: s.name,
+              category: s.category,
+              maxLevel: s.maxLevel,
+            }))}
             categories={categories}
-            onAssign={(employees, skills) => {
-              toast({
-                title: "Qualifikationen zugewiesen",
-                description: `${skills.length} Qualifikation(en) wurden ${employees.length} Mitarbeiter(n) zugewiesen.`,
-              });
-            }}
+            onAssign={handleAssignSkills}
           />
         </TabsContent>
 
@@ -185,6 +400,7 @@ export default function BulkAssignment() {
                     value={trainingSearchTerm}
                     onChange={(e) => setTrainingSearchTerm(e.target.value)}
                     className="pl-8"
+                    data-testid="input-search-trainings"
                   />
                 </div>
                 <ScrollArea className="h-[calc(100vh-400px)] min-h-[280px] pr-3">
@@ -196,6 +412,7 @@ export default function BulkAssignment() {
                           selectedTraining === training.id ? "bg-primary/10" : "hover:bg-muted"
                         }`}
                         onClick={() => setSelectedTraining(training.id)}
+                        data-testid={`training-item-${training.id}`}
                       >
                         <div className="h-8 w-8 rounded-md bg-cyan-500/10 flex items-center justify-center">
                           <GraduationCap className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
@@ -206,10 +423,12 @@ export default function BulkAssignment() {
                             <Badge variant="outline" className="text-[10px]">
                               {training.category}
                             </Badge>
-                            <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                              <Calendar className="h-2.5 w-2.5" />
-                              {training.validityMonths} Monate
-                            </span>
+                            {training.validityMonths && (
+                              <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                                <Calendar className="h-2.5 w-2.5" />
+                                {training.validityMonths} Monate
+                              </span>
+                            )}
                           </div>
                         </div>
                         {selectedTraining === training.id && (
@@ -242,6 +461,7 @@ export default function BulkAssignment() {
                     value={employeeSearchTerm}
                     onChange={(e) => setEmployeeSearchTerm(e.target.value)}
                     className="pl-8"
+                    data-testid="input-search-employees-training"
                   />
                 </div>
                 <ScrollArea className="h-[calc(100vh-460px)] min-h-[220px] pr-3">
@@ -253,6 +473,7 @@ export default function BulkAssignment() {
                           selectedEmployeesForTraining.has(employee.id) ? "bg-primary/10" : "hover:bg-muted"
                         }`}
                         onClick={() => toggleEmployeeForTraining(employee.id)}
+                        data-testid={`employee-training-${employee.id}`}
                       >
                         <Checkbox
                           checked={selectedEmployeesForTraining.has(employee.id)}
@@ -277,9 +498,14 @@ export default function BulkAssignment() {
                 <div className="flex justify-end">
                   <Button
                     onClick={handleAssignTraining}
-                    disabled={!selectedTraining || selectedEmployeesForTraining.size === 0}
+                    disabled={!selectedTraining || selectedEmployeesForTraining.size === 0 || isAssigning}
+                    data-testid="button-assign-training"
                   >
-                    <Check className="h-4 w-4 mr-2" />
+                    {isAssigning ? (
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <Check className="h-4 w-4 mr-2" />
+                    )}
                     Unterweisung zuweisen
                   </Button>
                 </div>
@@ -307,28 +533,30 @@ export default function BulkAssignment() {
                     value={skillsetSearchTerm}
                     onChange={(e) => setSkillsetSearchTerm(e.target.value)}
                     className="pl-8"
+                    data-testid="input-search-skillsets"
                   />
                 </div>
                 <ScrollArea className="h-[calc(100vh-400px)] min-h-[280px] pr-3">
                   <div className="space-y-1">
-                    {mockSkillsets.map((skillset) => (
+                    {filteredJobProfiles.map((jobProfile) => (
                       <div
-                        key={skillset.id}
+                        key={jobProfile.id}
                         className={`flex items-center gap-3 p-3 rounded-md cursor-pointer transition-colors ${
-                          selectedSkillset === skillset.id ? "bg-primary/10" : "hover:bg-muted"
+                          selectedSkillset === jobProfile.id ? "bg-primary/10" : "hover:bg-muted"
                         }`}
-                        onClick={() => setSelectedSkillset(skillset.id)}
+                        onClick={() => setSelectedSkillset(jobProfile.id)}
+                        data-testid={`jobprofile-item-${jobProfile.id}`}
                       >
                         <div className="h-8 w-8 rounded-md bg-purple-500/10 flex items-center justify-center">
                           <Layers className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium truncate">{skillset.name}</p>
+                          <p className="text-sm font-medium truncate">{jobProfile.name}</p>
                           <p className="text-[10px] text-muted-foreground">
-                            {skillset.skills} Qualifikationen
+                            {jobProfile.skillRequirements?.length || 0} Qualifikationen, {jobProfile.trainingRequirements?.length || 0} Unterweisungen
                           </p>
                         </div>
-                        {selectedSkillset === skillset.id && (
+                        {selectedSkillset === jobProfile.id && (
                           <Check className="h-4 w-4 text-primary" />
                         )}
                       </div>
@@ -353,13 +581,14 @@ export default function BulkAssignment() {
               <CardContent className="space-y-3">
                 <ScrollArea className="h-[calc(100vh-400px)] min-h-[280px] pr-3">
                   <div className="space-y-1">
-                    {mockEmployees.map((employee) => (
+                    {employees.map((employee) => (
                       <div
                         key={employee.id}
                         className={`flex items-center gap-3 p-2 rounded-md cursor-pointer transition-colors ${
                           selectedEmployeesForSkillset.has(employee.id) ? "bg-primary/10" : "hover:bg-muted"
                         }`}
                         onClick={() => toggleEmployeeForSkillset(employee.id)}
+                        data-testid={`employee-skillset-${employee.id}`}
                       >
                         <Checkbox
                           checked={selectedEmployeesForSkillset.has(employee.id)}
@@ -384,9 +613,14 @@ export default function BulkAssignment() {
                 <div className="flex justify-end">
                   <Button
                     onClick={handleAssignSkillset}
-                    disabled={!selectedSkillset || selectedEmployeesForSkillset.size === 0}
+                    disabled={!selectedSkillset || selectedEmployeesForSkillset.size === 0 || isAssigning}
+                    data-testid="button-assign-skillset"
                   >
-                    <Check className="h-4 w-4 mr-2" />
+                    {isAssigning ? (
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <Check className="h-4 w-4 mr-2" />
+                    )}
                     Tätigkeitsprofil zuweisen
                   </Button>
                 </div>
