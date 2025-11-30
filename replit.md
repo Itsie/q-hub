@@ -5,7 +5,10 @@
 Q-Hub is an enterprise-grade qualification management system designed for tracking employee skills, skillsets, trainings, and certifications within large organizations. The system uses cost centers as the organizational structure and provides comprehensive tools for managing employee qualifications, comparing actual vs. required skills, and ensuring compliance with training requirements.
 
 **Key Features:**
-- Employee skill tracking with customizable proficiency levels
+- Employee skill tracking with customizable proficiency levels (1-5)
+- Custom skill level names per skill (e.g., "Anfänger", "Fortgeschritten", "Experte")
+- Skill development history tracking in employee records
+- Automatic skill assignment when assigning job profiles
 - Skillset management (collections of skills defining roles/positions)
 - Training and certification management with expiry tracking
 - Skill and training matrix views for organization-wide visibility
@@ -92,8 +95,14 @@ Based on design documents, the system requires these core entities:
 **Skills & Qualifications:**
 - Skill Categories (business domains like Logistics, IT, Production)
 - Skills (individual qualifications with flexible level systems)
-- Skill Levels (customizable proficiency levels per skill)
+- Skill Levels (customizable proficiency level names per skill, 1-5)
+  - Each skill can have custom level names (e.g., "Anfänger", "Kompetent", "Meister")
+  - Stored in `skillLevels` table with skillId, level (1-5), name, description
 - Employee Skills (actual skill assignments with levels and verification status)
+- Skill History (tracks all skill level changes for employee development)
+  - Stored in `skillHistory` table
+  - Records previousLevel, newLevel, changedAt, changedBy, reason, source
+  - Source can be: "manual", "job_profile", "training", "assessment"
 
 **Skillsets:**
 - Skillsets (collections of required skills defining roles/positions)

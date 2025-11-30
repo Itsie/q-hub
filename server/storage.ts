@@ -10,6 +10,8 @@ import {
   type EmployeeJobProfile, type InsertEmployeeJobProfile,
   type EmployeeSkill, type InsertEmployeeSkill,
   type EmployeeTraining, type InsertEmployeeTraining,
+  type SkillLevel, type InsertSkillLevel,
+  type SkillHistory, type InsertSkillHistory,
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -69,6 +71,17 @@ export interface IStorage {
   createEmployeeTraining(employeeTraining: InsertEmployeeTraining): Promise<EmployeeTraining>;
   updateEmployeeTraining(id: string, employeeTraining: Partial<InsertEmployeeTraining>): Promise<EmployeeTraining | undefined>;
   deleteEmployeeTraining(id: string): Promise<boolean>;
+
+  getSkillLevels(skillId: string): Promise<SkillLevel[]>;
+  getAllSkillLevels(): Promise<SkillLevel[]>;
+  createSkillLevel(skillLevel: InsertSkillLevel): Promise<SkillLevel>;
+  updateSkillLevel(id: string, skillLevel: Partial<InsertSkillLevel>): Promise<SkillLevel | undefined>;
+  deleteSkillLevel(id: string): Promise<boolean>;
+  deleteSkillLevelsForSkill(skillId: string): Promise<boolean>;
+
+  getSkillHistory(employeeId: string): Promise<SkillHistory[]>;
+  getSkillHistoryForSkill(employeeId: string, skillId: string): Promise<SkillHistory[]>;
+  createSkillHistory(history: InsertSkillHistory): Promise<SkillHistory>;
 }
 
 export class MemStorage implements IStorage {
@@ -83,6 +96,8 @@ export class MemStorage implements IStorage {
   private employeeJobProfiles: Map<string, EmployeeJobProfile>;
   private employeeSkills: Map<string, EmployeeSkill>;
   private employeeTrainings: Map<string, EmployeeTraining>;
+  private skillLevels: Map<string, SkillLevel>;
+  private skillHistoryRecords: Map<string, SkillHistory>;
 
   constructor() {
     this.users = new Map();
@@ -96,6 +111,8 @@ export class MemStorage implements IStorage {
     this.employeeJobProfiles = new Map();
     this.employeeSkills = new Map();
     this.employeeTrainings = new Map();
+    this.skillLevels = new Map();
+    this.skillHistoryRecords = new Map();
     
     this.seedData();
   }
@@ -139,6 +156,27 @@ export class MemStorage implements IStorage {
       { id: "s18", name: "Schichtplanung", category: "Führung", description: "Erstellung von Schichtplänen", maxLevel: 3, isActive: true },
     ];
     skillsData.forEach(s => this.skills.set(s.id, s));
+
+    // Skill-Level Definitionen (benutzerdefinierte Namen pro Level)
+    const defaultLevelNames5 = ["Anfänger", "Grundkenntnisse", "Fortgeschritten", "Erfahren", "Experte"];
+    const defaultLevelNames4 = ["Einsteiger", "Basis", "Fortgeschritten", "Profi"];
+    const defaultLevelNames3 = ["Grundlagen", "Anwendung", "Meister"];
+    
+    let levelId = 1;
+    skillsData.forEach(skill => {
+      const levelNames = skill.maxLevel === 5 ? defaultLevelNames5 : 
+                         skill.maxLevel === 4 ? defaultLevelNames4 : defaultLevelNames3;
+      for (let i = 1; i <= skill.maxLevel; i++) {
+        const skillLevel: SkillLevel = {
+          id: `sl${levelId++}`,
+          skillId: skill.id,
+          level: i,
+          name: levelNames[i - 1],
+          description: null,
+        };
+        this.skillLevels.set(skillLevel.id, skillLevel);
+      }
+    });
 
     // Erweiterte Unterweisungen
     const trainingsData: Training[] = [
@@ -767,6 +805,78 @@ export class MemStorage implements IStorage {
 
   async deleteEmployeeTraining(id: string): Promise<boolean> {
     return this.employeeTrainings.delete(id);
+  }
+
+  async getSkillLevels(skillId: string): Promise<SkillLevel[]> {
+    return Array.from(this.skillLevels.values())
+      .filter(sl => sl.skillId === skillId)
+      .sort((a, b) => a.level - b.level);
+  }
+
+  async getAllSkillLevels(): Promise<SkillLevel[]> {
+    return Array.from(this.skillLevels.values())
+      .sort((a, b) => a.level - b.level);
+  }
+
+  async createSkillLevel(skillLevel: InsertSkillLevel): Promise<SkillLevel> {
+    const id = randomUUID();
+    const sl: SkillLevel = {
+      id,
+      skillId: skillLevel.skillId,
+      level: skillLevel.level,
+      name: skillLevel.name,
+      description: skillLevel.description ?? null,
+    };
+    this.skillLevels.set(id, sl);
+    return sl;
+  }
+
+  async updateSkillLevel(id: string, skillLevel: Partial<InsertSkillLevel>): Promise<SkillLevel | undefined> {
+    const existing = this.skillLevels.get(id);
+    if (!existing) return undefined;
+    const updated = { ...existing, ...skillLevel };
+    this.skillLevels.set(id, updated);
+    return updated;
+  }
+
+  async deleteSkillLevel(id: string): Promise<boolean> {
+    return this.skillLevels.delete(id);
+  }
+
+  async deleteSkillLevelsForSkill(skillId: string): Promise<boolean> {
+    const toDelete = Array.from(this.skillLevels.entries())
+      .filter(([_, sl]) => sl.skillId === skillId);
+    toDelete.forEach(([id]) => this.skillLevels.delete(id));
+    return toDelete.length > 0;
+  }
+
+  async getSkillHistory(employeeId: string): Promise<SkillHistory[]> {
+    return Array.from(this.skillHistoryRecords.values())
+      .filter(h => h.employeeId === employeeId)
+      .sort((a, b) => new Date(b.changedAt).getTime() - new Date(a.changedAt).getTime());
+  }
+
+  async getSkillHistoryForSkill(employeeId: string, skillId: string): Promise<SkillHistory[]> {
+    return Array.from(this.skillHistoryRecords.values())
+      .filter(h => h.employeeId === employeeId && h.skillId === skillId)
+      .sort((a, b) => new Date(b.changedAt).getTime() - new Date(a.changedAt).getTime());
+  }
+
+  async createSkillHistory(history: InsertSkillHistory): Promise<SkillHistory> {
+    const id = randomUUID();
+    const h: SkillHistory = {
+      id,
+      employeeId: history.employeeId,
+      skillId: history.skillId,
+      previousLevel: history.previousLevel ?? null,
+      newLevel: history.newLevel,
+      changedAt: new Date(),
+      changedBy: history.changedBy ?? null,
+      reason: history.reason ?? null,
+      source: history.source ?? "manual",
+    };
+    this.skillHistoryRecords.set(id, h);
+    return h;
   }
 }
 

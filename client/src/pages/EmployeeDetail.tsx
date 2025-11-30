@@ -39,6 +39,10 @@ import {
   Star,
   Target,
   Bot,
+  History,
+  ArrowUp,
+  ArrowDown,
+  Minus,
 } from "lucide-react";
 import {
   Dialog,
@@ -109,6 +113,18 @@ interface AIRecommendation {
   action?: string;
 }
 
+interface SkillHistoryEntry {
+  id: string;
+  skillId: string;
+  skillName: string;
+  previousLevel: number | null;
+  newLevel: number;
+  changedAt: string;
+  changedBy: string | null;
+  reason: string | null;
+  source: "manual" | "job_profile" | "training" | "assessment";
+}
+
 export default function EmployeeDetail() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
@@ -142,6 +158,11 @@ export default function EmployeeDetail() {
 
   const { data: jobProfiles = [] } = useQuery<ExtendedJobProfile[]>({
     queryKey: ["/api/job-profiles"],
+  });
+
+  const { data: skillHistory = [] } = useQuery<SkillHistoryEntry[]>({
+    queryKey: ["/api/employees", employeeId, "skill-history"],
+    enabled: !!employeeId,
   });
 
   const employee = employees.find(e => e.id === employeeId);
@@ -548,6 +569,10 @@ export default function EmployeeDetail() {
                     <Layers className="h-4 w-4 mr-2" />
                     Tätigkeitsprofile ({employee.jobProfiles.length})
                   </TabsTrigger>
+                  <TabsTrigger value="entwicklung" data-testid="tab-history">
+                    <History className="h-4 w-4 mr-2" />
+                    Entwicklung ({skillHistory.length})
+                  </TabsTrigger>
                 </TabsList>
               </CardHeader>
 
@@ -802,6 +827,100 @@ export default function EmployeeDetail() {
                                 </div>
                               </div>
                             )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </TabsContent>
+
+                <TabsContent value="entwicklung" className="mt-0 space-y-4">
+                  <div>
+                    <h3 className="text-sm font-medium mb-3">Qualifikations-Entwicklung</h3>
+                    <p className="text-xs text-muted-foreground mb-4">
+                      Übersicht aller Änderungen an den Qualifikationen dieses Mitarbeiters
+                    </p>
+                  </div>
+                  
+                  {skillHistory.length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground">
+                      Noch keine Entwicklungshistorie vorhanden
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {skillHistory.map(entry => {
+                        const levelChange = entry.previousLevel !== null 
+                          ? entry.newLevel - entry.previousLevel 
+                          : null;
+                        return (
+                          <div
+                            key={entry.id}
+                            className="p-4 rounded-lg border"
+                          >
+                            <div className="flex items-start justify-between">
+                              <div className="flex items-start gap-3">
+                                <div className={`p-2 rounded-md ${
+                                  entry.previousLevel === null 
+                                    ? "bg-green-500/10" 
+                                    : levelChange && levelChange > 0 
+                                      ? "bg-blue-500/10" 
+                                      : levelChange && levelChange < 0 
+                                        ? "bg-red-500/10" 
+                                        : "bg-muted"
+                                }`}>
+                                  {entry.previousLevel === null ? (
+                                    <Plus className="h-4 w-4 text-green-600" />
+                                  ) : levelChange && levelChange > 0 ? (
+                                    <ArrowUp className="h-4 w-4 text-blue-600" />
+                                  ) : levelChange && levelChange < 0 ? (
+                                    <ArrowDown className="h-4 w-4 text-red-600" />
+                                  ) : (
+                                    <Minus className="h-4 w-4 text-muted-foreground" />
+                                  )}
+                                </div>
+                                <div>
+                                  <p className="font-medium">{entry.skillName}</p>
+                                  <div className="flex items-center gap-2 mt-1">
+                                    {entry.previousLevel !== null ? (
+                                      <>
+                                        <SkillLevelBadge level={entry.previousLevel} maxLevel={5} size="sm" />
+                                        <span className="text-xs text-muted-foreground">→</span>
+                                        <SkillLevelBadge level={entry.newLevel} maxLevel={5} size="sm" />
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Badge variant="outline" className="text-[10px] border-green-500/50 text-green-600">
+                                          Neu hinzugefügt
+                                        </Badge>
+                                        <SkillLevelBadge level={entry.newLevel} maxLevel={5} size="sm" />
+                                      </>
+                                    )}
+                                  </div>
+                                  {entry.reason && (
+                                    <p className="text-xs text-muted-foreground mt-2">
+                                      {entry.reason}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="text-right">
+                                <p className="text-xs text-muted-foreground">
+                                  {new Date(entry.changedAt).toLocaleDateString("de-DE", {
+                                    day: "2-digit",
+                                    month: "2-digit",
+                                    year: "numeric",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })}
+                                </p>
+                                <Badge variant="outline" className="text-[10px] mt-1">
+                                  {entry.source === "manual" ? "Manuell" 
+                                    : entry.source === "job_profile" ? "Tätigkeitsprofil"
+                                    : entry.source === "training" ? "Schulung"
+                                    : "Bewertung"}
+                                </Badge>
+                              </div>
+                            </div>
                           </div>
                         );
                       })}

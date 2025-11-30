@@ -140,3 +140,31 @@ export const employeeTrainings = pgTable("employee_trainings", {
 export const insertEmployeeTrainingSchema = createInsertSchema(employeeTrainings).omit({ id: true });
 export type InsertEmployeeTraining = z.infer<typeof insertEmployeeTrainingSchema>;
 export type EmployeeTraining = typeof employeeTrainings.$inferSelect;
+
+export const skillLevels = pgTable("skill_levels", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  skillId: varchar("skill_id").notNull(),
+  level: integer("level").notNull(),
+  name: text("name").notNull(),
+  description: text("description"),
+});
+
+export const insertSkillLevelSchema = createInsertSchema(skillLevels).omit({ id: true });
+export type InsertSkillLevel = z.infer<typeof insertSkillLevelSchema>;
+export type SkillLevel = typeof skillLevels.$inferSelect;
+
+export const skillHistory = pgTable("skill_history", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  employeeId: varchar("employee_id").notNull(),
+  skillId: varchar("skill_id").notNull(),
+  previousLevel: integer("previous_level"),
+  newLevel: integer("new_level").notNull(),
+  changedAt: timestamp("changed_at").notNull().defaultNow(),
+  changedBy: varchar("changed_by"),
+  reason: text("reason"),
+  source: text("source").default("manual"),
+});
+
+export const insertSkillHistorySchema = createInsertSchema(skillHistory).omit({ id: true, changedAt: true });
+export type InsertSkillHistory = z.infer<typeof insertSkillHistorySchema>;
+export type SkillHistory = typeof skillHistory.$inferSelect;

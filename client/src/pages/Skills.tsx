@@ -67,15 +67,12 @@ export default function Skills() {
 
   const createMutation = useMutation({
     mutationFn: async (skill: typeof newSkill) => {
-      return apiRequest("/api/skills", {
-        method: "POST",
-        body: JSON.stringify({
-          name: skill.name,
-          category: skill.category,
-          description: skill.description || null,
-          maxLevel: skill.maxLevel,
-          isActive: true,
-        }),
+      return apiRequest("POST", "/api/skills", {
+        name: skill.name,
+        category: skill.category,
+        description: skill.description || null,
+        maxLevel: skill.maxLevel,
+        isActive: true,
       });
     },
     onSuccess: () => {

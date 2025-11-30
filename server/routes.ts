@@ -8,6 +8,7 @@ import {
   insertEmployeeSchema,
   insertJobProfileSchema,
   insertCostCenterSchema,
+  insertSkillLevelSchema,
 } from "@shared/schema";
 
 const openai = new OpenAI({
@@ -59,6 +60,83 @@ export async function registerRoutes(
     const deleted = await storage.deleteSkill(req.params.id);
     if (!deleted) return res.status(404).json({ error: "Skill nicht gefunden" });
     res.status(204).send();
+  });
+
+  app.get("/api/skill-levels", async (_req, res) => {
+    const levels = await storage.getAllSkillLevels();
+    res.json(levels);
+  });
+
+  app.get("/api/skills/:skillId/levels", async (req, res) => {
+    const levels = await storage.getSkillLevels(req.params.skillId);
+    res.json(levels);
+  });
+
+  app.post("/api/skills/:skillId/levels", async (req, res) => {
+    const parsed = insertSkillLevelSchema.safeParse({
+      ...req.body,
+      skillId: req.params.skillId,
+    });
+    if (!parsed.success) return res.status(400).json({ error: parsed.error });
+    const level = await storage.createSkillLevel(parsed.data);
+    res.status(201).json(level);
+  });
+
+  app.patch("/api/skill-levels/:id", async (req, res) => {
+    const level = await storage.updateSkillLevel(req.params.id, req.body);
+    if (!level) return res.status(404).json({ error: "Level nicht gefunden" });
+    res.json(level);
+  });
+
+  app.delete("/api/skill-levels/:id", async (req, res) => {
+    const deleted = await storage.deleteSkillLevel(req.params.id);
+    if (!deleted) return res.status(404).json({ error: "Level nicht gefunden" });
+    res.status(204).send();
+  });
+
+  app.put("/api/skills/:skillId/levels", async (req, res) => {
+    const skillId = req.params.skillId;
+    const levels = req.body.levels;
+    
+    if (!Array.isArray(levels)) {
+      return res.status(400).json({ error: "levels muss ein Array sein" });
+    }
+    
+    for (const levelData of levels) {
+      if (typeof levelData.level !== "number" || levelData.level < 1 || levelData.level > 5) {
+        return res.status(400).json({ error: "Level muss eine Zahl zwischen 1 und 5 sein" });
+      }
+      if (typeof levelData.name !== "string" || !levelData.name.trim()) {
+        return res.status(400).json({ error: "Name muss angegeben werden" });
+      }
+    }
+    
+    await storage.deleteSkillLevelsForSkill(skillId);
+    
+    const createdLevels = [];
+    for (const levelData of levels) {
+      const created = await storage.createSkillLevel({
+        skillId,
+        level: levelData.level,
+        name: levelData.name.trim(),
+        description: levelData.description?.trim() || null,
+      });
+      createdLevels.push(created);
+    }
+    
+    res.json(createdLevels);
+  });
+
+  app.get("/api/employees/:employeeId/skill-history", async (req, res) => {
+    const history = await storage.getSkillHistory(req.params.employeeId);
+    const skills = await storage.getSkills();
+    
+    const enrichedHistory = history.map(h => ({
+      ...h,
+      skillName: skills.find(s => s.id === h.skillId)?.name || "Unbekannt",
+    }));
+    
+    res.json(enrichedHistory);
   });
 
   app.get("/api/trainings", async (_req, res) => {
@@ -214,15 +292,33 @@ export async function registerRoutes(
   });
 
   app.patch("/api/employees/:employeeId/skills/:skillId", async (req, res) => {
-    const skills = await storage.getEmployeeSkills(req.params.employeeId);
+    const employeeId = req.params.employeeId;
+    const skills = await storage.getEmployeeSkills(employeeId);
     const skill = skills.find(s => s.skillId === req.params.skillId);
     if (!skill) {
       return res.status(404).json({ error: "Skill-Zuweisung nicht gefunden" });
     }
+    
+    const previousLevel = skill.level;
+    const newLevel = req.body.level;
+    
     const updated = await storage.updateEmployeeSkill(skill.id, req.body);
     if (!updated) {
       return res.status(404).json({ error: "Skill-Zuweisung nicht gefunden" });
     }
+    
+    if (newLevel !== undefined && newLevel !== previousLevel) {
+      await storage.createSkillHistory({
+        employeeId,
+        skillId: req.params.skillId,
+        previousLevel,
+        newLevel,
+        changedBy: req.body.changedBy || null,
+        reason: req.body.reason || null,
+        source: "manual",
+      });
+    }
+    
     res.json(updated);
   });
 
@@ -281,10 +377,41 @@ export async function registerRoutes(
   });
 
   app.post("/api/employees/:id/job-profiles", async (req, res) => {
+    const employeeId = req.params.id;
+    const jobProfileId = req.body.jobProfileId;
+    
     const assignment = await storage.assignJobProfileToEmployee({
-      employeeId: req.params.id,
-      jobProfileId: req.body.jobProfileId
+      employeeId,
+      jobProfileId
     });
+    
+    const skillRequirements = await storage.getJobProfileSkillRequirements(jobProfileId);
+    const existingSkills = await storage.getEmployeeSkills(employeeId);
+    
+    for (const req of skillRequirements) {
+      const existingSkill = existingSkills.find(s => s.skillId === req.skillId);
+      
+      if (!existingSkill) {
+        const newSkill = await storage.createEmployeeSkill({
+          employeeId,
+          skillId: req.skillId,
+          level: 1,
+          isVerified: false,
+          verifiedAt: null,
+        });
+        
+        await storage.createSkillHistory({
+          employeeId,
+          skillId: req.skillId,
+          previousLevel: null,
+          newLevel: 1,
+          changedBy: null,
+          reason: `Automatisch hinzugefügt durch Tätigkeitsprofil-Zuweisung`,
+          source: "job_profile",
+        });
+      }
+    }
+    
     res.status(201).json(assignment);
   });
 
