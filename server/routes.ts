@@ -5,6 +5,8 @@ import OpenAI from "openai";
 import {
   insertSkillSchema,
   insertTrainingSchema,
+  insertTrainingSessionSchema,
+  insertSessionParticipantSchema,
   insertEmployeeSchema,
   insertJobProfileSchema,
   insertCostCenterSchema,
@@ -1160,6 +1162,75 @@ Sortiere die Projekte nach Match-Score absteigend. Antworte NUR mit dem JSON, ke
     }
 
     res.json({ created: demoNotifications.length });
+  });
+
+  // Training Sessions (Schulungstermine)
+  app.get("/api/training-sessions", async (_req, res) => {
+    const sessions = await storage.getTrainingSessions();
+    res.json(sessions);
+  });
+
+  app.get("/api/training-sessions/:id", async (req, res) => {
+    const session = await storage.getTrainingSession(req.params.id);
+    if (!session) return res.status(404).json({ error: "Schulungstermin nicht gefunden" });
+    res.json(session);
+  });
+
+  app.get("/api/trainings/:trainingId/sessions", async (req, res) => {
+    const sessions = await storage.getTrainingSessionsForTraining(req.params.trainingId);
+    res.json(sessions);
+  });
+
+  app.post("/api/training-sessions", async (req, res) => {
+    const parsed = insertTrainingSessionSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: parsed.error });
+    const session = await storage.createTrainingSession(parsed.data);
+    res.status(201).json(session);
+  });
+
+  app.patch("/api/training-sessions/:id", async (req, res) => {
+    const session = await storage.updateTrainingSession(req.params.id, req.body);
+    if (!session) return res.status(404).json({ error: "Schulungstermin nicht gefunden" });
+    res.json(session);
+  });
+
+  app.delete("/api/training-sessions/:id", async (req, res) => {
+    const deleted = await storage.deleteTrainingSession(req.params.id);
+    if (!deleted) return res.status(404).json({ error: "Schulungstermin nicht gefunden" });
+    res.status(204).send();
+  });
+
+  // Session Participants (Teilnehmer)
+  app.get("/api/training-sessions/:sessionId/participants", async (req, res) => {
+    const participants = await storage.getSessionParticipants(req.params.sessionId);
+    res.json(participants);
+  });
+
+  app.get("/api/employees/:employeeId/training-sessions", async (req, res) => {
+    const sessions = await storage.getEmployeeSessions(req.params.employeeId);
+    res.json(sessions);
+  });
+
+  app.post("/api/training-sessions/:sessionId/participants", async (req, res) => {
+    const parsed = insertSessionParticipantSchema.safeParse({
+      ...req.body,
+      sessionId: req.params.sessionId,
+    });
+    if (!parsed.success) return res.status(400).json({ error: parsed.error });
+    const participant = await storage.createSessionParticipant(parsed.data);
+    res.status(201).json(participant);
+  });
+
+  app.patch("/api/session-participants/:id", async (req, res) => {
+    const participant = await storage.updateSessionParticipant(req.params.id, req.body);
+    if (!participant) return res.status(404).json({ error: "Teilnehmer nicht gefunden" });
+    res.json(participant);
+  });
+
+  app.delete("/api/session-participants/:id", async (req, res) => {
+    const deleted = await storage.deleteSessionParticipant(req.params.id);
+    if (!deleted) return res.status(404).json({ error: "Teilnehmer nicht gefunden" });
+    res.status(204).send();
   });
 
   return httpServer;
