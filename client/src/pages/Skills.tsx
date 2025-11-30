@@ -179,6 +179,7 @@ export default function Skills() {
           description="Erstellen Sie die erste Qualifikation, um Mitarbeiter-Skills zu tracken."
           actionLabel="Qualifikation erstellen"
           onAction={() => setIsCreateDialogOpen(true)}
+          testId="empty-state-skills"
         />
       ) : (
         <EmptyState
@@ -190,6 +191,7 @@ export default function Skills() {
             setSearchTerm("");
             setSelectedCategory("Alle");
           }}
+          testId="empty-state-skills-filter"
         />
       )}
 

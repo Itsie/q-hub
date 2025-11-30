@@ -11,6 +11,7 @@ interface EmptyStateProps {
   secondaryActionLabel?: string;
   onSecondaryAction?: () => void;
   className?: string;
+  testId?: string;
 }
 
 export function EmptyState({
@@ -22,14 +23,16 @@ export function EmptyState({
   secondaryActionLabel,
   onSecondaryAction,
   className,
+  testId,
 }: EmptyStateProps) {
+  const baseTestId = testId || "empty-state";
   return (
     <div
       className={cn(
         "flex flex-col items-center justify-center py-12 px-6 text-center",
         className
       )}
-      data-testid="empty-state"
+      data-testid={baseTestId}
     >
       <div className="w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center mb-4">
         <Icon className="h-8 w-8 text-muted-foreground" />
@@ -40,7 +43,7 @@ export function EmptyState({
       </p>
       <div className="flex items-center gap-3">
         {actionLabel && onAction && (
-          <Button onClick={onAction} data-testid="button-empty-state-action">
+          <Button onClick={onAction} data-testid={`button-${baseTestId}-action`}>
             {actionLabel}
           </Button>
         )}
@@ -48,7 +51,7 @@ export function EmptyState({
           <Button
             variant="outline"
             onClick={onSecondaryAction}
-            data-testid="button-empty-state-secondary"
+            data-testid={`button-${baseTestId}-secondary`}
           >
             {secondaryActionLabel}
           </Button>

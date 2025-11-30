@@ -170,6 +170,7 @@ export default function Trainings() {
           description="Erstellen Sie die erste Unterweisung, um Schulungsstatus zu verfolgen."
           actionLabel="Unterweisung erstellen"
           onAction={() => setIsCreateDialogOpen(true)}
+          testId="empty-state-trainings"
         />
       ) : (
         <EmptyState
@@ -181,6 +182,7 @@ export default function Trainings() {
             setSearchTerm("");
             setSelectedCategory("Alle");
           }}
+          testId="empty-state-trainings-filter"
         />
       )}
 

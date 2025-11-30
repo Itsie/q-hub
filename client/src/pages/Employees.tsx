@@ -208,6 +208,7 @@ export default function Employees() {
           description="Beginnen Sie mit dem Aufbau Ihres Teams, indem Sie den ersten Mitarbeiter hinzufügen."
           actionLabel="Mitarbeiter hinzufügen"
           onAction={() => console.log("Add employee")}
+          testId="empty-state-employees"
         />
       )}
 
@@ -221,6 +222,7 @@ export default function Employees() {
             setSearchTerm("");
             setSelectedCostCenter("Alle");
           }}
+          testId="empty-state-employees-filter"
         />
       )}
     </div>
