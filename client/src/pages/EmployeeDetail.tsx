@@ -70,6 +70,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { Skill, Training, JobProfile } from "@shared/schema";
+import { CareerPathPlanner } from "@/components/CareerPathPlanner";
 
 interface EmployeeSkill {
   id: string;
@@ -639,6 +640,10 @@ export default function EmployeeDetail() {
                   <TabsTrigger value="historie" data-testid="tab-audit-history">
                     <Clock className="h-4 w-4 mr-2" />
                     Historie ({auditLogs.length})
+                  </TabsTrigger>
+                  <TabsTrigger value="karriere" data-testid="tab-career">
+                    <TrendingUp className="h-4 w-4 mr-2" />
+                    Karrierepfad
                   </TabsTrigger>
                 </TabsList>
               </CardHeader>
@@ -1247,6 +1252,10 @@ export default function EmployeeDetail() {
                       })}
                     </div>
                   )}
+                </TabsContent>
+
+                <TabsContent value="karriere" className="mt-0">
+                  <CareerPathPlanner employee={employee} />
                 </TabsContent>
               </CardContent>
             </Tabs>
