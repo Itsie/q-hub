@@ -28,6 +28,7 @@ import {
   CheckSquare,
   Search,
   Briefcase,
+  Calendar,
 } from "lucide-react";
 import { QHubLogo } from "./QHubLogo";
 
@@ -105,6 +106,11 @@ const monitorNavItems = [
     title: "Unterweisungs-Matrix",
     url: "/matrix/trainings",
     icon: GraduationCap,
+  },
+  {
+    title: "Schulungskalender",
+    url: "/training-calendar",
+    icon: Calendar,
   },
 ];
 
