@@ -19,6 +19,9 @@ Q-Hub is an enterprise-grade qualification management system designed for tracki
 - Risk Analysis (Klumpenrisiko) for key qualifications with successor suggestions
 - Document management for qualification evidence (Qualifikationsnachweise)
 - Talent Marketplace for project-based resource planning
+- In-App Notification Center for alerts and updates
+- Calendar Export (.ics) for training schedule integration with Outlook/Apple/Google
+- Interactive Tutorials (driver.js) for guided onboarding
 
 ## User Preferences
 
