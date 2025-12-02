@@ -19,10 +19,20 @@ import {
   ClipboardList,
   Search,
   AlertTriangle,
+  CheckCircle,
   CheckCircle2,
   Target,
   Briefcase,
   TrendingUp,
+  BarChart3,
+  ArrowRight,
+  Star,
+  Trophy,
+  XCircle,
+  Calendar,
+  MapPin,
+  FileText,
+  GraduationCap,
 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -134,6 +144,7 @@ const gesamtUeberhang = standortPlaene.reduce((sum, s) => sum + s.ueberhang, 0);
 const gesamtQualifiziert = standortPlaene.reduce((sum, s) => sum + s.qualifiziertFuerHannover, 0);
 
 // Demo-Konversation: Standort Hannover hat Personalbedarf - Abfrage an alle Standorte
+// Verwendet spezielles Format für strukturierte Ausgabe mit HTML-Tabellen
 const demoConversation: ChatMessage[] = [
   {
     role: "user",
@@ -142,102 +153,7 @@ const demoConversation: ChatMessage[] = [
   },
   {
     role: "assistant",
-    content: `Ich frage die M.o.v.e.-Daten aller Standorte ab und gleiche mit Q-Hub-Qualifikationen ab...
-
-╔═══════════════════════════════════════════════════════════════════════════════╗
-║  📊  STANDORT-ÜBERSICHT  ·  IST/SOLL-ABGLEICH  ·  M.o.v.e. + Q-Hub           ║
-╚═══════════════════════════════════════════════════════════════════════════════╝
-
-┏━━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━━┓
-┃    STANDORT    ┃   IST   ┃   SOLL  ┃  DIFFERENZ ┃  ÜBERHANG  ┃
-┣━━━━━━━━━━━━━━━━╋━━━━━━━━━╋━━━━━━━━━╋━━━━━━━━━━━╋━━━━━━━━━━━━┫
-┃ 🔴 HANNOVER    ┃    720  ┃    790  ┃    -70    ┃   BEDARF   ┃
-┣━━━━━━━━━━━━━━━━╋━━━━━━━━━╋━━━━━━━━━╋━━━━━━━━━━━╋━━━━━━━━━━━━┫
-┃ 🟢 Wolfsburg   ┃  2.850  ┃  2.780  ┃    +70    ┃    12 MA   ┃
-┃ 🟢 Braunschweig┃  1.420  ┃  1.380  ┃    +40    ┃     8 MA   ┃
-┃ 🟢 Kassel      ┃    890  ┃    870  ┃    +20    ┃     5 MA   ┃
-┃ 🟢 Salzgitter  ┃    760  ┃    730  ┃    +30    ┃     6 MA   ┃
-┃ 🟡 Emden       ┃    680  ┃    660  ┃    +20    ┃     3 MA   ┃
-┃ 🟡 Osnabrück   ┃    520  ┃    500  ┃    +20    ┃     4 MA   ┃
-┃ 🟢 Standort Süd┃  1.180  ┃  1.140  ┃    +40    ┃     7 MA   ┃
-┃ 🟢 Sachsen     ┃    940  ┃    900  ┃    +40    ┃     9 MA   ┃
-┣━━━━━━━━━━━━━━━━╋━━━━━━━━━╋━━━━━━━━━╋━━━━━━━━━━━╋━━━━━━━━━━━━┫
-┃ 📊 GESAMT      ┃  9.960  ┃  9.750  ┃   +210    ┃    54 MA   ┃
-┗━━━━━━━━━━━━━━━━┻━━━━━━━━━┻━━━━━━━━━┻━━━━━━━━━━━┻━━━━━━━━━━━━┛
-
-╔═══════════════════════════════════════════════════════════════════════════════╗
-║  ✅  QUALIFIZIERTE MITARBEITER FÜR HANNOVER  ·  Q-Hub Abgleich               ║
-╚═══════════════════════════════════════════════════════════════════════════════╝
-
-Benötigte Skills: Fahrzeugmontage · Schweißen · Qualitätskontrolle
-
-┌─────────────────────────────────────────────────────────────────────────────┐
-│ 🏭 WOLFSBURG                                         12 MA → 8 qualifiziert │
-├─────────────────────────────────────────────────────────────────────────────┤
-│  ⭐ Thomas Müller (MA-30892)    Schweißen L5 · Roboter L4                   │
-│  ⭐ Anna Becker (MA-29847)      Montage L5 · Elektrik L4                    │
-│  ○ Peter Hoffmann (MA-30445)   Montage L4 · Schraubtechnik L5              │
-│  ○ Sandra Weber (MA-30156)     QS L5 · Schweißnahtkontrolle L4             │
-│  + 4 weitere mit Stufe 3-4                                                  │
-└─────────────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────────────┐
-│ 🏭 BRAUNSCHWEIG                                       8 MA → 6 qualifiziert │
-├─────────────────────────────────────────────────────────────────────────────┤
-│  ⭐ Klaus Richter (MA-28456)    Schweißen L5 · Karosserie L5                │
-│  ○ Monika Lehmann (MA-29123)   Montage L4 · Lackierung L4                  │
-│  + 4 weitere mit Stufe 3-4                                                  │
-└─────────────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────────────┐
-│ 🏭 KASSEL                                             5 MA → 4 qualifiziert │
-├─────────────────────────────────────────────────────────────────────────────┤
-│  ⭐ Jürgen Krause (MA-28934)    Schweißen MIG/MAG L5                        │
-│  ⭐ Sabine Neumann (MA-30567)   Roboterschweißen L5                         │
-│  + 2 weitere mit Stufe 4                                                    │
-└─────────────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────────────┐
-│ 🏭 SALZGITTER                                         6 MA → 5 qualifiziert │
-├─────────────────────────────────────────────────────────────────────────────┤
-│  ○ Markus Vogel (MA-31456)     Schweißen L4                                │
-│  ⚠️ 1 MA mit Führerscheinentzug → kein Pendelverkehr                        │
-│  + 4 weitere mit Stufe 3-4                                                  │
-└─────────────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────────────┐
-│ 🏭 EMDEN · OSNABRÜCK · STANDORT SÜD · SACHSEN                               │
-├─────────────────────────────────────────────────────────────────────────────┤
-│  Emden:        3 MA → 2 qualifiziert (Laura Fischer QS L4)                 │
-│  Osnabrück:    4 MA → 3 qualifiziert (Montage/Logistik)                    │
-│  Standort Süd: 7 MA → 5 qualifiziert ⚠️ Brandschutz läuft ab               │
-│  Sachsen:      9 MA → 7 qualifiziert (⭐ Robert Wagner L5)                  │
-└─────────────────────────────────────────────────────────────────────────────┘
-
-╔═══════════════════════════════════════════════════════════════════════════════╗
-║  📋  ZUSAMMENFASSUNG                                                          ║
-╠═══════════════════════════════════════════════════════════════════════════════╣
-║   Bedarf Hannover:     70 Mitarbeiter                                         ║
-║   Überhänge gesamt:    54 Mitarbeiter                                         ║
-║   Davon qualifiziert:  40 Mitarbeiter (74%)                                   ║
-║   Sofort einsetzbar:   32 Mitarbeiter                                         ║
-║   Mit Einschränkungen:  8 Mitarbeiter                                         ║
-╚═══════════════════════════════════════════════════════════════════════════════╝
-
-💡 TOP-EMPFEHLUNGEN für Hannover (32 von 70 deckbar):
-   1. Thomas Müller & Klaus Richter — Schweißer-Experten (Stufe 5)
-   2. Anna Becker & Peter Hoffmann — Montage-Spezialisten  
-   3. Robert Wagner aus Sachsen — Allrounder mit Top-Qualifikationen
-
-⚠️ HINWEIS: 38 weitere Stellen müssen durch andere Maßnahmen gedeckt werden.
-
-───────────────────────────────────────────────────────────────────────────────
-
-❓ Mögliche Folgefragen:
-   • "Zeige Details zu den Top 5 Kandidaten"
-   • "Welche Unterweisungen fehlen den 8 MA mit Einschränkungen?"
-   • "Erstelle Entsendungsvorschläge für Wolfsburg → Hannover"
-   • "Vergleiche Reisekosten nach Standort"`,
+    content: "STRUCTURED_RESPONSE_1",
     timestamp: new Date(Date.now() - 120000),
   },
   {
@@ -247,94 +163,286 @@ Benötigte Skills: Fahrzeugmontage · Schweißen · Qualitätskontrolle
   },
   {
     role: "assistant",
-    content: `╔═══════════════════════════════════════════════════════════════════════════════╗
-║  🏆  TOP 5 KANDIDATEN FÜR STANDORT HANNOVER                                   ║
-╚═══════════════════════════════════════════════════════════════════════════════╝
-
-┌─────────────────────────────────────────────────────────────────────────────┐
-│  #1  THOMAS MÜLLER (MA-30892)                    🏭 Wolfsburg   98% Match   │
-│      ═══════════════════════════════════════════════════════════════════    │
-│                                                                             │
-│  SKILLS                                 UNTERWEISUNGEN                      │
-│  ├─ Schweißen WIG/MAG ············ L5   ├─ ✓ Arbeitssicherheit  12/25      │
-│  ├─ Roboterprogrammierung ········ L4   ├─ ✓ Brandschutz        12/25      │
-│  ├─ Qualitätskontrolle ··········· L4   ├─ ✓ Erste Hilfe        08/25      │
-│  └─ Fahrzeugmontage ·············· L3   └─ ✓ Gefahrstoffe       11/25      │
-│                                                                             │
-│  📅 Sofort verfügbar    🚗 62 km    💼 15 Jahre    ⭐ Empfohlen             │
-└─────────────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────────────┐
-│  #2  KLAUS RICHTER (MA-28456)                  🏭 Braunschweig   96% Match  │
-│      ═══════════════════════════════════════════════════════════════════    │
-│                                                                             │
-│  SKILLS                                 UNTERWEISUNGEN                      │
-│  ├─ Schweißen MIG/MAG ············ L5   ├─ ✓ Arbeitssicherheit  03/25      │
-│  ├─ Karosseriebau ················ L5   ├─ ✓ Brandschutz        06/25      │
-│  ├─ Roboterbedienung ············· L4   ├─ ✓ Erste Hilfe        09/25      │
-│  └─ Lackiervorbereitung ·········· L3   └─ ✓ Kranführung        05/25      │
-│                                                                             │
-│  📅 Ab 10.12.2024    🚗 48 km    💼 18 Jahre    ⭐ Empfohlen                │
-└─────────────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────────────┐
-│  #3  ROBERT WAGNER (MA-27890)                       🏭 Sachsen   94% Match  │
-│      ═══════════════════════════════════════════════════════════════════    │
-│                                                                             │
-│  SKILLS                                 UNTERWEISUNGEN                      │
-│  ├─ Schweißen WIG ················ L5   ├─ ✓ Arbeitssicherheit  04/25      │
-│  ├─ Fahrzeugmontage ·············· L5   ├─ ✓ Brandschutz        04/25      │
-│  ├─ Qualitätsprüfung ············· L4   ├─ ✓ Erste Hilfe        07/25      │
-│  └─ Elektrik-Grundlagen ·········· L4   └─ ✓ ESD-Schutz         08/25      │
-│                                                                             │
-│  📅 Sofort verfügbar    🚗 285 km    💼 12 Jahre    ℹ️ Wochenaufenthalt OK  │
-└─────────────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────────────┐
-│  #4  ANNA BECKER (MA-29847)                      🏭 Wolfsburg   91% Match   │
-│      ═══════════════════════════════════════════════════════════════════    │
-│                                                                             │
-│  SKILLS                                 UNTERWEISUNGEN                      │
-│  ├─ Fahrzeugmontage ·············· L5   ├─ ✓ Arbeitssicherheit  06/25      │
-│  ├─ Elektrik-Grundlagen ·········· L4   ├─ ✓ Brandschutz        06/25      │
-│  ├─ Schraubtechnik ··············· L4   ├─ ✓ Erste Hilfe        03/25      │
-│  └─ Dokumentation ················ L3   └─ ✓ Ergonomie          09/25      │
-│                                                                             │
-│  📅 Sofort verfügbar    🚗 62 km    💼 8 Jahre                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────────────┐
-│  #5  JÜRGEN KRAUSE (MA-28934)                      🏭 Kassel   89% Match    │
-│      ═══════════════════════════════════════════════════════════════════    │
-│                                                                             │
-│  SKILLS                                 UNTERWEISUNGEN                      │
-│  ├─ Schweißen MIG/MAG ············ L5   ├─ ✓ Arbeitssicherheit  02/25      │
-│  ├─ Schweißen WIG ················ L4   ├─ ✓ Brandschutz        05/25      │
-│  ├─ Qualitätskontrolle ··········· L4   ├─ ✓ Erste Hilfe        11/25      │
-│  └─ Arbeitsvorbereitung ·········· L3   └─ ⚠️ Gefahrstoffe      FÄLLIG     │
-│                                                                             │
-│  📅 Ab 21.12. (Projekt)    🚗 164 km    💼 15 Jahre                         │
-│  ⚠️ AKTION: Gefahrstoff-Unterweisung vor Einsatz erforderlich              │
-└─────────────────────────────────────────────────────────────────────────────┘
-
-╔═══════════════════════════════════════════════════════════════════════════════╗
-║  📋  SCHNELLAKTIONEN                                                          ║
-╠═══════════════════════════════════════════════════════════════════════════════╣
-║   → Entsendungsantrag erstellen für ausgewählte Mitarbeiter                   ║
-║   → Unterweisungen planen für Jürgen Krause (Gefahrstoffe)                    ║
-║   → Teamleiter informieren an betroffenen Standorten                          ║
-╚═══════════════════════════════════════════════════════════════════════════════╝
-
-───────────────────────────────────────────────────────────────────────────────
-
-❓ Weitere Fragen:
-   • "Erstelle Entsendungsanträge für #1 bis #4"
-   • "Welche Kosten entstehen pro Kandidat?"
-   • "Gibt es Alternativen ohne Wochenaufenthalt?"
-   • "Prüfe Skill-Gaps der übrigen Kandidaten"`,
+    content: "STRUCTURED_RESPONSE_2",
     timestamp: new Date(),
   },
 ];
+
+// Strukturierte Antwort-Komponente für formatierte Ausgaben
+function StructuredResponse1() {
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Ich frage die M.o.v.e.-Daten aller Standorte ab und gleiche mit Q-Hub-Qualifikationen ab...</p>
+      
+      {/* Haupttabelle */}
+      <div className="rounded-lg border overflow-hidden">
+        <div className="bg-primary/10 px-3 py-2 border-b">
+          <h4 className="font-semibold text-sm flex items-center gap-2">
+            <BarChart3 className="h-4 w-4" />
+            Standort-Übersicht · IST/SOLL-Abgleich
+          </h4>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/50">
+              <tr>
+                <th className="text-left px-3 py-2 font-medium">Standort</th>
+                <th className="text-right px-3 py-2 font-medium">IST</th>
+                <th className="text-right px-3 py-2 font-medium">SOLL</th>
+                <th className="text-right px-3 py-2 font-medium">Diff.</th>
+                <th className="text-right px-3 py-2 font-medium">Überhang</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              <tr className="bg-red-50 dark:bg-red-950/30">
+                <td className="px-3 py-2 font-medium text-red-700 dark:text-red-400">Hannover</td>
+                <td className="text-right px-3 py-2">720</td>
+                <td className="text-right px-3 py-2">790</td>
+                <td className="text-right px-3 py-2 text-red-600 font-medium">-70</td>
+                <td className="text-right px-3 py-2"><Badge variant="destructive" className="text-xs">BEDARF</Badge></td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2">Wolfsburg</td>
+                <td className="text-right px-3 py-2">2.850</td>
+                <td className="text-right px-3 py-2">2.780</td>
+                <td className="text-right px-3 py-2 text-green-600">+70</td>
+                <td className="text-right px-3 py-2"><Badge variant="secondary" className="text-xs">12 MA</Badge></td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2">Braunschweig</td>
+                <td className="text-right px-3 py-2">1.420</td>
+                <td className="text-right px-3 py-2">1.380</td>
+                <td className="text-right px-3 py-2 text-green-600">+40</td>
+                <td className="text-right px-3 py-2"><Badge variant="secondary" className="text-xs">8 MA</Badge></td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2">Kassel</td>
+                <td className="text-right px-3 py-2">890</td>
+                <td className="text-right px-3 py-2">870</td>
+                <td className="text-right px-3 py-2 text-green-600">+20</td>
+                <td className="text-right px-3 py-2"><Badge variant="secondary" className="text-xs">5 MA</Badge></td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2">Salzgitter</td>
+                <td className="text-right px-3 py-2">760</td>
+                <td className="text-right px-3 py-2">730</td>
+                <td className="text-right px-3 py-2 text-green-600">+30</td>
+                <td className="text-right px-3 py-2"><Badge variant="secondary" className="text-xs">6 MA</Badge></td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2">Emden</td>
+                <td className="text-right px-3 py-2">680</td>
+                <td className="text-right px-3 py-2">660</td>
+                <td className="text-right px-3 py-2 text-green-600">+20</td>
+                <td className="text-right px-3 py-2"><Badge variant="secondary" className="text-xs">3 MA</Badge></td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2">Osnabrück</td>
+                <td className="text-right px-3 py-2">520</td>
+                <td className="text-right px-3 py-2">500</td>
+                <td className="text-right px-3 py-2 text-green-600">+20</td>
+                <td className="text-right px-3 py-2"><Badge variant="secondary" className="text-xs">4 MA</Badge></td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2">Standort Süd</td>
+                <td className="text-right px-3 py-2">1.180</td>
+                <td className="text-right px-3 py-2">1.140</td>
+                <td className="text-right px-3 py-2 text-green-600">+40</td>
+                <td className="text-right px-3 py-2"><Badge variant="secondary" className="text-xs">7 MA</Badge></td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2">Sachsen</td>
+                <td className="text-right px-3 py-2">940</td>
+                <td className="text-right px-3 py-2">900</td>
+                <td className="text-right px-3 py-2 text-green-600">+40</td>
+                <td className="text-right px-3 py-2"><Badge variant="secondary" className="text-xs">9 MA</Badge></td>
+              </tr>
+            </tbody>
+            <tfoot className="bg-muted/50 font-medium">
+              <tr>
+                <td className="px-3 py-2">Gesamt</td>
+                <td className="text-right px-3 py-2">9.960</td>
+                <td className="text-right px-3 py-2">9.750</td>
+                <td className="text-right px-3 py-2 text-green-600">+210</td>
+                <td className="text-right px-3 py-2"><Badge className="text-xs">54 MA</Badge></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      {/* Qualifizierte Mitarbeiter */}
+      <div className="rounded-lg border overflow-hidden">
+        <div className="bg-green-500/10 px-3 py-2 border-b">
+          <h4 className="font-semibold text-sm flex items-center gap-2">
+            <CheckCircle className="h-4 w-4 text-green-600" />
+            Qualifizierte Mitarbeiter für Hannover
+          </h4>
+          <p className="text-xs text-muted-foreground mt-1">Benötigte Skills: Fahrzeugmontage · Schweißen · Qualitätskontrolle</p>
+        </div>
+        <div className="divide-y">
+          {[
+            { standort: "Wolfsburg", ueberhang: 12, qualifiziert: 8, top: ["Thomas Müller (Schweißen L5)", "Anna Becker (Montage L5)"] },
+            { standort: "Braunschweig", ueberhang: 8, qualifiziert: 6, top: ["Klaus Richter (Schweißen L5)"] },
+            { standort: "Kassel", ueberhang: 5, qualifiziert: 4, top: ["Jürgen Krause (MIG/MAG L5)"] },
+            { standort: "Salzgitter", ueberhang: 6, qualifiziert: 5, top: ["Markus Vogel (Schweißen L4)"], warnung: "1 MA mit Führerscheinentzug" },
+          ].map((s) => (
+            <div key={s.standort} className="px-3 py-2">
+              <div className="flex items-center justify-between">
+                <span className="font-medium text-sm">{s.standort}</span>
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline" className="text-xs">{s.ueberhang} MA</Badge>
+                  <ArrowRight className="h-3 w-3 text-muted-foreground" />
+                  <Badge variant="secondary" className="text-xs">{s.qualifiziert} qualif.</Badge>
+                </div>
+              </div>
+              <div className="mt-1 text-xs text-muted-foreground">
+                {s.top.map((t, i) => (
+                  <span key={i} className="inline-flex items-center gap-1 mr-2">
+                    <Star className="h-3 w-3 text-yellow-500" />{t}
+                  </span>
+                ))}
+              </div>
+              {s.warnung && (
+                <div className="mt-1 text-xs text-amber-600 flex items-center gap-1">
+                  <AlertTriangle className="h-3 w-3" />{s.warnung}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Zusammenfassung */}
+      <div className="grid grid-cols-2 gap-2">
+        <div className="rounded-lg border p-3 bg-muted/30">
+          <div className="text-2xl font-bold">70</div>
+          <div className="text-xs text-muted-foreground">Bedarf Hannover</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-muted/30">
+          <div className="text-2xl font-bold text-green-600">40</div>
+          <div className="text-xs text-muted-foreground">Qualifiziert (74%)</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-green-50 dark:bg-green-950/30">
+          <div className="text-2xl font-bold text-green-600">32</div>
+          <div className="text-xs text-muted-foreground">Sofort einsetzbar</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-amber-50 dark:bg-amber-950/30">
+          <div className="text-2xl font-bold text-amber-600">8</div>
+          <div className="text-xs text-muted-foreground">Mit Einschränkungen</div>
+        </div>
+      </div>
+
+      {/* Empfehlungen */}
+      <div className="rounded-lg border p-3 bg-blue-50 dark:bg-blue-950/30">
+        <h5 className="font-medium text-sm flex items-center gap-2 mb-2">
+          <Lightbulb className="h-4 w-4 text-blue-600" />
+          Top-Empfehlungen (32 von 70 deckbar)
+        </h5>
+        <ul className="text-xs space-y-1">
+          <li>1. Thomas Müller & Klaus Richter — Schweißer-Experten (Stufe 5)</li>
+          <li>2. Anna Becker & Peter Hoffmann — Montage-Spezialisten</li>
+          <li>3. Robert Wagner aus Sachsen — Allrounder mit Top-Qualifikationen</li>
+        </ul>
+      </div>
+
+      <div className="text-xs text-muted-foreground p-2 border rounded bg-amber-50 dark:bg-amber-950/30 flex items-center gap-2">
+        <AlertTriangle className="h-4 w-4 text-amber-600" />
+        38 weitere Stellen müssen durch andere Maßnahmen gedeckt werden.
+      </div>
+    </div>
+  );
+}
+
+// Strukturierte Antwort für Top 5 Kandidaten
+function StructuredResponse2() {
+  const kandidaten = [
+    { rank: 1, name: "Thomas Müller", id: "MA-30892", standort: "Wolfsburg", match: 98, skills: [["Schweißen WIG/MAG", 5], ["Roboterprogrammierung", 4], ["Qualitätskontrolle", 4]], unterweisungen: [["Arbeitssicherheit", "12/25", true], ["Brandschutz", "12/25", true], ["Erste Hilfe", "08/25", true]], verfuegbar: "Sofort", km: 62, jahre: 15, empfohlen: true },
+    { rank: 2, name: "Klaus Richter", id: "MA-28456", standort: "Braunschweig", match: 96, skills: [["Schweißen MIG/MAG", 5], ["Karosseriebau", 5], ["Roboterbedienung", 4]], unterweisungen: [["Arbeitssicherheit", "03/25", true], ["Brandschutz", "06/25", true], ["Kranführung", "05/25", true]], verfuegbar: "Ab 10.12.", km: 48, jahre: 18, empfohlen: true },
+    { rank: 3, name: "Robert Wagner", id: "MA-27890", standort: "Sachsen", match: 94, skills: [["Schweißen WIG", 5], ["Fahrzeugmontage", 5], ["Qualitätsprüfung", 4]], unterweisungen: [["Arbeitssicherheit", "04/25", true], ["Brandschutz", "04/25", true], ["ESD-Schutz", "08/25", true]], verfuegbar: "Sofort", km: 285, jahre: 12, hinweis: "Wochenaufenthalt OK" },
+    { rank: 4, name: "Anna Becker", id: "MA-29847", standort: "Wolfsburg", match: 91, skills: [["Fahrzeugmontage", 5], ["Elektrik-Grundlagen", 4], ["Schraubtechnik", 4]], unterweisungen: [["Arbeitssicherheit", "06/25", true], ["Brandschutz", "06/25", true], ["Ergonomie", "09/25", true]], verfuegbar: "Sofort", km: 62, jahre: 8 },
+    { rank: 5, name: "Jürgen Krause", id: "MA-28934", standort: "Kassel", match: 89, skills: [["Schweißen MIG/MAG", 5], ["Schweißen WIG", 4], ["Qualitätskontrolle", 4]], unterweisungen: [["Arbeitssicherheit", "02/25", true], ["Brandschutz", "05/25", true], ["Gefahrstoffe", "FÄLLIG", false]], verfuegbar: "Ab 21.12.", km: 164, jahre: 15, warnung: "Gefahrstoff-Unterweisung erforderlich" },
+  ];
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2 mb-2">
+        <Trophy className="h-5 w-5 text-yellow-500" />
+        <h4 className="font-semibold">Top 5 Kandidaten für Hannover</h4>
+      </div>
+
+      {kandidaten.map((k) => (
+        <div key={k.id} className="rounded-lg border overflow-hidden">
+          <div className={`px-3 py-2 flex items-center justify-between ${k.rank <= 2 ? 'bg-yellow-50 dark:bg-yellow-950/30' : 'bg-muted/30'}`}>
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-lg">#{k.rank}</span>
+              <div>
+                <div className="font-medium">{k.name}</div>
+                <div className="text-xs text-muted-foreground">{k.id} · {k.standort}</div>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge className={k.match >= 95 ? 'bg-green-600' : k.match >= 90 ? 'bg-blue-600' : 'bg-gray-600'}>
+                {k.match}% Match
+              </Badge>
+              {k.empfohlen && <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />}
+            </div>
+          </div>
+          <div className="p-3 grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <div className="font-medium mb-1 text-muted-foreground">Skills</div>
+              {k.skills.map(([skill, level]) => (
+                <div key={skill as string} className="flex justify-between py-0.5">
+                  <span>{skill}</span>
+                  <Badge variant="outline" className="text-[10px] h-4">L{level}</Badge>
+                </div>
+              ))}
+            </div>
+            <div>
+              <div className="font-medium mb-1 text-muted-foreground">Unterweisungen</div>
+              {k.unterweisungen.map(([name, datum, ok]) => (
+                <div key={name as string} className="flex justify-between py-0.5">
+                  <span className="flex items-center gap-1">
+                    {ok ? <CheckCircle className="h-3 w-3 text-green-500" /> : <XCircle className="h-3 w-3 text-red-500" />}
+                    {name}
+                  </span>
+                  <span className={ok ? '' : 'text-red-500 font-medium'}>{datum}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="px-3 py-2 bg-muted/30 border-t flex items-center gap-4 text-xs">
+            <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{k.verfuegbar}</span>
+            <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{k.km} km</span>
+            <span className="flex items-center gap-1"><Briefcase className="h-3 w-3" />{k.jahre} Jahre</span>
+            {k.hinweis && <span className="text-blue-600">{k.hinweis}</span>}
+          </div>
+          {k.warnung && (
+            <div className="px-3 py-2 bg-amber-50 dark:bg-amber-950/30 border-t text-xs text-amber-700 flex items-center gap-1">
+              <AlertTriangle className="h-3 w-3" />{k.warnung}
+            </div>
+          )}
+        </div>
+      ))}
+
+      {/* Schnellaktionen */}
+      <div className="rounded-lg border p-3 bg-muted/30">
+        <h5 className="font-medium text-sm mb-2">Schnellaktionen</h5>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" className="text-xs h-7">
+            <FileText className="h-3 w-3 mr-1" />Entsendungsanträge
+          </Button>
+          <Button size="sm" variant="outline" className="text-xs h-7">
+            <GraduationCap className="h-3 w-3 mr-1" />Unterweisungen planen
+          </Button>
+          <Button size="sm" variant="outline" className="text-xs h-7">
+            <Users className="h-3 w-3 mr-1" />Teamleiter informieren
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function AIAssistant() {
   const [activeTab, setActiveTab] = useState("chat");
@@ -511,14 +619,20 @@ export default function AIAssistant() {
                           className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                         >
                           <div
-                            className={`max-w-[80%] p-3 rounded-lg ${
+                            className={`${msg.content.startsWith("STRUCTURED_") ? "max-w-full w-full" : "max-w-[80%]"} p-3 rounded-lg ${
                               msg.role === "user"
                                 ? "bg-primary text-primary-foreground"
                                 : "bg-muted"
                             }`}
                           >
-                            <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
-                            <p className="text-[10px] opacity-70 mt-1">
+                            {msg.content === "STRUCTURED_RESPONSE_1" ? (
+                              <StructuredResponse1 />
+                            ) : msg.content === "STRUCTURED_RESPONSE_2" ? (
+                              <StructuredResponse2 />
+                            ) : (
+                              <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
+                            )}
+                            <p className="text-[10px] opacity-70 mt-2">
                               {msg.timestamp.toLocaleTimeString("de-DE", {
                                 hour: "2-digit",
                                 minute: "2-digit",
