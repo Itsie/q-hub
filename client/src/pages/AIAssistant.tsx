@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -108,95 +108,127 @@ const promptExamples = [
   },
 ];
 
+// Standortpläne mit IST/SOLL-Daten (M.o.v.e. Integration)
+interface StandortPlan {
+  name: string;
+  istPersonal: number;
+  sollPersonal: number;
+  ueberhang: number;
+  qualifiziertFuerHannover: number;
+  topKandidaten: string[];
+}
+
+const standortPlaene: StandortPlan[] = [
+  { name: "Wolfsburg", istPersonal: 4250, sollPersonal: 4120, ueberhang: 12, qualifiziertFuerHannover: 8, topKandidaten: ["Thomas Müller", "Anna Becker", "Peter Hoffmann", "Sandra Weber"] },
+  { name: "Braunschweig", istPersonal: 1890, sollPersonal: 1780, ueberhang: 8, qualifiziertFuerHannover: 6, topKandidaten: ["Klaus Richter", "Monika Lehmann"] },
+  { name: "Kassel", istPersonal: 2340, sollPersonal: 2280, ueberhang: 5, qualifiziertFuerHannover: 4, topKandidaten: ["Jürgen Krause", "Sabine Neumann"] },
+  { name: "Salzgitter", istPersonal: 1560, sollPersonal: 1490, ueberhang: 6, qualifiziertFuerHannover: 5, topKandidaten: ["Markus Vogel"] },
+  { name: "Emden", istPersonal: 980, sollPersonal: 940, ueberhang: 3, qualifiziertFuerHannover: 2, topKandidaten: ["Laura Fischer"] },
+  { name: "Osnabrück", istPersonal: 720, sollPersonal: 680, ueberhang: 4, qualifiziertFuerHannover: 3, topKandidaten: [] },
+  { name: "Standort Süd", istPersonal: 3120, sollPersonal: 3010, ueberhang: 7, qualifiziertFuerHannover: 5, topKandidaten: ["Michael Schmidt"] },
+  { name: "Sachsen", istPersonal: 2680, sollPersonal: 2540, ueberhang: 9, qualifiziertFuerHannover: 7, topKandidaten: ["Robert Wagner"] },
+];
+
+// Berechne Gesamtwerte
+const gesamtUeberhang = standortPlaene.reduce((sum, s) => sum + s.ueberhang, 0);
+const gesamtQualifiziert = standortPlaene.reduce((sum, s) => sum + s.qualifiziertFuerHannover, 0);
+
 // Demo-Konversation: Standort Hannover hat Personalbedarf - Abfrage an alle Standorte
 const demoConversation: ChatMessage[] = [
   {
     role: "user",
-    content: "Standort Hannover hat akuten Personalbedarf in der Fertigung. Bitte prüfe die Personalüberhänge aus M.o.v.e. an allen anderen Standorten und gleiche die Qualifikationen mit Q-Hub ab. Wer könnte uns unterstützen?",
+    content: "Standort Hannover hat akuten Personalbedarf in der Fertigung (IST: 1.850 / SOLL: 1.920 = -70 MA). Bitte prüfe die Personalüberhänge aus M.o.v.e. an allen anderen Standorten und gleiche die Qualifikationen mit Q-Hub ab.",
     timestamp: new Date(Date.now() - 180000),
   },
   {
     role: "assistant",
     content: `Ich frage die M.o.v.e.-Daten aller Standorte ab und gleiche mit Q-Hub-Qualifikationen ab...
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-📊  **PERSONALÜBERHÄNGE NACH STANDORT (M.o.v.e.)**
+📊  **STANDORT-ÜBERSICHT MIT IST/SOLL-ABGLEICH (M.o.v.e.)**
 
-┌─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┐
-│  WOLFSBURG  │ BRAUNSCHWEIG│   KASSEL    │  SALZGITTER │   EMDEN     │  OSNABRÜCK  │
-├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-│   12 MA     │    8 MA     │    5 MA     │    6 MA     │    3 MA     │    4 MA     │
-│  verfügbar  │  verfügbar  │  verfügbar  │  verfügbar  │  verfügbar  │  verfügbar  │
-└─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┘
+┌──────────────┬────────┬────────┬─────────┬───────────┐
+│   STANDORT   │  IST   │  SOLL  │ DIFFERENZ│ ÜBERHANG  │
+├──────────────┼────────┼────────┼─────────┼───────────┤
+│ HANNOVER     │  1.850 │  1.920 │   -70   │  BEDARF   │
+├──────────────┼────────┼────────┼─────────┼───────────┤
+│ Wolfsburg    │  4.250 │  4.120 │  +130   │   12 MA   │
+│ Braunschweig │  1.890 │  1.780 │  +110   │    8 MA   │
+│ Kassel       │  2.340 │  2.280 │   +60   │    5 MA   │
+│ Salzgitter   │  1.560 │  1.490 │   +70   │    6 MA   │
+│ Emden        │    980 │    940 │   +40   │    3 MA   │
+│ Osnabrück    │    720 │    680 │   +40   │    4 MA   │
+│ Standort Süd │  3.120 │  3.010 │  +110   │    7 MA   │
+│ Sachsen      │  2.680 │  2.540 │  +140   │    9 MA   │
+├──────────────┼────────┼────────┼─────────┼───────────┤
+│ GESAMT       │ 19.390 │ 18.760 │  +630   │   54 MA   │
+└──────────────┴────────┴────────┴─────────┴───────────┘
 
-┌─────────────┬─────────────┬─────────────┐
-│ STANDORT    │   SACHSEN   │   GESAMT    │
-│    SÜD      │             │             │
-├─────────────┼─────────────┼─────────────┤
-│    7 MA     │    9 MA     │   54 MA     │
-│  verfügbar  │  verfügbar  │  verfügbar  │
-└─────────────┴─────────────┴─────────────┘
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ✅  **QUALIFIZIERTE MITARBEITER FÜR HANNOVER (Q-Hub Abgleich)**
 
-Benötigte Skills: Fahrzeugmontage, Schweißen, Qualitätskontrolle
+Benötigte Skills für Hannover: Fahrzeugmontage, Schweißen, Qualitätskontrolle
 
-🏭 **WOLFSBURG** — 8 von 12 qualifiziert
+🏭 **WOLFSBURG** (12 MA Überhang) — 8 qualifiziert
    ├─ Thomas Müller (MA-30892) ⭐ Schweißen Stufe 5, Roboter Stufe 4
    ├─ Anna Becker (MA-29847) ⭐ Montage Stufe 5, Elektrik Stufe 4  
    ├─ Peter Hoffmann (MA-30445) Montage Stufe 4, Schraubtechnik Stufe 5
    ├─ Sandra Weber (MA-30156) QS Stufe 5, Schweißnahtkontrolle Stufe 4
    └─ + 4 weitere mit Stufe 3-4
 
-🏭 **BRAUNSCHWEIG** — 6 von 8 qualifiziert
+🏭 **BRAUNSCHWEIG** (8 MA Überhang) — 6 qualifiziert
    ├─ Klaus Richter (MA-28456) ⭐ Schweißen Stufe 5, Karosserie Stufe 5
    ├─ Monika Lehmann (MA-29123) Montage Stufe 4, Lackierung Stufe 4
    └─ + 4 weitere mit Stufe 3-4
 
-🏭 **KASSEL** — 4 von 5 qualifiziert
+🏭 **KASSEL** (5 MA Überhang) — 4 qualifiziert
    ├─ Jürgen Krause (MA-28934) ⭐ Schweißen MIG/MAG Stufe 5
    ├─ Sabine Neumann (MA-30567) Roboterschweißen Stufe 5
    └─ + 2 weitere mit Stufe 4
 
-🏭 **SALZGITTER** — 5 von 6 qualifiziert
+🏭 **SALZGITTER** (6 MA Überhang) — 5 qualifiziert
    ├─ Markus Vogel (MA-31456) Schweißen Stufe 4
-   ⚠️ Hinweis: 1 MA mit Führerscheinentzug
+   ⚠️ Hinweis: 1 MA mit Führerscheinentzug → kein Pendelverkehr
    └─ + 4 weitere mit Stufe 3-4
 
-🏭 **EMDEN** — 2 von 3 qualifiziert
-   ├─ Laura Fischer (MA-31188) QS Stufe 4, Doku Stufe 5
+🏭 **EMDEN** (3 MA Überhang) — 2 qualifiziert
+   ├─ Laura Fischer (MA-31188) QS Stufe 4, Dokumentation Stufe 5
    └─ + 1 weiterer mit Stufe 4
 
-🏭 **OSNABRÜCK** — 3 von 4 qualifiziert
+🏭 **OSNABRÜCK** (4 MA Überhang) — 3 qualifiziert
    └─ + 3 mit Montage/Logistik Stufe 3-4
 
-🏭 **STANDORT SÜD** — 5 von 7 qualifiziert
+🏭 **STANDORT SÜD** (7 MA Überhang) — 5 qualifiziert
    ├─ Michael Schmidt (MA-31024) Stapler Stufe 4
    ⚠️ Brandschutz-Unterweisung läuft in 14 Tagen ab
    └─ + 4 weitere mit Stufe 3-5
 
-🏭 **SACHSEN** — 7 von 9 qualifiziert
+🏭 **SACHSEN** (9 MA Überhang) — 7 qualifiziert
    ├─ Robert Wagner (MA-27890) ⭐ Schweißen Stufe 5, Montage Stufe 5
    └─ + 6 weitere mit Stufe 3-5
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 📋  **ZUSAMMENFASSUNG**
 
-│ Überhänge gesamt:    54 Mitarbeiter                              │
-│ Davon qualifiziert:  40 Mitarbeiter (74%)                        │
-│ Sofort einsetzbar:   32 Mitarbeiter                              │
-│ Mit Einschränkungen:  8 Mitarbeiter (Unterweisungen/Restriktionen) │
+┌─────────────────────────────────────────────────────────┐
+│ Bedarf Hannover:        70 Mitarbeiter                 │
+│ Überhänge gesamt:       54 Mitarbeiter                 │
+│ Davon qualifiziert:     40 Mitarbeiter (74%)           │
+│ Sofort einsetzbar:      32 Mitarbeiter                 │
+│ Mit Einschränkungen:     8 Mitarbeiter                 │
+└─────────────────────────────────────────────────────────┘
 
-💡 **TOP-EMPFEHLUNGEN für Hannover:**
+💡 **TOP-EMPFEHLUNGEN für Hannover (32 von 70 deckbar):**
 1. Thomas Müller & Klaus Richter — Schweißer-Experten (Stufe 5)
-2. Anna Becker & Peter Hoffmann — Montage-Spezialisten
+2. Anna Becker & Peter Hoffmann — Montage-Spezialisten  
 3. Robert Wagner aus Sachsen — Allrounder mit Top-Qualifikationen
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚠️ **HINWEIS:** 38 weitere Stellen müssen durch andere Maßnahmen gedeckt werden.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ❓ **Mögliche Folgefragen:**
 • "Zeige Details zu den Top 5 Kandidaten"
@@ -314,6 +346,7 @@ export default function AIAssistant() {
   const [messages, setMessages] = useState<ChatMessage[]>(demoConversation);
   const [analysisResult, setAnalysisResult] = useState<string | null>(null);
   const [includeEmployeeContext, setIncludeEmployeeContext] = useState(true);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const chatMutation = useMutation({
     mutationFn: async (message: string) => {
@@ -371,13 +404,28 @@ export default function AIAssistant() {
     analysisMutation.mutate(requirementsInput);
   };
 
-  const handlePromptClick = (prompt: string) => {
+  const handlePromptClick = (prompt: string, autoSend: boolean = false) => {
     setChatInput(prompt);
+    setActiveTab("chat");
+    setTimeout(() => {
+      inputRef.current?.focus();
+      if (autoSend && prompt.trim()) {
+        // Bei vollständigen Prompts automatisch senden
+        const userMessage: ChatMessage = {
+          role: "user",
+          content: prompt,
+          timestamp: new Date(),
+        };
+        setMessages((prev) => [...prev, userMessage]);
+        chatMutation.mutate(prompt);
+        setChatInput("");
+      }
+    }, 100);
   };
 
   return (
-    <div className="space-y-6" data-testid="page-ai-assistant">
-      <div>
+    <div className="flex flex-col h-[calc(100vh-120px)]" data-testid="page-ai-assistant">
+      <div className="flex-shrink-0 pb-4">
         <h1 className="text-2xl font-semibold flex items-center gap-2">
           <Bot className="h-6 w-6 text-primary" />
           KI-Assistent
@@ -387,7 +435,7 @@ export default function AIAssistant() {
         </p>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
         <TabsList>
           <TabsTrigger value="chat" className="flex items-center gap-2">
             <MessageSquare className="h-4 w-4" />
@@ -403,10 +451,10 @@ export default function AIAssistant() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="chat" className="space-y-4">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2">
-              <Card className="h-[600px] flex flex-col">
+        <TabsContent value="chat" className="flex-1 flex flex-col min-h-0 mt-4">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1 min-h-0">
+            <div className="lg:col-span-2 flex flex-col min-h-0">
+              <Card className="flex-1 flex flex-col min-h-0">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-base flex items-center gap-2">
@@ -425,8 +473,8 @@ export default function AIAssistant() {
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent className="flex-1 flex flex-col overflow-hidden">
-                  <ScrollArea className="flex-1 pr-4">
+                <CardContent className="flex-1 flex flex-col overflow-hidden min-h-0">
+                  <ScrollArea className="flex-1 pr-4 min-h-0">
                     <div className="space-y-4">
                       {messages.length === 0 && (
                         <div className="py-4">
@@ -489,6 +537,7 @@ export default function AIAssistant() {
                   </ScrollArea>
                   <div className="flex gap-2 mt-4 pt-4 border-t">
                     <Input
+                      ref={inputRef}
                       placeholder="Ihre Frage eingeben..."
                       value={chatInput}
                       onChange={(e) => setChatInput(e.target.value)}
