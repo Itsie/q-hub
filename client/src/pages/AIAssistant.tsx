@@ -1011,6 +1011,831 @@ function StructuredResponse6() {
   );
 }
 
+// Strukturierte Antwort 7: Forecast Q1 2025
+function StructuredResponse7() {
+  const forecast = [
+    { bereich: "Produktion", q4_ist: 1240, q1_soll: 1380, diff: +140, grund: "Modellanlauf ID.5" },
+    { bereich: "Logistik (LOC)", q4_ist: 320, q1_soll: 350, diff: +30, grund: "Erhöhtes Teileaufkommen" },
+    { bereich: "Montage", q4_ist: 890, q1_soll: 920, diff: +30, grund: "Zusätzliche Schicht" },
+    { bereich: "Qualität", q4_ist: 210, q1_soll: 230, diff: +20, grund: "Verstärkte Prüfung" },
+    { bereich: "Services", q4_ist: 180, q1_soll: 170, diff: -10, grund: "Effizienzsteigerung" },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Personalbedarf-Forecast für Q1 2025 aus M.o.v.e. geladen...</p>
+      
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-lg border p-3 bg-blue-50 dark:bg-blue-950/30 text-center">
+          <div className="text-2xl font-bold text-blue-600">2.840</div>
+          <div className="text-xs text-muted-foreground">IST Q4 2024</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-green-50 dark:bg-green-950/30 text-center">
+          <div className="text-2xl font-bold text-green-600">3.050</div>
+          <div className="text-xs text-muted-foreground">SOLL Q1 2025</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-amber-50 dark:bg-amber-950/30 text-center">
+          <div className="text-2xl font-bold text-amber-600">+210</div>
+          <div className="text-xs text-muted-foreground">Mehrbedarf</div>
+        </div>
+      </div>
+
+      <div className="rounded-lg border overflow-hidden">
+        <div className="bg-primary/10 px-3 py-2 border-b">
+          <h4 className="font-semibold text-sm flex items-center gap-2">
+            <TrendingUp className="h-4 w-4" />
+            Forecast nach Bereich
+          </h4>
+        </div>
+        <table className="w-full text-sm">
+          <thead className="bg-muted/50">
+            <tr>
+              <th className="text-left px-3 py-2 font-medium">Bereich</th>
+              <th className="text-center px-3 py-2 font-medium">Q4 IST</th>
+              <th className="text-center px-3 py-2 font-medium">Q1 SOLL</th>
+              <th className="text-center px-3 py-2 font-medium">Diff</th>
+              <th className="text-left px-3 py-2 font-medium">Grund</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {forecast.map((f) => (
+              <tr key={f.bereich}>
+                <td className="px-3 py-2 font-medium">{f.bereich}</td>
+                <td className="text-center px-3 py-2">{f.q4_ist}</td>
+                <td className="text-center px-3 py-2">{f.q1_soll}</td>
+                <td className="text-center px-3 py-2">
+                  <Badge className={f.diff > 0 ? 'bg-red-600' : 'bg-green-600'}>
+                    {f.diff > 0 ? '+' : ''}{f.diff}
+                  </Badge>
+                </td>
+                <td className="px-3 py-2 text-muted-foreground text-xs">{f.grund}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="rounded-lg border p-3 bg-blue-50 dark:bg-blue-950/30">
+        <h5 className="font-medium text-sm flex items-center gap-2 mb-2">
+          <Lightbulb className="h-4 w-4 text-blue-600" />
+          Empfohlene Maßnahmen
+        </h5>
+        <ul className="text-xs space-y-1">
+          <li>1. Produktion: 80 MA über standortübergreifende Entsendung deckbar</li>
+          <li>2. Logistik: Interne Umschulung von 15 MA aus Fahrzeugumschlag</li>
+          <li>3. Externe Rekrutierung für 115 verbleibende Stellen einleiten</li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+// Strukturierte Antwort 8: Backcast (letztes Quartal)
+function StructuredResponse8() {
+  const backcast = [
+    { monat: "Juli 2024", plan: 2850, ist: 2780, abweichung: -70, auslastung: 97.5 },
+    { monat: "August 2024", plan: 2800, ist: 2720, abweichung: -80, auslastung: 97.1 },
+    { monat: "September 2024", plan: 2900, ist: 2840, abweichung: -60, auslastung: 97.9 },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Backcast-Analyse Q3 2024 aus M.o.v.e. geladen...</p>
+      
+      <div className="grid grid-cols-4 gap-2">
+        <div className="rounded-lg border p-3 bg-blue-50 dark:bg-blue-950/30 text-center">
+          <div className="text-xl font-bold text-blue-600">2.850</div>
+          <div className="text-xs text-muted-foreground">Ø Plan</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-green-50 dark:bg-green-950/30 text-center">
+          <div className="text-xl font-bold text-green-600">2.780</div>
+          <div className="text-xs text-muted-foreground">Ø IST</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-amber-50 dark:bg-amber-950/30 text-center">
+          <div className="text-xl font-bold text-amber-600">-70</div>
+          <div className="text-xs text-muted-foreground">Ø Abweichung</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-purple-50 dark:bg-purple-950/30 text-center">
+          <div className="text-xl font-bold text-purple-600">97.5%</div>
+          <div className="text-xs text-muted-foreground">Ø Auslastung</div>
+        </div>
+      </div>
+
+      <div className="rounded-lg border overflow-hidden">
+        <div className="bg-primary/10 px-3 py-2 border-b">
+          <h4 className="font-semibold text-sm flex items-center gap-2">
+            <BarChart3 className="h-4 w-4" />
+            Monatliche Entwicklung Q3 2024
+          </h4>
+        </div>
+        <table className="w-full text-sm">
+          <thead className="bg-muted/50">
+            <tr>
+              <th className="text-left px-3 py-2 font-medium">Monat</th>
+              <th className="text-center px-3 py-2 font-medium">Plan</th>
+              <th className="text-center px-3 py-2 font-medium">IST</th>
+              <th className="text-center px-3 py-2 font-medium">Abweichung</th>
+              <th className="text-center px-3 py-2 font-medium">Auslastung</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {backcast.map((b) => (
+              <tr key={b.monat}>
+                <td className="px-3 py-2 font-medium">{b.monat}</td>
+                <td className="text-center px-3 py-2">{b.plan}</td>
+                <td className="text-center px-3 py-2">{b.ist}</td>
+                <td className="text-center px-3 py-2">
+                  <Badge variant="secondary">{b.abweichung}</Badge>
+                </td>
+                <td className="text-center px-3 py-2">
+                  <Badge className={b.auslastung >= 98 ? 'bg-green-600' : 'bg-amber-600'}>{b.auslastung}%</Badge>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="rounded-lg border p-3 bg-amber-50 dark:bg-amber-950/30">
+        <h5 className="font-medium text-sm flex items-center gap-2 mb-2">
+          <AlertTriangle className="h-4 w-4 text-amber-600" />
+          Erkenntnisse
+        </h5>
+        <ul className="text-xs space-y-1">
+          <li>Durchschnittliche Unterbesetzung von 70 MA im Quartal</li>
+          <li>Hauptursache: Verzögerte Neueinstellungen in der Produktion</li>
+          <li>Empfehlung: Rekrutierungs-Pipeline 8 Wochen früher starten</li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+// Strukturierte Antwort 9: Saisonale Schwankungen
+function StructuredResponse9() {
+  const saisonDaten = [
+    { bereich: "Produktion", jan: 105, apr: 100, jul: 85, okt: 110, max: "Okt-Dez", min: "Jul-Aug" },
+    { bereich: "Logistik", jan: 95, apr: 100, jul: 90, okt: 120, max: "Okt-Dez", min: "Jan-Feb" },
+    { bereich: "Fahrzeugumschlag", jan: 80, apr: 95, jul: 110, okt: 100, max: "Jul-Aug", min: "Jan-Feb" },
+    { bereich: "Services", jan: 100, apr: 100, jul: 90, okt: 100, max: "Konstant", min: "Jul-Aug" },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Saisonalitätsanalyse der letzten 3 Jahre...</p>
+      
+      <div className="rounded-lg border overflow-hidden">
+        <div className="bg-primary/10 px-3 py-2 border-b">
+          <h4 className="font-semibold text-sm flex items-center gap-2">
+            <TrendingUp className="h-4 w-4" />
+            Saisonale Schwankungen (Index, Ø=100)
+          </h4>
+        </div>
+        <table className="w-full text-sm">
+          <thead className="bg-muted/50">
+            <tr>
+              <th className="text-left px-3 py-2 font-medium">Bereich</th>
+              <th className="text-center px-3 py-2 font-medium">Jan</th>
+              <th className="text-center px-3 py-2 font-medium">Apr</th>
+              <th className="text-center px-3 py-2 font-medium">Jul</th>
+              <th className="text-center px-3 py-2 font-medium">Okt</th>
+              <th className="text-center px-3 py-2 font-medium">Peak</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {saisonDaten.map((s) => (
+              <tr key={s.bereich}>
+                <td className="px-3 py-2 font-medium">{s.bereich}</td>
+                <td className="text-center px-3 py-2">
+                  <Badge variant="outline" className={s.jan < 95 ? 'text-red-600' : s.jan > 105 ? 'text-green-600' : ''}>{s.jan}</Badge>
+                </td>
+                <td className="text-center px-3 py-2">
+                  <Badge variant="outline" className={s.apr < 95 ? 'text-red-600' : s.apr > 105 ? 'text-green-600' : ''}>{s.apr}</Badge>
+                </td>
+                <td className="text-center px-3 py-2">
+                  <Badge variant="outline" className={s.jul < 95 ? 'text-red-600' : s.jul > 105 ? 'text-green-600' : ''}>{s.jul}</Badge>
+                </td>
+                <td className="text-center px-3 py-2">
+                  <Badge variant="outline" className={s.okt < 95 ? 'text-red-600' : s.okt > 105 ? 'text-green-600' : ''}>{s.okt}</Badge>
+                </td>
+                <td className="text-center px-3 py-2 text-xs text-muted-foreground">{s.max}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="rounded-lg border p-3 bg-blue-50 dark:bg-blue-950/30">
+        <h5 className="font-medium text-sm flex items-center gap-2 mb-2">
+          <Lightbulb className="h-4 w-4 text-blue-600" />
+          Planungsempfehlungen
+        </h5>
+        <ul className="text-xs space-y-1">
+          <li>Produktion/Logistik: +20% Bedarf ab Oktober einplanen</li>
+          <li>Fahrzeugumschlag: Sommervertretung aus Logistik möglich</li>
+          <li>Cross-Training zwischen saisonalen Bereichen fördern</li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+// Strukturierte Antwort 10: Klumpenrisiko (kritische Skills mit wenigen Trägern)
+function StructuredResponse10() {
+  const risiken = [
+    { skill: "SPS-Programmierung Siemens S7", traeger: 2, kritisch: true, namen: ["Thomas Müller (58)", "Hans Weber (56)"], empfehlung: "Dringend 2 weitere MA qualifizieren" },
+    { skill: "Roboterprogrammierung KUKA", traeger: 3, kritisch: true, namen: ["Klaus Richter (45)", "Peter Schmidt (52)", "Anna Becker (38)"], empfehlung: "1 weiteren MA als Backup aufbauen" },
+    { skill: "Qualitätsprüfung Karosserie L5", traeger: 4, kritisch: false, namen: ["Michael Braun (41)", "Stefan Koch (39)", "+2 weitere"], empfehlung: "Ausreichend abgesichert" },
+    { skill: "Schweißen WIG Alu", traeger: 2, kritisch: true, namen: ["Jürgen Krause (54)", "Marco Weber (49)"], empfehlung: "Schulungsprogramm starten" },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Klumpenrisiko-Analyse für kritische Qualifikationen...</p>
+      
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-lg border p-3 bg-red-50 dark:bg-red-950/30 text-center">
+          <div className="text-2xl font-bold text-red-600">3</div>
+          <div className="text-xs text-muted-foreground">Kritische Risiken</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-amber-50 dark:bg-amber-950/30 text-center">
+          <div className="text-2xl font-bold text-amber-600">8</div>
+          <div className="text-xs text-muted-foreground">Betroffene MA</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-blue-50 dark:bg-blue-950/30 text-center">
+          <div className="text-2xl font-bold text-blue-600">52</div>
+          <div className="text-xs text-muted-foreground">Ø Alter (Jahre)</div>
+        </div>
+      </div>
+
+      {risiken.filter(r => r.kritisch).map((r) => (
+        <div key={r.skill} className="rounded-lg border overflow-hidden">
+          <div className="bg-red-500/10 px-3 py-2 border-b flex items-center justify-between">
+            <h4 className="font-semibold text-sm flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-red-600" />
+              {r.skill}
+            </h4>
+            <Badge variant="destructive">Nur {r.traeger} Träger</Badge>
+          </div>
+          <div className="p-3">
+            <div className="text-sm mb-2">
+              <span className="text-muted-foreground">Aktuelle Träger:</span>
+              <div className="mt-1 flex flex-wrap gap-1">
+                {r.namen.map((n) => (
+                  <Badge key={n} variant="outline" className="text-xs">{n}</Badge>
+                ))}
+              </div>
+            </div>
+            <div className="text-xs text-amber-700 bg-amber-50 dark:bg-amber-950/30 p-2 rounded flex items-center gap-1">
+              <Lightbulb className="h-3 w-3" />
+              {r.empfehlung}
+            </div>
+          </div>
+        </div>
+      ))}
+
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" className="text-xs h-7">
+          <GraduationCap className="h-3 w-3 mr-1" />Qualifizierungsplan erstellen
+        </Button>
+        <Button size="sm" variant="outline" className="text-xs h-7">
+          <Users className="h-3 w-3 mr-1" />Nachfolger identifizieren
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// Strukturierte Antwort 11: Nachfolgeplanung Schichtleiter
+function StructuredResponse11() {
+  const kandidaten = [
+    { name: "Stefan Braun", id: "MA-45123", alter: 34, erfahrung: 8, skills: 92, fuehrung: "Stellv. Teamleiter seit 2 Jahren", empfehlung: "Bereit", status: "green" },
+    { name: "Anna Becker", id: "MA-29847", alter: 38, erfahrung: 12, skills: 88, fuehrung: "Koordinator Montage", empfehlung: "1 Jahr Mentoring", status: "amber" },
+    { name: "Marco Weber", id: "MA-45289", alter: 32, erfahrung: 6, skills: 85, fuehrung: "Projektleitung (3 Projekte)", empfehlung: "Führungstraining", status: "amber" },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Nachfolger-Analyse für Position Schichtleiter...</p>
+      
+      <div className="rounded-lg border overflow-hidden">
+        <div className="bg-purple-500/10 px-3 py-2 border-b">
+          <h4 className="font-semibold text-sm flex items-center gap-2">
+            <Trophy className="h-4 w-4 text-purple-600" />
+            Top 3 Nachfolgekandidaten
+          </h4>
+        </div>
+        {kandidaten.map((k, idx) => (
+          <div key={k.id} className="border-b last:border-b-0 p-3">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <span className="text-lg font-bold">#{idx + 1}</span>
+                <div>
+                  <div className="font-medium">{k.name}</div>
+                  <div className="text-xs text-muted-foreground">{k.id} · {k.alter} Jahre · {k.erfahrung} Jahre Erfahrung</div>
+                </div>
+              </div>
+              <Badge className={k.status === 'green' ? 'bg-green-600' : 'bg-amber-600'}>{k.empfehlung}</Badge>
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <span className="text-muted-foreground">Skill-Match:</span>
+                <span className="ml-1 font-medium">{k.skills}%</span>
+              </div>
+              <div>
+                <span className="text-muted-foreground">Führungserfahrung:</span>
+                <span className="ml-1">{k.fuehrung}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" className="text-xs h-7">
+          <FileText className="h-3 w-3 mr-1" />Entwicklungsplan erstellen
+        </Button>
+        <Button size="sm" variant="outline" className="text-xs h-7">
+          <GraduationCap className="h-3 w-3 mr-1" />Führungstraining buchen
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// Strukturierte Antwort 12: Altersstruktur-Analyse
+function StructuredResponse12() {
+  const altersgruppen = [
+    { gruppe: "55-60 Jahre", anzahl: 342, prozent: 12, renteIn: "5 Jahre", kritisch: 28 },
+    { gruppe: "60-63 Jahre", anzahl: 189, prozent: 6.7, renteIn: "3 Jahre", kritisch: 15 },
+    { gruppe: "63-65 Jahre", anzahl: 87, prozent: 3.1, renteIn: "1-2 Jahre", kritisch: 8 },
+    { gruppe: "65+ Jahre", anzahl: 23, prozent: 0.8, renteIn: "<1 Jahr", kritisch: 4 },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Altersstruktur-Analyse für Standort Wolfsburg...</p>
+      
+      <div className="grid grid-cols-4 gap-2">
+        <div className="rounded-lg border p-3 bg-blue-50 dark:bg-blue-950/30 text-center">
+          <div className="text-xl font-bold text-blue-600">641</div>
+          <div className="text-xs text-muted-foreground">MA 55+</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-amber-50 dark:bg-amber-950/30 text-center">
+          <div className="text-xl font-bold text-amber-600">22.6%</div>
+          <div className="text-xs text-muted-foreground">Anteil 55+</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-red-50 dark:bg-red-950/30 text-center">
+          <div className="text-xl font-bold text-red-600">55</div>
+          <div className="text-xs text-muted-foreground">Kritische Skills</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-purple-50 dark:bg-purple-950/30 text-center">
+          <div className="text-xl font-bold text-purple-600">43.2</div>
+          <div className="text-xs text-muted-foreground">Ø Alter</div>
+        </div>
+      </div>
+
+      <div className="rounded-lg border overflow-hidden">
+        <div className="bg-primary/10 px-3 py-2 border-b">
+          <h4 className="font-semibold text-sm flex items-center gap-2">
+            <Users className="h-4 w-4" />
+            Renteneintritte nach Zeitraum
+          </h4>
+        </div>
+        <table className="w-full text-sm">
+          <thead className="bg-muted/50">
+            <tr>
+              <th className="text-left px-3 py-2 font-medium">Altersgruppe</th>
+              <th className="text-center px-3 py-2 font-medium">Anzahl</th>
+              <th className="text-center px-3 py-2 font-medium">Anteil</th>
+              <th className="text-center px-3 py-2 font-medium">Rente in</th>
+              <th className="text-center px-3 py-2 font-medium">Kritische Skills</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {altersgruppen.map((a) => (
+              <tr key={a.gruppe}>
+                <td className="px-3 py-2 font-medium">{a.gruppe}</td>
+                <td className="text-center px-3 py-2">{a.anzahl}</td>
+                <td className="text-center px-3 py-2">{a.prozent}%</td>
+                <td className="text-center px-3 py-2">
+                  <Badge variant="outline">{a.renteIn}</Badge>
+                </td>
+                <td className="text-center px-3 py-2">
+                  <Badge variant={a.kritisch > 10 ? "destructive" : "secondary"}>{a.kritisch}</Badge>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="rounded-lg border p-3 bg-amber-50 dark:bg-amber-950/30">
+        <h5 className="font-medium text-sm flex items-center gap-2 mb-2">
+          <AlertTriangle className="h-4 w-4 text-amber-600" />
+          Handlungsbedarf
+        </h5>
+        <ul className="text-xs space-y-1">
+          <li>55 kritische Qualifikationen bei MA 63+ ohne Nachfolger</li>
+          <li>Wissenstransfer-Programm für 23 MA (65+) sofort starten</li>
+          <li>Mentoring-Tandems für 8 Schlüsselpositionen einrichten</li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+// Strukturierte Antwort 13: Team für Projekt zusammenstellen
+function StructuredResponse13() {
+  const projektTeam = [
+    { rolle: "Projektleiter", empfehlung: "Stefan Braun", match: 95, verfuegbar: true, skills: ["Projektmanagement L5", "Lagerlogistik L4", "Führung L4"] },
+    { rolle: "Staplerfahrer (3x)", empfehlung: "Marco Weber, Tim Hartmann, Dennis Koch", match: 88, verfuegbar: true, skills: ["Staplerführung L5", "Ladungssicherung L4"] },
+    { rolle: "Logistikplaner", empfehlung: "Anna Becker", match: 92, verfuegbar: false, skills: ["Logistikplanung L5", "SAP MM L4", "Excel L5"] },
+    { rolle: "Qualitätssicherung", empfehlung: "Klaus Richter", match: 90, verfuegbar: true, skills: ["Qualitätsprüfung L5", "Dokumentation L4"] },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Team-Zusammenstellung für Sonderprojekt Lagerumbau...</p>
+      
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-lg border p-3 bg-green-50 dark:bg-green-950/30 text-center">
+          <div className="text-xl font-bold text-green-600">6</div>
+          <div className="text-xs text-muted-foreground">Teammitglieder</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-blue-50 dark:bg-blue-950/30 text-center">
+          <div className="text-xl font-bold text-blue-600">91%</div>
+          <div className="text-xs text-muted-foreground">Ø Skill-Match</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-amber-50 dark:bg-amber-950/30 text-center">
+          <div className="text-xl font-bold text-amber-600">1</div>
+          <div className="text-xs text-muted-foreground">Konflikt</div>
+        </div>
+      </div>
+
+      {projektTeam.map((p) => (
+        <div key={p.rolle} className="rounded-lg border overflow-hidden">
+          <div className={`px-3 py-2 border-b flex items-center justify-between ${p.verfuegbar ? 'bg-green-500/10' : 'bg-amber-500/10'}`}>
+            <h4 className="font-semibold text-sm">{p.rolle}</h4>
+            <div className="flex items-center gap-2">
+              <Badge className={p.match >= 90 ? 'bg-green-600' : 'bg-blue-600'}>{p.match}% Match</Badge>
+              {!p.verfuegbar && <Badge variant="destructive" className="text-xs">Nicht verfügbar</Badge>}
+            </div>
+          </div>
+          <div className="p-3">
+            <div className="font-medium text-sm mb-1">{p.empfehlung}</div>
+            <div className="flex flex-wrap gap-1">
+              {p.skills.map((s) => (
+                <Badge key={s} variant="outline" className="text-xs">{s}</Badge>
+              ))}
+            </div>
+          </div>
+        </div>
+      ))}
+
+      <div className="rounded-lg border p-3 bg-amber-50 dark:bg-amber-950/30">
+        <h5 className="font-medium text-sm flex items-center gap-2 mb-2">
+          <AlertTriangle className="h-4 w-4 text-amber-600" />
+          Konflikt: Anna Becker
+        </h5>
+        <p className="text-xs">Bereits in Projekt "Inventur Q4" eingeplant (15.12.-20.12.). Alternative: Maria Schmidt (Match 85%)</p>
+      </div>
+    </div>
+  );
+}
+
+// Strukturierte Antwort 14: Freie Kapazitäten für Zusatzschichten
+function StructuredResponse14() {
+  const verfuegbar = [
+    { name: "Thomas Müller", id: "MA-30892", bereich: "Produktion", schichten: ["Fr Nacht", "Sa Tag", "Sa Nacht"], stunden: 24, bereitschaft: "Hoch" },
+    { name: "Klaus Richter", id: "MA-28456", bereich: "Montage", schichten: ["Sa Tag", "So Tag"], stunden: 16, bereitschaft: "Mittel" },
+    { name: "Stefan Braun", id: "MA-45123", bereich: "Logistik", schichten: ["Fr Nacht", "Sa Tag", "Sa Nacht", "So Tag"], stunden: 32, bereitschaft: "Hoch" },
+    { name: "Marco Weber", id: "MA-45289", bereich: "Logistik", schichten: ["Sa Nacht", "So Tag"], stunden: 16, bereitschaft: "Mittel" },
+    { name: "Anna Becker", id: "MA-29847", bereich: "Montage", schichten: ["Sa Tag"], stunden: 8, bereitschaft: "Niedrig" },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Analyse freier Kapazitäten für Wochenende 07.-08.12.2024...</p>
+      
+      <div className="grid grid-cols-4 gap-2">
+        <div className="rounded-lg border p-3 bg-green-50 dark:bg-green-950/30 text-center">
+          <div className="text-xl font-bold text-green-600">5</div>
+          <div className="text-xs text-muted-foreground">MA verfügbar</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-blue-50 dark:bg-blue-950/30 text-center">
+          <div className="text-xl font-bold text-blue-600">96</div>
+          <div className="text-xs text-muted-foreground">Stunden gesamt</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-purple-50 dark:bg-purple-950/30 text-center">
+          <div className="text-xl font-bold text-purple-600">2</div>
+          <div className="text-xs text-muted-foreground">Hohe Bereitschaft</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-amber-50 dark:bg-amber-950/30 text-center">
+          <div className="text-xl font-bold text-amber-600">3</div>
+          <div className="text-xs text-muted-foreground">Bereiche</div>
+        </div>
+      </div>
+
+      <div className="rounded-lg border overflow-hidden">
+        <table className="w-full text-sm">
+          <thead className="bg-muted/50">
+            <tr>
+              <th className="text-left px-3 py-2 font-medium">Mitarbeiter</th>
+              <th className="text-left px-3 py-2 font-medium">Bereich</th>
+              <th className="text-left px-3 py-2 font-medium">Verfügbare Schichten</th>
+              <th className="text-center px-3 py-2 font-medium">Stunden</th>
+              <th className="text-center px-3 py-2 font-medium">Bereitschaft</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {verfuegbar.map((v) => (
+              <tr key={v.id}>
+                <td className="px-3 py-2">
+                  <div className="font-medium">{v.name}</div>
+                  <div className="text-xs text-muted-foreground">{v.id}</div>
+                </td>
+                <td className="px-3 py-2">{v.bereich}</td>
+                <td className="px-3 py-2">
+                  <div className="flex flex-wrap gap-1">
+                    {v.schichten.map((s) => (
+                      <Badge key={s} variant="outline" className="text-xs">{s}</Badge>
+                    ))}
+                  </div>
+                </td>
+                <td className="text-center px-3 py-2">{v.stunden}h</td>
+                <td className="text-center px-3 py-2">
+                  <Badge className={v.bereitschaft === 'Hoch' ? 'bg-green-600' : v.bereitschaft === 'Mittel' ? 'bg-amber-600' : 'bg-gray-600'}>
+                    {v.bereitschaft}
+                  </Badge>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// Strukturierte Antwort 15: Urlaubsvertretung finden
+function StructuredResponse15() {
+  const vertretungen = [
+    { original: "Peter Schmidt (Urlaub 16.-23.12.)", bereich: "Montage Linie 1", ersatz: "Anna Becker", match: 95, hinweis: "Bereits 2x vertreten" },
+    { original: "Thomas Müller (Urlaub 20.-31.12.)", bereich: "Schweißerei", ersatz: "Klaus Richter", match: 92, hinweis: "WIG-Zertifikat vorhanden" },
+    { original: "Stefan Braun (Urlaub 23.-27.12.)", bereich: "LOC Wareneingang", ersatz: "Marco Weber", match: 88, hinweis: "Staplerführung L4" },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Urlaubsvertretungen für Dezember 2024 identifiziert...</p>
+      
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-lg border p-3 bg-green-50 dark:bg-green-950/30 text-center">
+          <div className="text-xl font-bold text-green-600">3</div>
+          <div className="text-xs text-muted-foreground">Vertretungen nötig</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-blue-50 dark:bg-blue-950/30 text-center">
+          <div className="text-xl font-bold text-blue-600">3</div>
+          <div className="text-xs text-muted-foreground">Springer gefunden</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-purple-50 dark:bg-purple-950/30 text-center">
+          <div className="text-xl font-bold text-purple-600">92%</div>
+          <div className="text-xs text-muted-foreground">Ø Match</div>
+        </div>
+      </div>
+
+      {vertretungen.map((v) => (
+        <div key={v.original} className="rounded-lg border overflow-hidden">
+          <div className="bg-amber-500/10 px-3 py-2 border-b">
+            <h4 className="font-semibold text-sm flex items-center gap-2">
+              <Calendar className="h-4 w-4 text-amber-600" />
+              {v.original}
+            </h4>
+            <p className="text-xs text-muted-foreground">{v.bereich}</p>
+          </div>
+          <div className="p-3 flex items-center justify-between">
+            <div>
+              <div className="text-sm"><span className="text-muted-foreground">Vertretung:</span> <span className="font-medium">{v.ersatz}</span></div>
+              <div className="text-xs text-muted-foreground">{v.hinweis}</div>
+            </div>
+            <Badge className="bg-green-600">{v.match}% Match</Badge>
+          </div>
+        </div>
+      ))}
+
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" className="text-xs h-7">
+          <FileText className="h-3 w-3 mr-1" />Vertretungsplan exportieren
+        </Button>
+        <Button size="sm" variant="outline" className="text-xs h-7">
+          <Send className="h-3 w-3 mr-1" />Vertretungen benachrichtigen
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// Strukturierte Antwort 16: Höherqualifizierung
+function StructuredResponse16() {
+  const kandidaten = [
+    { name: "Marco Weber", id: "MA-45289", alter: 32, aktuellePos: "Staplerfahrer", zielPos: "Teamleiter Logistik", readiness: 85, entwicklung: ["+12% Skills in 6 Monaten", "3 Projektleitungen erfolgreich", "Meisterbrief in Vorbereitung"] },
+    { name: "Anna Becker", id: "MA-29847", alter: 38, aktuellePos: "Montage Fachkraft", zielPos: "Schichtleiter Montage", readiness: 78, entwicklung: ["+8% Skills in 6 Monaten", "Koordinator seit 2 Jahren", "Führungsseminar 2024"] },
+    { name: "Tim Hartmann", id: "MA-45567", alter: 28, aktuellePos: "Logistik Helfer", zielPos: "Staplerfahrer", readiness: 92, entwicklung: ["Staplerführerschein bestanden", "Alle Unterweisungen aktuell", "Hohe Lernbereitschaft"] },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Analyse: Mitarbeiter mit Höherqualifizierungs-Potenzial...</p>
+      
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-lg border p-3 bg-green-50 dark:bg-green-950/30 text-center">
+          <div className="text-xl font-bold text-green-600">3</div>
+          <div className="text-xs text-muted-foreground">Kandidaten</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-blue-50 dark:bg-blue-950/30 text-center">
+          <div className="text-xl font-bold text-blue-600">85%</div>
+          <div className="text-xs text-muted-foreground">Ø Readiness</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-purple-50 dark:bg-purple-950/30 text-center">
+          <div className="text-xl font-bold text-purple-600">33</div>
+          <div className="text-xs text-muted-foreground">Ø Alter</div>
+        </div>
+      </div>
+
+      {kandidaten.map((k, idx) => (
+        <div key={k.id} className="rounded-lg border overflow-hidden">
+          <div className={`px-3 py-2 border-b flex items-center justify-between ${idx === 0 ? 'bg-yellow-50 dark:bg-yellow-950/30' : 'bg-muted/30'}`}>
+            <div className="flex items-center gap-2">
+              {idx === 0 && <Trophy className="h-4 w-4 text-yellow-600" />}
+              <div>
+                <div className="font-medium">{k.name}</div>
+                <div className="text-xs text-muted-foreground">{k.id} · {k.alter} Jahre</div>
+              </div>
+            </div>
+            <Badge className={k.readiness >= 85 ? 'bg-green-600' : 'bg-amber-600'}>{k.readiness}% Ready</Badge>
+          </div>
+          <div className="p-3">
+            <div className="text-sm mb-2">
+              <span className="text-muted-foreground">{k.aktuellePos}</span>
+              <span className="mx-2">→</span>
+              <span className="font-medium">{k.zielPos}</span>
+            </div>
+            <ul className="text-xs text-muted-foreground space-y-0.5">
+              {k.entwicklung.map((e, i) => (
+                <li key={i} className="flex items-center gap-1">
+                  <CheckCircle className="h-3 w-3 text-green-500" />
+                  {e}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Strukturierte Antwort 17: Cross-Training Möglichkeiten
+function StructuredResponse17() {
+  const crossTraining = [
+    { von: "Logistik (LOC)", nach: "Fahrzeugumschlag", potenzial: 12, aufwand: "2 Tage", skills: ["Fahrzeugbewegung", "Ladungssicherung"] },
+    { von: "Montage Linie 1", nach: "Montage Linie 2", potenzial: 25, aufwand: "1 Tag", skills: ["Produktvarianten", "Werkzeugwechsel"] },
+    { von: "Qualitätssicherung", nach: "Produktion", potenzial: 8, aufwand: "3 Tage", skills: ["Produktionsabläufe", "Maschinenbedienung"] },
+    { von: "Services", nach: "Logistik", potenzial: 6, aufwand: "1 Woche", skills: ["Staplerführung", "Warenannahme"] },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Cross-Training-Analyse zwischen Bereichen...</p>
+      
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-lg border p-3 bg-blue-50 dark:bg-blue-950/30 text-center">
+          <div className="text-xl font-bold text-blue-600">51</div>
+          <div className="text-xs text-muted-foreground">MA-Potenzial</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-green-50 dark:bg-green-950/30 text-center">
+          <div className="text-xl font-bold text-green-600">4</div>
+          <div className="text-xs text-muted-foreground">Bereiche</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-purple-50 dark:bg-purple-950/30 text-center">
+          <div className="text-xl font-bold text-purple-600">3 Tage</div>
+          <div className="text-xs text-muted-foreground">Ø Aufwand</div>
+        </div>
+      </div>
+
+      <div className="rounded-lg border overflow-hidden">
+        <table className="w-full text-sm">
+          <thead className="bg-muted/50">
+            <tr>
+              <th className="text-left px-3 py-2 font-medium">Von</th>
+              <th className="text-center px-3 py-2 font-medium">→</th>
+              <th className="text-left px-3 py-2 font-medium">Nach</th>
+              <th className="text-center px-3 py-2 font-medium">MA</th>
+              <th className="text-center px-3 py-2 font-medium">Aufwand</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {crossTraining.map((c, idx) => (
+              <tr key={idx}>
+                <td className="px-3 py-2">{c.von}</td>
+                <td className="text-center px-3 py-2">→</td>
+                <td className="px-3 py-2">{c.nach}</td>
+                <td className="text-center px-3 py-2">
+                  <Badge variant="outline">{c.potenzial}</Badge>
+                </td>
+                <td className="text-center px-3 py-2">
+                  <Badge className={c.aufwand === '1 Tag' ? 'bg-green-600' : c.aufwand === '2 Tage' ? 'bg-blue-600' : 'bg-amber-600'}>
+                    {c.aufwand}
+                  </Badge>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="rounded-lg border p-3 bg-green-50 dark:bg-green-950/30">
+        <h5 className="font-medium text-sm flex items-center gap-2 mb-2">
+          <Lightbulb className="h-4 w-4 text-green-600" />
+          Quick Win
+        </h5>
+        <p className="text-xs">25 MA aus Montage Linie 1 können mit nur 1 Tag Einarbeitung auf Linie 2 flexibel eingesetzt werden.</p>
+      </div>
+    </div>
+  );
+}
+
+// Strukturierte Antwort 18: Skill-Entwicklung
+function StructuredResponse18() {
+  const topEntwickler = [
+    { name: "Tim Hartmann", id: "MA-45567", bereich: "Logistik", steigerung: 18, neuSkills: 4, highlights: ["Staplerführung: 0→4", "Ladungssicherung: 0→3", "Kommissionierung: 2→4"] },
+    { name: "Marco Weber", id: "MA-45289", bereich: "Logistik", steigerung: 15, neuSkills: 2, highlights: ["Projektmanagement: 2→4", "Führung: 0→3", "SAP: 3→4"] },
+    { name: "Lisa Braun", id: "MA-48123", bereich: "Montage", steigerung: 12, neuSkills: 3, highlights: ["Schweißen MIG: 0→3", "Roboterbedienung: 1→3", "QS: 2→4"] },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Skill-Entwicklung der letzten 6 Monate analysiert...</p>
+      
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-lg border p-3 bg-green-50 dark:bg-green-950/30 text-center">
+          <div className="text-xl font-bold text-green-600">+15%</div>
+          <div className="text-xs text-muted-foreground">Ø Steigerung Top 3</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-blue-50 dark:bg-blue-950/30 text-center">
+          <div className="text-xl font-bold text-blue-600">9</div>
+          <div className="text-xs text-muted-foreground">Neue Skills</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-purple-50 dark:bg-purple-950/30 text-center">
+          <div className="text-xl font-bold text-purple-600">247</div>
+          <div className="text-xs text-muted-foreground">MA mit Entwicklung</div>
+        </div>
+      </div>
+
+      <div className="rounded-lg border overflow-hidden">
+        <div className="bg-yellow-500/10 px-3 py-2 border-b">
+          <h4 className="font-semibold text-sm flex items-center gap-2">
+            <Trophy className="h-4 w-4 text-yellow-600" />
+            Top 3 Entwickler (6 Monate)
+          </h4>
+        </div>
+        {topEntwickler.map((t, idx) => (
+          <div key={t.id} className="border-b last:border-b-0 p-3">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <span className="text-lg font-bold text-yellow-600">#{idx + 1}</span>
+                <div>
+                  <div className="font-medium">{t.name}</div>
+                  <div className="text-xs text-muted-foreground">{t.id} · {t.bereich}</div>
+                </div>
+              </div>
+              <div className="text-right">
+                <Badge className="bg-green-600">+{t.steigerung}%</Badge>
+                <div className="text-xs text-muted-foreground mt-1">{t.neuSkills} neue Skills</div>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-1">
+              {t.highlights.map((h) => (
+                <Badge key={h} variant="outline" className="text-xs">{h}</Badge>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" className="text-xs h-7">
+          <Trophy className="h-3 w-3 mr-1" />Anerkennung senden
+        </Button>
+        <Button size="sm" variant="outline" className="text-xs h-7">
+          <FileText className="h-3 w-3 mr-1" />Entwicklungsreport
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 // Demo-Konversationen für verschiedene Szenarien
 const demoTaetigkeitsanforderungen: ChatMessage[] = [
   {
@@ -1060,6 +1885,166 @@ const demoCompliance: ChatMessage[] = [
   {
     role: "assistant",
     content: "STRUCTURED_RESPONSE_5",
+    timestamp: new Date(),
+  },
+];
+
+// Neue Demo-Konversationen für Forecast/Backcast
+const demoForecast: ChatMessage[] = [
+  {
+    role: "user",
+    content: "Zeige Personalbedarf-Forecast für Q1 2025",
+    timestamp: new Date(Date.now() - 60000),
+  },
+  {
+    role: "assistant",
+    content: "STRUCTURED_RESPONSE_7",
+    timestamp: new Date(),
+  },
+];
+
+const demoBackcast: ChatMessage[] = [
+  {
+    role: "user",
+    content: "Backcast: Wie war die Auslastung im letzten Quartal?",
+    timestamp: new Date(Date.now() - 60000),
+  },
+  {
+    role: "assistant",
+    content: "STRUCTURED_RESPONSE_8",
+    timestamp: new Date(),
+  },
+];
+
+const demoSaisonal: ChatMessage[] = [
+  {
+    role: "user",
+    content: "Welche Bereiche haben saisonale Schwankungen?",
+    timestamp: new Date(Date.now() - 60000),
+  },
+  {
+    role: "assistant",
+    content: "STRUCTURED_RESPONSE_9",
+    timestamp: new Date(),
+  },
+];
+
+// Risiko & Nachfolge
+const demoKlumpenrisiko: ChatMessage[] = [
+  {
+    role: "user",
+    content: "Klumpenrisiko: Welche kritischen Skills haben nur 1-2 Träger?",
+    timestamp: new Date(Date.now() - 60000),
+  },
+  {
+    role: "assistant",
+    content: "STRUCTURED_RESPONSE_10",
+    timestamp: new Date(),
+  },
+];
+
+const demoNachfolger: ChatMessage[] = [
+  {
+    role: "user",
+    content: "Wer kann als Nachfolger für Schichtleiter aufgebaut werden?",
+    timestamp: new Date(Date.now() - 60000),
+  },
+  {
+    role: "assistant",
+    content: "STRUCTURED_RESPONSE_11",
+    timestamp: new Date(),
+  },
+];
+
+const demoAltersstruktur: ChatMessage[] = [
+  {
+    role: "user",
+    content: "Alterstruktur-Analyse: Wer geht in 5 Jahren in Rente?",
+    timestamp: new Date(Date.now() - 60000),
+  },
+  {
+    role: "assistant",
+    content: "STRUCTURED_RESPONSE_12",
+    timestamp: new Date(),
+  },
+];
+
+// Projektbesetzung & Teams
+const demoProjektTeam: ChatMessage[] = [
+  {
+    role: "user",
+    content: "Stelle Team für Sonderprojekt Lagerumbau zusammen",
+    timestamp: new Date(Date.now() - 60000),
+  },
+  {
+    role: "assistant",
+    content: "STRUCTURED_RESPONSE_13",
+    timestamp: new Date(),
+  },
+];
+
+const demoZusatzschichten: ChatMessage[] = [
+  {
+    role: "user",
+    content: "Wer hat freie Kapazitäten für Zusatzschichten?",
+    timestamp: new Date(Date.now() - 60000),
+  },
+  {
+    role: "assistant",
+    content: "STRUCTURED_RESPONSE_14",
+    timestamp: new Date(),
+  },
+];
+
+const demoUrlaubsvertretung: ChatMessage[] = [
+  {
+    role: "user",
+    content: "Finde Springer für Urlaubsvertretung Montage",
+    timestamp: new Date(Date.now() - 60000),
+  },
+  {
+    role: "assistant",
+    content: "STRUCTURED_RESPONSE_15",
+    timestamp: new Date(),
+  },
+];
+
+// Weiterbildung & Karriere
+const demoHoeherqualifizierung: ChatMessage[] = [
+  {
+    role: "user",
+    content: "Welche Mitarbeiter sind bereit für Höherqualifizierung?",
+    timestamp: new Date(Date.now() - 60000),
+  },
+  {
+    role: "assistant",
+    content: "STRUCTURED_RESPONSE_16",
+    timestamp: new Date(),
+  },
+];
+
+const demoCrossTraining: ChatMessage[] = [
+  {
+    role: "user",
+    content: "Cross-Training-Möglichkeiten zwischen Bereichen",
+    timestamp: new Date(Date.now() - 60000),
+  },
+  {
+    role: "assistant",
+    content: "STRUCTURED_RESPONSE_17",
+    timestamp: new Date(),
+  },
+];
+
+const demoSkillEntwicklung: ChatMessage[] = [
+  {
+    role: "user",
+    content: "Skill-Entwicklung: Wer hat sich am meisten verbessert?",
+    timestamp: new Date(Date.now() - 60000),
+  },
+  {
+    role: "assistant",
+    content: "STRUCTURED_RESPONSE_18",
     timestamp: new Date(),
   },
 ];
@@ -1135,25 +2120,87 @@ export default function AIAssistant() {
     const p = prompt.toLowerCase();
     
     // Demo-Konversationen für passende Prompts laden
-    if (p.includes("benötigt") || p.includes("anforderung") || p.includes("qualifikation") && (p.includes("braucht") || p.includes("für"))) {
+    // Tätigkeitsanforderungen
+    if (p.includes("benötigt") || (p.includes("anforderung") && (p.includes("schweißer") || p.includes("kranführer"))) || (p.includes("qualifikation") && p.includes("braucht"))) {
       setMessages(demoTaetigkeitsanforderungen);
       setChatInput("");
-    } else if (p.includes("standort hannover") || p.includes("prüfe überhänge") || p.includes("standort-übergreifend") || p.includes("entsendung")) {
+    } 
+    // Dezentral / Standort-übergreifend
+    else if (p.includes("standort hannover") || p.includes("prüfe überhänge") || p.includes("entsendung") || p.includes("überkapazität")) {
       setMessages(demoConversation);
       setChatInput("");
-    } else if (p.includes("loc") || p.includes("fahrzeugumschlag")) {
+    } 
+    // Lokal
+    else if (p.includes("loc") && p.includes("fahrzeugumschlag")) {
       setMessages(demoLocalTransfer);
       setChatInput("");
-    } else if (p.includes("auslastung") || p.includes("deckungsstatus") || p.includes("bereiche am standort")) {
+    } 
+    else if (p.includes("auslastung") && p.includes("bereiche")) {
       setMessages(demoAuslastung);
       setChatInput("");
-    } else if (p.includes("compliance") || (p.includes("unterweisung") && p.includes("ablauf")) || p.includes("ausstehend")) {
+    } 
+    else if (p.includes("optimierung") || p.includes("verbesser")) {
+      setMessages(demoAuslastung);
+      setChatInput("");
+    } 
+    // Forecast & Backcast
+    else if (p.includes("forecast") || (p.includes("personalbedarf") && p.includes("q1"))) {
+      setMessages(demoForecast);
+      setChatInput("");
+    } 
+    else if (p.includes("backcast") || (p.includes("auslastung") && p.includes("quartal"))) {
+      setMessages(demoBackcast);
+      setChatInput("");
+    } 
+    else if (p.includes("saisonale") || p.includes("schwankung")) {
+      setMessages(demoSaisonal);
+      setChatInput("");
+    } 
+    // Risiko & Nachfolge
+    else if (p.includes("klumpenrisiko") || (p.includes("kritische") && p.includes("skill"))) {
+      setMessages(demoKlumpenrisiko);
+      setChatInput("");
+    } 
+    else if (p.includes("nachfolger") || p.includes("schichtleiter")) {
+      setMessages(demoNachfolger);
+      setChatInput("");
+    } 
+    else if (p.includes("altersstruktur") || p.includes("rente")) {
+      setMessages(demoAltersstruktur);
+      setChatInput("");
+    } 
+    // Projektbesetzung & Teams
+    else if (p.includes("team") && (p.includes("projekt") || p.includes("lagerumbau"))) {
+      setMessages(demoProjektTeam);
+      setChatInput("");
+    } 
+    else if (p.includes("kapazität") || p.includes("zusatzschicht")) {
+      setMessages(demoZusatzschichten);
+      setChatInput("");
+    } 
+    else if (p.includes("springer") || p.includes("urlaubsvertretung")) {
+      setMessages(demoUrlaubsvertretung);
+      setChatInput("");
+    } 
+    // Weiterbildung & Karriere
+    else if (p.includes("höherqualifizierung") || p.includes("bereit für")) {
+      setMessages(demoHoeherqualifizierung);
+      setChatInput("");
+    } 
+    else if (p.includes("cross-training") || p.includes("cross training")) {
+      setMessages(demoCrossTraining);
+      setChatInput("");
+    } 
+    else if (p.includes("skill-entwicklung") || p.includes("verbessert")) {
+      setMessages(demoSkillEntwicklung);
+      setChatInput("");
+    } 
+    // Compliance
+    else if (p.includes("compliance") || (p.includes("unterweisung") && (p.includes("ablauf") || p.includes("pflicht")))) {
       setMessages(demoCompliance);
       setChatInput("");
-    } else if (p.includes("optimierung") || p.includes("verbesser")) {
-      setMessages(demoAuslastung);
-      setChatInput("");
-    } else {
+    } 
+    else {
       // Normaler Prompt - ins Eingabefeld setzen
       setChatInput(prompt);
       setTimeout(() => {
@@ -1280,6 +2327,30 @@ export default function AIAssistant() {
                               <StructuredResponse5 />
                             ) : msg.content === "STRUCTURED_RESPONSE_6" ? (
                               <StructuredResponse6 />
+                            ) : msg.content === "STRUCTURED_RESPONSE_7" ? (
+                              <StructuredResponse7 />
+                            ) : msg.content === "STRUCTURED_RESPONSE_8" ? (
+                              <StructuredResponse8 />
+                            ) : msg.content === "STRUCTURED_RESPONSE_9" ? (
+                              <StructuredResponse9 />
+                            ) : msg.content === "STRUCTURED_RESPONSE_10" ? (
+                              <StructuredResponse10 />
+                            ) : msg.content === "STRUCTURED_RESPONSE_11" ? (
+                              <StructuredResponse11 />
+                            ) : msg.content === "STRUCTURED_RESPONSE_12" ? (
+                              <StructuredResponse12 />
+                            ) : msg.content === "STRUCTURED_RESPONSE_13" ? (
+                              <StructuredResponse13 />
+                            ) : msg.content === "STRUCTURED_RESPONSE_14" ? (
+                              <StructuredResponse14 />
+                            ) : msg.content === "STRUCTURED_RESPONSE_15" ? (
+                              <StructuredResponse15 />
+                            ) : msg.content === "STRUCTURED_RESPONSE_16" ? (
+                              <StructuredResponse16 />
+                            ) : msg.content === "STRUCTURED_RESPONSE_17" ? (
+                              <StructuredResponse17 />
+                            ) : msg.content === "STRUCTURED_RESPONSE_18" ? (
+                              <StructuredResponse18 />
                             ) : (
                               <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
                             )}
