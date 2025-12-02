@@ -342,8 +342,8 @@ export default function AIAssistant() {
   const [activeTab, setActiveTab] = useState("chat");
   const [chatInput, setChatInput] = useState("");
   const [requirementsInput, setRequirementsInput] = useState("");
-  // Demo-Konversation als Beispiel vorladen
-  const [messages, setMessages] = useState<ChatMessage[]>(demoConversation);
+  // Chat startet leer - Demo wird bei Klick auf Beispiel-Prompt geladen
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [analysisResult, setAnalysisResult] = useState<string | null>(null);
   const [includeEmployeeContext, setIncludeEmployeeContext] = useState(true);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -404,23 +404,20 @@ export default function AIAssistant() {
     analysisMutation.mutate(requirementsInput);
   };
 
-  const handlePromptClick = (prompt: string, autoSend: boolean = false) => {
-    setChatInput(prompt);
+  const handlePromptClick = (prompt: string, loadDemo: boolean = false) => {
     setActiveTab("chat");
-    setTimeout(() => {
-      inputRef.current?.focus();
-      if (autoSend && prompt.trim()) {
-        // Bei vollständigen Prompts automatisch senden
-        const userMessage: ChatMessage = {
-          role: "user",
-          content: prompt,
-          timestamp: new Date(),
-        };
-        setMessages((prev) => [...prev, userMessage]);
-        chatMutation.mutate(prompt);
-        setChatInput("");
-      }
-    }, 100);
+    
+    if (loadDemo && prompt.includes("Standort Hannover")) {
+      // Demo-Konversation laden für Standort-Unterstützung
+      setMessages(demoConversation);
+      setChatInput("");
+    } else {
+      // Normaler Prompt - ins Eingabefeld setzen
+      setChatInput(prompt);
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 100);
+    }
   };
 
   return (
@@ -490,7 +487,13 @@ export default function AIAssistant() {
                                 key={action.id}
                                 className={`p-3 rounded-lg border text-left hover-elevate transition-colors ${action.color}`}
                                 onClick={() => {
-                                  setChatInput(action.prompt);
+                                  if (action.id === "standort-support") {
+                                    // Demo-Konversation laden
+                                    setMessages(demoConversation);
+                                  } else {
+                                    setChatInput(action.prompt);
+                                    inputRef.current?.focus();
+                                  }
                                 }}
                                 data-testid={`quick-action-${action.id}`}
                               >
@@ -582,7 +585,8 @@ export default function AIAssistant() {
                           variant="outline"
                           size="sm"
                           className="w-full justify-start text-left text-xs h-auto py-2"
-                          onClick={() => handlePromptClick(prompt)}
+                          onClick={() => handlePromptClick(prompt, prompt.includes("Standort Hannover") || prompt.includes("prüfe Überhänge"))}
+                          data-testid={`sidebar-prompt-${idx}`}
                         >
                           {prompt}
                         </Button>
@@ -739,9 +743,10 @@ export default function AIAssistant() {
                       variant="outline"
                       className="w-full justify-start text-left h-auto py-3"
                       onClick={() => {
-                        handlePromptClick(prompt);
-                        setActiveTab("chat");
+                        const isStandortDemo = prompt.includes("Standort Hannover") || prompt.includes("prüfe Überhänge");
+                        handlePromptClick(prompt, isStandortDemo);
                       }}
+                      data-testid={`example-prompt-${category.category}-${idx}`}
                     >
                       <span className="text-sm">{prompt}</span>
                     </Button>
