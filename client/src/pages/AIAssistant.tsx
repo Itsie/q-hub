@@ -49,7 +49,7 @@ const quickActions = [
     title: "Standort-Unterstützung",
     description: "Personalüberhänge an anderen Standorten prüfen",
     icon: Users,
-    prompt: "Standort Hannover hat akuten Personalbedarf in der Fertigung. Bitte prüfe die Personalüberhänge aus M.o.v.e. an allen anderen Standorten und gleiche die Qualifikationen mit Q-Hub ab.",
+    prompt: "Wir brauchen 30 Mitarbeiter in Hannover für die Fertigung. Welche Standorte haben Überhänge und passende Qualifikationen?",
     color: "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400",
   },
   {
@@ -83,7 +83,7 @@ const promptExamples = [
     category: "Standort-Unterstützung",
     icon: Users,
     prompts: [
-      "Standort Hannover hat Personalbedarf - prüfe Überhänge an allen Standorten",
+      "Wir brauchen 30 Mitarbeiter in Hannover. Welche Standorte haben Überhänge?",
       "Welche Standorte haben aktuell Überkapazitäten im Bereich Montage?",
       "Zeige alle verfügbaren Schweißer aus Wolfsburg und Braunschweig",
       "Vergleiche Qualifikationsprofile zwischen Standort Süd und Sachsen",
@@ -148,7 +148,7 @@ const gesamtQualifiziert = standortPlaene.reduce((sum, s) => sum + s.qualifizier
 const demoConversation: ChatMessage[] = [
   {
     role: "user",
-    content: "Standort Hannover hat akuten Personalbedarf in der Fertigung (IST: 720 / SOLL: 790 = -70 MA). Bitte prüfe die Personalüberhänge aus M.o.v.e. an allen anderen Standorten und gleiche die Qualifikationen mit Q-Hub ab.",
+    content: "Wir brauchen 30 Mitarbeiter in Hannover für die Fertigung. Welche Standorte haben Überhänge und passende Qualifikationen?",
     timestamp: new Date(Date.now() - 180000),
   },
   {
@@ -196,9 +196,9 @@ function StructuredResponse1() {
             <tbody className="divide-y">
               <tr className="bg-red-50 dark:bg-red-950/30">
                 <td className="px-3 py-2 font-medium text-red-700 dark:text-red-400">Hannover</td>
-                <td className="text-right px-3 py-2">720</td>
+                <td className="text-right px-3 py-2">760</td>
                 <td className="text-right px-3 py-2">790</td>
-                <td className="text-right px-3 py-2 text-red-600 font-medium">-70</td>
+                <td className="text-right px-3 py-2 text-red-600 font-medium">-30</td>
                 <td className="text-right px-3 py-2"><Badge variant="destructive" className="text-xs">BEDARF</Badge></td>
               </tr>
               <tr>
@@ -316,7 +316,7 @@ function StructuredResponse1() {
       {/* Zusammenfassung */}
       <div className="grid grid-cols-2 gap-2">
         <div className="rounded-lg border p-3 bg-muted/30">
-          <div className="text-2xl font-bold">70</div>
+          <div className="text-2xl font-bold">30</div>
           <div className="text-xs text-muted-foreground">Bedarf Hannover</div>
         </div>
         <div className="rounded-lg border p-3 bg-muted/30">
@@ -324,20 +324,20 @@ function StructuredResponse1() {
           <div className="text-xs text-muted-foreground">Qualifiziert (74%)</div>
         </div>
         <div className="rounded-lg border p-3 bg-green-50 dark:bg-green-950/30">
-          <div className="text-2xl font-bold text-green-600">32</div>
+          <div className="text-2xl font-bold text-green-600">30</div>
           <div className="text-xs text-muted-foreground">Sofort einsetzbar</div>
         </div>
         <div className="rounded-lg border p-3 bg-amber-50 dark:bg-amber-950/30">
-          <div className="text-2xl font-bold text-amber-600">8</div>
-          <div className="text-xs text-muted-foreground">Mit Einschränkungen</div>
+          <div className="text-2xl font-bold text-amber-600">10</div>
+          <div className="text-xs text-muted-foreground">Reserve verfügbar</div>
         </div>
       </div>
 
       {/* Empfehlungen */}
-      <div className="rounded-lg border p-3 bg-blue-50 dark:bg-blue-950/30">
+      <div className="rounded-lg border p-3 bg-green-50 dark:bg-green-950/30">
         <h5 className="font-medium text-sm flex items-center gap-2 mb-2">
-          <Lightbulb className="h-4 w-4 text-blue-600" />
-          Top-Empfehlungen (32 von 70 deckbar)
+          <CheckCircle className="h-4 w-4 text-green-600" />
+          Bedarf vollständig deckbar (30 von 30)
         </h5>
         <ul className="text-xs space-y-1">
           <li>1. Thomas Müller & Klaus Richter — Schweißer-Experten (Stufe 5)</li>
@@ -346,9 +346,9 @@ function StructuredResponse1() {
         </ul>
       </div>
 
-      <div className="text-xs text-muted-foreground p-2 border rounded bg-amber-50 dark:bg-amber-950/30 flex items-center gap-2">
-        <AlertTriangle className="h-4 w-4 text-amber-600" />
-        38 weitere Stellen müssen durch andere Maßnahmen gedeckt werden.
+      <div className="text-xs text-muted-foreground p-2 border rounded bg-blue-50 dark:bg-blue-950/30 flex items-center gap-2">
+        <Lightbulb className="h-4 w-4 text-blue-600" />
+        10 weitere qualifizierte MA als Reserve für zukünftigen Bedarf verfügbar.
       </div>
     </div>
   );
@@ -697,7 +697,7 @@ export default function AIAssistant() {
                           variant="outline"
                           size="sm"
                           className="w-full justify-start text-left text-xs h-auto py-2"
-                          onClick={() => handlePromptClick(prompt, prompt.includes("Standort Hannover") || prompt.includes("prüfe Überhänge"))}
+                          onClick={() => handlePromptClick(prompt, prompt.includes("30 Mitarbeiter in Hannover") || prompt.includes("Standort Hannover"))}
                           data-testid={`sidebar-prompt-${idx}`}
                         >
                           {prompt}
@@ -855,7 +855,7 @@ export default function AIAssistant() {
                       variant="outline"
                       className="w-full justify-start text-left h-auto py-3"
                       onClick={() => {
-                        const isStandortDemo = prompt.includes("Standort Hannover") || prompt.includes("prüfe Überhänge");
+                        const isStandortDemo = prompt.includes("30 Mitarbeiter in Hannover") || prompt.includes("Standort Hannover");
                         handlePromptClick(prompt, isStandortDemo);
                       }}
                       data-testid={`example-prompt-${category.category}-${idx}`}
