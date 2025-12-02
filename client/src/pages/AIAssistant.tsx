@@ -45,6 +45,14 @@ interface ChatMessage {
 
 const quickActions = [
   {
+    id: "standort-support",
+    title: "Standort-Unterstützung",
+    description: "Hannover: -70 MA → Überhänge prüfen",
+    icon: Users,
+    prompt: "",
+    color: "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400",
+  },
+  {
     id: "taetigkeit-anforderungen",
     title: "Tätigkeitsanforderungen",
     description: "Was braucht ein MA für diese Tätigkeit?",
@@ -69,12 +77,12 @@ const quickActions = [
     color: "bg-cyan-500/10 border-cyan-500/30 text-cyan-600 dark:text-cyan-400",
   },
   {
-    id: "standort-support",
-    title: "Standort-Unterstützung",
-    description: "Personalüberhänge an anderen Standorten prüfen",
-    icon: Users,
+    id: "compliance",
+    title: "Compliance prüfen",
+    description: "Ablaufende Unterweisungen und Zertifikate",
+    icon: AlertTriangle,
     prompt: "",
-    color: "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400",
+    color: "bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400",
   },
 ];
 
