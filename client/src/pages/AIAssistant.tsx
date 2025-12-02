@@ -49,71 +49,70 @@ const quickActions = [
     title: "Standort-Unterstützung",
     description: "Personalüberhänge an anderen Standorten prüfen",
     icon: Users,
-    prompt: "Standort Hannover hat akuten Personalbedarf in der Fertigung. Bitte prüfe die Personalüberhänge aus M.o.v.e. an allen anderen Standorten und gleiche die Qualifikationen mit Q-Hub ab.",
+    prompt: "",
     color: "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400",
   },
   {
-    id: "project-matching",
-    title: "Team zusammenstellen",
-    description: "Beste Kandidaten für ein Projekt finden",
-    icon: Briefcase,
-    prompt: "Ich brauche Mitarbeiter für folgendes Projekt: ",
-    color: "bg-purple-500/10 border-purple-500/30 text-purple-600 dark:text-purple-400",
+    id: "local-transfer",
+    title: "Lokaler Personaltausch",
+    description: "LOC → Fahrzeugumschlag: Staplerfahrer als Fahrer",
+    icon: ArrowRight,
+    prompt: "",
+    color: "bg-green-500/10 border-green-500/30 text-green-600 dark:text-green-400",
   },
   {
-    id: "skill-gap",
-    title: "Lücken analysieren",
-    description: "Fehlende Qualifikationen im Team aufdecken",
-    icon: Target,
-    prompt: "Zeige mir alle Qualifikationslücken in ",
-    color: "bg-orange-500/10 border-orange-500/30 text-orange-600 dark:text-orange-400",
+    id: "auslastung",
+    title: "Auslastung anzeigen",
+    description: "Deckungsstatus aller Bereiche nach Schichten",
+    icon: BarChart3,
+    prompt: "",
+    color: "bg-cyan-500/10 border-cyan-500/30 text-cyan-600 dark:text-cyan-400",
   },
   {
     id: "compliance",
     title: "Compliance prüfen",
     description: "Ablaufende Unterweisungen und Zertifikate",
     icon: AlertTriangle,
-    prompt: "Welche Compliance-Probleme gibt es aktuell?",
+    prompt: "",
     color: "bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400",
   },
 ];
 
 const promptExamples = [
   {
-    category: "Standort-Unterstützung",
+    category: "Dezentral (Standort-übergreifend)",
     icon: Users,
     prompts: [
       "Standort Hannover hat Personalbedarf - prüfe Überhänge an allen Standorten",
       "Welche Standorte haben aktuell Überkapazitäten im Bereich Montage?",
-      "Zeige alle verfügbaren Schweißer aus Wolfsburg und Braunschweig",
-      "Vergleiche Qualifikationsprofile zwischen Standort Süd und Sachsen",
+      "Zeige standortübergreifende Entsendungsmöglichkeiten",
+    ],
+  },
+  {
+    category: "Lokal (Am Standort)",
+    icon: MapPin,
+    prompts: [
+      "Zeige Auslastung aller Bereiche am Standort",
+      "LOC hat Überhang - wer kann im Fahrzeugumschlag aushelfen?",
+      "Optimierungsvorschläge für meinen Standort",
+    ],
+  },
+  {
+    category: "Compliance & Unterweisungen",
+    icon: ClipboardList,
+    prompts: [
+      "Welche Unterweisungen laufen in den nächsten 30 Tagen ab?",
+      "Wer hat noch ausstehende Pflichtunterweisungen?",
+      "Compliance-Report für meinen Bereich",
     ],
   },
   {
     category: "Projektbesetzung",
     icon: Briefcase,
     prompts: [
-      "Ich brauche 3 Mitarbeiter für Schweißarbeiten an einer neuen Produktionsanlage.",
-      "Stelle ein Team für den Umbau im Lager zusammen - benötigt werden Stapler und Kran.",
-      "Wer kann kurzfristig bei Qualitätsprüfungen aushelfen?",
-    ],
-  },
-  {
-    category: "Unterweisungen",
-    icon: ClipboardList,
-    prompts: [
-      "Welche Unterweisungen laufen in den nächsten 30 Tagen ab?",
-      "Wer hat noch ausstehende Pflichtunterweisungen?",
-      "Liste alle Mitarbeiter mit abgelaufener Brandschutz-Unterweisung.",
-    ],
-  },
-  {
-    category: "Lückenanalyse",
-    icon: TrendingUp,
-    prompts: [
-      "Gibt es Mitarbeiter mit kritischen Qualifikationslücken?",
-      "Welche Skills fehlen im Team für das Tätigkeitsprofil Produktionsmitarbeiter?",
-      "Erstelle einen Qualifikations-Report für die Fertigung.",
+      "Ich brauche 3 Mitarbeiter für Schweißarbeiten",
+      "Stelle ein Team für Lagerumbau zusammen",
+      "Wer kann kurzfristig bei QS aushelfen?",
     ],
   },
 ];
@@ -444,6 +443,399 @@ function StructuredResponse2() {
   );
 }
 
+// Strukturierte Antwort 3: Lokaler Personaltausch LOC → Fahrzeugumschlag
+function StructuredResponse3() {
+  const locMitarbeiter = [
+    { name: "Stefan Braun", id: "MA-45123", skills: ["Staplerführung L5", "Führerschein B", "Ladungssicherung L4"], unterweisungen: [["Staplerfahrer", true], ["Arbeitssicherheit", true], ["Gefahrgut", true]], verfuegbar: true },
+    { name: "Marco Weber", id: "MA-45289", skills: ["Staplerführung L4", "Führerschein B+BE", "Kommissionierung L5"], unterweisungen: [["Staplerfahrer", true], ["Arbeitssicherheit", true], ["Erste Hilfe", true]], verfuegbar: true },
+    { name: "Dennis Koch", id: "MA-45412", skills: ["Staplerführung L5", "Führerschein B", "Warenannahme L4"], unterweisungen: [["Staplerfahrer", true], ["Arbeitssicherheit", false]], verfuegbar: false },
+    { name: "Tim Hartmann", id: "MA-45567", skills: ["Staplerführung L4", "Führerschein B", "Verpackung L3"], unterweisungen: [["Staplerfahrer", true], ["Arbeitssicherheit", true], ["Ladungssicherung", true]], verfuegbar: true },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Analyse der LOC-Überkapazität und Matching mit Fahrzeugumschlag-Bedarf...</p>
+      
+      {/* Übersicht */}
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-lg border p-3 bg-green-50 dark:bg-green-950/30">
+          <div className="text-xl font-bold text-green-600">+4</div>
+          <div className="text-xs text-muted-foreground">LOC Überhang</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-red-50 dark:bg-red-950/30">
+          <div className="text-xl font-bold text-red-600">-3</div>
+          <div className="text-xs text-muted-foreground">FZU Bedarf</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-blue-50 dark:bg-blue-950/30">
+          <div className="text-xl font-bold text-blue-600">3</div>
+          <div className="text-xs text-muted-foreground">Matchbar</div>
+        </div>
+      </div>
+
+      {/* Anforderungsprüfung */}
+      <div className="rounded-lg border overflow-hidden">
+        <div className="bg-primary/10 px-3 py-2 border-b">
+          <h4 className="font-semibold text-sm flex items-center gap-2">
+            <Target className="h-4 w-4" />
+            Anforderungen Fahrzeugumschlag
+          </h4>
+        </div>
+        <div className="p-3 text-sm space-y-2">
+          <div className="flex items-center gap-2">
+            <Badge className="bg-blue-600 text-xs">Pflicht</Badge>
+            <span>Führerschein Klasse B</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Badge className="bg-blue-600 text-xs">Pflicht</Badge>
+            <span>Unterweisung Arbeitssicherheit</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="text-xs">Optional</Badge>
+            <span>Ladungssicherung</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Kandidaten aus LOC */}
+      <div className="rounded-lg border overflow-hidden">
+        <div className="bg-green-500/10 px-3 py-2 border-b">
+          <h4 className="font-semibold text-sm flex items-center gap-2">
+            <CheckCircle className="h-4 w-4 text-green-600" />
+            Verfügbare Staplerfahrer aus LOC
+          </h4>
+        </div>
+        <div className="divide-y">
+          {locMitarbeiter.map((m) => (
+            <div key={m.id} className={`px-3 py-2 ${!m.verfuegbar ? 'opacity-50' : ''}`}>
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="font-medium text-sm">{m.name}</span>
+                  <span className="text-xs text-muted-foreground ml-2">{m.id}</span>
+                </div>
+                {m.verfuegbar ? (
+                  <Badge className="bg-green-600 text-xs">Einsetzbar</Badge>
+                ) : (
+                  <Badge variant="destructive" className="text-xs">Unterweisung fehlt</Badge>
+                )}
+              </div>
+              <div className="mt-1 flex flex-wrap gap-1">
+                {m.skills.map((s) => (
+                  <Badge key={s} variant="outline" className="text-[10px]">{s}</Badge>
+                ))}
+              </div>
+              <div className="mt-1 text-xs text-muted-foreground flex gap-2">
+                {m.unterweisungen.map(([name, ok]) => (
+                  <span key={name as string} className="flex items-center gap-0.5">
+                    {ok ? <CheckCircle className="h-3 w-3 text-green-500" /> : <XCircle className="h-3 w-3 text-red-500" />}
+                    {name}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Empfehlung */}
+      <div className="rounded-lg border p-3 bg-blue-50 dark:bg-blue-950/30">
+        <h5 className="font-medium text-sm flex items-center gap-2 mb-2">
+          <Lightbulb className="h-4 w-4 text-blue-600" />
+          Empfehlung
+        </h5>
+        <p className="text-xs">
+          <strong>3 von 4 Mitarbeitern</strong> können sofort im Fahrzeugumschlag eingesetzt werden. 
+          Dennis Koch benötigt noch eine aktuelle Arbeitssicherheits-Unterweisung (nächster Termin: 05.12.2024).
+        </p>
+      </div>
+
+      {/* Schnellaktionen */}
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" className="text-xs h-7">
+          <ArrowRight className="h-3 w-3 mr-1" />Versetzung beantragen
+        </Button>
+        <Button size="sm" variant="outline" className="text-xs h-7">
+          <GraduationCap className="h-3 w-3 mr-1" />Unterweisung buchen
+        </Button>
+        <Button size="sm" variant="outline" className="text-xs h-7">
+          <Users className="h-3 w-3 mr-1" />Meister informieren
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// Strukturierte Antwort 4: Auslastung/Deckungsstatus nach Bereichen
+function StructuredResponse4() {
+  const bereiche = [
+    { name: "Fahrzeugumschlag", fs: { verf: 12, bed: 14, deck: -2 }, ss: { verf: 10, bed: 12, deck: -2 }, ns: { verf: 5, bed: 6, deck: -1 }, gesamt: -5 },
+    { name: "Logistik", parent: true, fs: { verf: 32, bed: 33, deck: -1 }, ss: { verf: 28, bed: 33, deck: -5 }, ns: { verf: 13, bed: 13, deck: 0 }, gesamt: -6 },
+    { name: "  Logistik Eingang", fs: { verf: 8, bed: 8, deck: 0 }, ss: { verf: 7, bed: 8, deck: -1 }, ns: { verf: 4, bed: 4, deck: 0 }, gesamt: -1 },
+    { name: "  Logistik Ausgang", fs: { verf: 9, bed: 9, deck: 0 }, ss: { verf: 8, bed: 9, deck: -1 }, ns: { verf: 3, bed: 3, deck: 0 }, gesamt: -1 },
+    { name: "  Materialbereitstellung", fs: { verf: 9, bed: 10, deck: -1 }, ss: { verf: 8, bed: 10, deck: -2 }, ns: { verf: 4, bed: 4, deck: 0 }, gesamt: -3 },
+    { name: "  LOC (Logistiklager)", fs: { verf: 6, bed: 6, deck: 0 }, ss: { verf: 5, bed: 6, deck: -1 }, ns: { verf: 2, bed: 2, deck: 0 }, gesamt: -1, highlight: "green" },
+    { name: "Montage", parent: true, fs: { verf: 29, bed: 32, deck: -3 }, ss: { verf: 29, bed: 32, deck: -3 }, ns: { verf: 16, bed: 16, deck: 0 }, gesamt: -6 },
+    { name: "  Montage Linie 1", fs: { verf: 15, bed: 16, deck: -1 }, ss: { verf: 14, bed: 16, deck: -2 }, ns: { verf: 8, bed: 8, deck: 0 }, gesamt: -3 },
+    { name: "  Montage Linie 2", fs: { verf: 14, bed: 16, deck: -2 }, ss: { verf: 15, bed: 16, deck: -1 }, ns: { verf: 8, bed: 8, deck: 0 }, gesamt: -3 },
+    { name: "Produktion", parent: true, fs: { verf: 40, bed: 40, deck: 0 }, ss: { verf: 37, bed: 40, deck: -3 }, ns: { verf: 21, bed: 21, deck: 0 }, gesamt: -3 },
+    { name: "Qualität & Kontrolle", parent: true, fs: { verf: 12, bed: 12, deck: 0 }, ss: { verf: 11, bed: 12, deck: -1 }, ns: { verf: 6, bed: 5, deck: +1 }, gesamt: 0 },
+    { name: "Services", parent: true, fs: { verf: 11, bed: 11, deck: 0 }, ss: { verf: 11, bed: 11, deck: 0 }, ns: { verf: 7, bed: 6, deck: +1 }, gesamt: +1 },
+  ];
+
+  const getDeckColor = (deck: number) => {
+    if (deck >= 1) return "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400";
+    if (deck === 0) return "bg-gray-100 dark:bg-gray-800 text-gray-600";
+    if (deck >= -1) return "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400";
+    return "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400";
+  };
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Deckungsstatus aller Bereiche am Standort Wolfsburg (heute)...</p>
+      
+      {/* Haupttabelle */}
+      <div className="rounded-lg border overflow-hidden">
+        <div className="bg-primary/10 px-3 py-2 border-b">
+          <h4 className="font-semibold text-sm flex items-center gap-2">
+            <BarChart3 className="h-4 w-4" />
+            Detailwerte nach Bereichen (täglich)
+          </h4>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead className="bg-muted/50">
+              <tr>
+                <th className="text-left px-2 py-1.5 font-medium" rowSpan={2}>Projekt / Bereich</th>
+                <th className="text-center px-1 py-1 font-medium bg-blue-50 dark:bg-blue-950/30" colSpan={3}>Frühschicht (06-14)</th>
+                <th className="text-center px-1 py-1 font-medium bg-orange-50 dark:bg-orange-950/30" colSpan={3}>Spätschicht (14-22)</th>
+                <th className="text-center px-1 py-1 font-medium bg-purple-50 dark:bg-purple-950/30" colSpan={3}>Nachtschicht (22-06)</th>
+                <th className="text-center px-1 py-1 font-medium" rowSpan={2}>Ges.</th>
+              </tr>
+              <tr>
+                <th className="text-center px-1 py-1 font-normal text-muted-foreground bg-blue-50 dark:bg-blue-950/30">Verf.</th>
+                <th className="text-center px-1 py-1 font-normal text-muted-foreground bg-blue-50 dark:bg-blue-950/30">Bed.</th>
+                <th className="text-center px-1 py-1 font-normal text-muted-foreground bg-blue-50 dark:bg-blue-950/30">Deck.</th>
+                <th className="text-center px-1 py-1 font-normal text-muted-foreground bg-orange-50 dark:bg-orange-950/30">Verf.</th>
+                <th className="text-center px-1 py-1 font-normal text-muted-foreground bg-orange-50 dark:bg-orange-950/30">Bed.</th>
+                <th className="text-center px-1 py-1 font-normal text-muted-foreground bg-orange-50 dark:bg-orange-950/30">Deck.</th>
+                <th className="text-center px-1 py-1 font-normal text-muted-foreground bg-purple-50 dark:bg-purple-950/30">Verf.</th>
+                <th className="text-center px-1 py-1 font-normal text-muted-foreground bg-purple-50 dark:bg-purple-950/30">Bed.</th>
+                <th className="text-center px-1 py-1 font-normal text-muted-foreground bg-purple-50 dark:bg-purple-950/30">Deck.</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {bereiche.map((b, idx) => (
+                <tr key={idx} className={b.parent ? 'bg-muted/30 font-medium' : ''}>
+                  <td className={`px-2 py-1.5 ${b.name.startsWith('  ') ? 'pl-4 text-muted-foreground font-normal' : ''}`}>
+                    {b.name.trim()}
+                  </td>
+                  <td className="text-center px-1">{b.fs.verf}</td>
+                  <td className="text-center px-1">{b.fs.bed}</td>
+                  <td className={`text-center px-1 font-medium ${getDeckColor(b.fs.deck)}`}>
+                    {b.fs.deck > 0 ? `+${b.fs.deck}` : b.fs.deck}
+                  </td>
+                  <td className="text-center px-1">{b.ss.verf}</td>
+                  <td className="text-center px-1">{b.ss.bed}</td>
+                  <td className={`text-center px-1 font-medium ${getDeckColor(b.ss.deck)}`}>
+                    {b.ss.deck > 0 ? `+${b.ss.deck}` : b.ss.deck}
+                  </td>
+                  <td className="text-center px-1">{b.ns.verf}</td>
+                  <td className="text-center px-1">{b.ns.bed}</td>
+                  <td className={`text-center px-1 font-medium ${getDeckColor(b.ns.deck)}`}>
+                    {b.ns.deck > 0 ? `+${b.ns.deck}` : b.ns.deck}
+                  </td>
+                  <td className={`text-center px-1 font-bold ${getDeckColor(b.gesamt)}`}>
+                    {b.gesamt > 0 ? `+${b.gesamt}` : b.gesamt}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Legende */}
+      <div className="flex flex-wrap gap-3 text-xs">
+        <div className="flex items-center gap-1">
+          <div className="w-4 h-4 rounded bg-green-100 dark:bg-green-900/30 border"></div>
+          <span>Überdeckung (+)</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <div className="w-4 h-4 rounded bg-yellow-100 dark:bg-yellow-900/30 border"></div>
+          <span>Leichte Unterdeckung (-1)</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <div className="w-4 h-4 rounded bg-red-100 dark:bg-red-900/30 border"></div>
+          <span>Kritische Unterdeckung (&lt;-1)</span>
+        </div>
+      </div>
+
+      {/* Kritische Bereiche */}
+      <div className="rounded-lg border p-3 bg-red-50 dark:bg-red-950/30">
+        <h5 className="font-medium text-sm flex items-center gap-2 mb-2 text-red-700 dark:text-red-400">
+          <AlertTriangle className="h-4 w-4" />
+          Kritische Unterdeckung
+        </h5>
+        <ul className="text-xs space-y-1">
+          <li>Fahrzeugumschlag: -5 Gesamt (Frühschicht -2, Spätschicht -2)</li>
+          <li>Logistik Spätschicht: -5 (bes. Materialbereitstellung)</li>
+          <li>Montage: -6 Gesamt verteilt auf beide Linien</li>
+        </ul>
+      </div>
+
+      {/* Empfehlungen */}
+      <div className="rounded-lg border p-3 bg-blue-50 dark:bg-blue-950/30">
+        <h5 className="font-medium text-sm flex items-center gap-2 mb-2">
+          <Lightbulb className="h-4 w-4 text-blue-600" />
+          Optimierungsvorschläge
+        </h5>
+        <ul className="text-xs space-y-1">
+          <li>1. Services Nachtschicht (+1) → Montage Nachtschicht ausgleichen</li>
+          <li>2. Q&K Nachtschicht (+1) → Produktion unterstützen</li>
+          <li>3. LOC-Überhang für Fahrzeugumschlag-Unterdeckung nutzen</li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+// Strukturierte Antwort 5: Compliance-Prüfung
+function StructuredResponse5() {
+  const probleme = [
+    { typ: "Abgelaufen", anzahl: 12, mitarbeiter: [
+      { name: "Peter Schmidt", unterweisung: "Brandschutz", ablauf: "15.11.2024", tage: -17 },
+      { name: "Sabine Müller", unterweisung: "Erste Hilfe", ablauf: "20.11.2024", tage: -12 },
+      { name: "Thomas Weber", unterweisung: "Gefahrstoffe", ablauf: "25.11.2024", tage: -7 },
+    ]},
+    { typ: "Läuft ab (<14 Tage)", anzahl: 23, mitarbeiter: [
+      { name: "Klaus Richter", unterweisung: "Staplerfahrer", ablauf: "10.12.2024", tage: 8 },
+      { name: "Anna Becker", unterweisung: "ESD-Schutz", ablauf: "12.12.2024", tage: 10 },
+      { name: "Jürgen Krause", unterweisung: "Kranführung", ablauf: "15.12.2024", tage: 13 },
+    ]},
+    { typ: "Ausstehend (nie absolviert)", anzahl: 8, mitarbeiter: [
+      { name: "Neueintritt Marco Koch", unterweisung: "Arbeitssicherheit", ablauf: "-", tage: 0 },
+      { name: "Neueintritt Lisa Braun", unterweisung: "Brandschutz", ablauf: "-", tage: 0 },
+    ]},
+  ];
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Compliance-Prüfung für Standort Wolfsburg durchgeführt...</p>
+      
+      {/* Übersicht */}
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-lg border p-3 bg-red-50 dark:bg-red-950/30">
+          <div className="text-2xl font-bold text-red-600">12</div>
+          <div className="text-xs text-muted-foreground">Abgelaufen</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-amber-50 dark:bg-amber-950/30">
+          <div className="text-2xl font-bold text-amber-600">23</div>
+          <div className="text-xs text-muted-foreground">Läuft bald ab</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-blue-50 dark:bg-blue-950/30">
+          <div className="text-2xl font-bold text-blue-600">8</div>
+          <div className="text-xs text-muted-foreground">Ausstehend</div>
+        </div>
+      </div>
+
+      {/* Detailliste */}
+      {probleme.map((p) => (
+        <div key={p.typ} className="rounded-lg border overflow-hidden">
+          <div className={`px-3 py-2 border-b flex items-center justify-between ${
+            p.typ === "Abgelaufen" ? 'bg-red-500/10' : 
+            p.typ.includes("Läuft ab") ? 'bg-amber-500/10' : 'bg-blue-500/10'
+          }`}>
+            <h4 className="font-semibold text-sm flex items-center gap-2">
+              {p.typ === "Abgelaufen" ? <XCircle className="h-4 w-4 text-red-600" /> :
+               p.typ.includes("Läuft ab") ? <AlertTriangle className="h-4 w-4 text-amber-600" /> :
+               <ClipboardList className="h-4 w-4 text-blue-600" />}
+              {p.typ}
+            </h4>
+            <Badge variant={p.typ === "Abgelaufen" ? "destructive" : "secondary"} className="text-xs">
+              {p.anzahl} MA
+            </Badge>
+          </div>
+          <div className="divide-y">
+            {p.mitarbeiter.map((m, idx) => (
+              <div key={idx} className="px-3 py-2 flex items-center justify-between text-sm">
+                <div>
+                  <span className="font-medium">{m.name}</span>
+                  <span className="text-muted-foreground ml-2">— {m.unterweisung}</span>
+                </div>
+                <div className="text-right">
+                  {m.ablauf !== "-" && (
+                    <span className={m.tage < 0 ? 'text-red-600 font-medium' : 'text-amber-600'}>
+                      {m.tage < 0 ? `${Math.abs(m.tage)} Tage überfällig` : `in ${m.tage} Tagen`}
+                    </span>
+                  )}
+                  {m.ablauf === "-" && <span className="text-blue-600">Pflichtunterweisung</span>}
+                </div>
+              </div>
+            ))}
+            {p.anzahl > p.mitarbeiter.length && (
+              <div className="px-3 py-2 text-xs text-muted-foreground">
+                + {p.anzahl - p.mitarbeiter.length} weitere Mitarbeiter
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+
+      {/* Schnellaktionen */}
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" className="text-xs h-7">
+          <GraduationCap className="h-3 w-3 mr-1" />Sammeltermin anlegen
+        </Button>
+        <Button size="sm" variant="outline" className="text-xs h-7">
+          <FileText className="h-3 w-3 mr-1" />Report exportieren
+        </Button>
+        <Button size="sm" variant="outline" className="text-xs h-7">
+          <Send className="h-3 w-3 mr-1" />Erinnerungen senden
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// Demo-Konversationen für verschiedene Szenarien
+const demoLocalTransfer: ChatMessage[] = [
+  {
+    role: "user",
+    content: "Im Fahrzeugumschlag fehlen Fahrer. Im LOC (Logistiklager) haben wir Staplerfahrer mit Führerschein B als Überhang. Wer kann aushelfen?",
+    timestamp: new Date(Date.now() - 60000),
+  },
+  {
+    role: "assistant",
+    content: "STRUCTURED_RESPONSE_3",
+    timestamp: new Date(),
+  },
+];
+
+const demoAuslastung: ChatMessage[] = [
+  {
+    role: "user",
+    content: "Zeige mir die aktuelle Auslastung und den Deckungsstatus aller Bereiche am Standort.",
+    timestamp: new Date(Date.now() - 60000),
+  },
+  {
+    role: "assistant",
+    content: "STRUCTURED_RESPONSE_4",
+    timestamp: new Date(),
+  },
+];
+
+const demoCompliance: ChatMessage[] = [
+  {
+    role: "user",
+    content: "Welche Compliance-Probleme gibt es aktuell? Zeige mir alle abgelaufenen und bald ablaufenden Unterweisungen.",
+    timestamp: new Date(Date.now() - 60000),
+  },
+  {
+    role: "assistant",
+    content: "STRUCTURED_RESPONSE_5",
+    timestamp: new Date(),
+  },
+];
+
 export default function AIAssistant() {
   const [activeTab, setActiveTab] = useState("chat");
   const [chatInput, setChatInput] = useState("");
@@ -510,12 +902,24 @@ export default function AIAssistant() {
     analysisMutation.mutate(requirementsInput);
   };
 
-  const handlePromptClick = (prompt: string, loadDemo: boolean = false) => {
+  const handlePromptClick = (prompt: string) => {
     setActiveTab("chat");
     
-    if (loadDemo && prompt.includes("Standort Hannover")) {
-      // Demo-Konversation laden für Standort-Unterstützung
+    // Demo-Konversationen für passende Prompts laden
+    if (prompt.toLowerCase().includes("standort hannover") || prompt.toLowerCase().includes("prüfe überhänge") || prompt.toLowerCase().includes("standort-übergreifend")) {
       setMessages(demoConversation);
+      setChatInput("");
+    } else if (prompt.toLowerCase().includes("loc") || prompt.toLowerCase().includes("fahrzeugumschlag") || prompt.toLowerCase().includes("staplerfahrer")) {
+      setMessages(demoLocalTransfer);
+      setChatInput("");
+    } else if (prompt.toLowerCase().includes("auslastung") || prompt.toLowerCase().includes("deckungsstatus")) {
+      setMessages(demoAuslastung);
+      setChatInput("");
+    } else if (prompt.toLowerCase().includes("compliance") || prompt.toLowerCase().includes("unterweisung") && prompt.toLowerCase().includes("ablauf")) {
+      setMessages(demoCompliance);
+      setChatInput("");
+    } else if (prompt.toLowerCase().includes("optimierung") || prompt.toLowerCase().includes("verbesser")) {
+      setMessages(demoAuslastung);
       setChatInput("");
     } else {
       // Normaler Prompt - ins Eingabefeld setzen
@@ -594,8 +998,13 @@ export default function AIAssistant() {
                                 className={`p-3 rounded-lg border text-left hover-elevate transition-colors ${action.color}`}
                                 onClick={() => {
                                   if (action.id === "standort-support") {
-                                    // Demo-Konversation laden
                                     setMessages(demoConversation);
+                                  } else if (action.id === "local-transfer") {
+                                    setMessages(demoLocalTransfer);
+                                  } else if (action.id === "auslastung") {
+                                    setMessages(demoAuslastung);
+                                  } else if (action.id === "compliance") {
+                                    setMessages(demoCompliance);
                                   } else {
                                     setChatInput(action.prompt);
                                     inputRef.current?.focus();
@@ -629,6 +1038,12 @@ export default function AIAssistant() {
                               <StructuredResponse1 />
                             ) : msg.content === "STRUCTURED_RESPONSE_2" ? (
                               <StructuredResponse2 />
+                            ) : msg.content === "STRUCTURED_RESPONSE_3" ? (
+                              <StructuredResponse3 />
+                            ) : msg.content === "STRUCTURED_RESPONSE_4" ? (
+                              <StructuredResponse4 />
+                            ) : msg.content === "STRUCTURED_RESPONSE_5" ? (
+                              <StructuredResponse5 />
                             ) : (
                               <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
                             )}
@@ -697,7 +1112,7 @@ export default function AIAssistant() {
                           variant="outline"
                           size="sm"
                           className="w-full justify-start text-left text-xs h-auto py-2"
-                          onClick={() => handlePromptClick(prompt, prompt.includes("Standort Hannover") || prompt.includes("prüfe Überhänge"))}
+                          onClick={() => handlePromptClick(prompt)}
                           data-testid={`sidebar-prompt-${idx}`}
                         >
                           {prompt}
@@ -854,10 +1269,7 @@ export default function AIAssistant() {
                       key={idx}
                       variant="outline"
                       className="w-full justify-start text-left h-auto py-3"
-                      onClick={() => {
-                        const isStandortDemo = prompt.includes("Standort Hannover") || prompt.includes("prüfe Überhänge");
-                        handlePromptClick(prompt, isStandortDemo);
-                      }}
+                      onClick={() => handlePromptClick(prompt)}
                       data-testid={`example-prompt-${category.category}-${idx}`}
                     >
                       <span className="text-sm">{prompt}</span>
