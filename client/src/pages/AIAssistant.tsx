@@ -2407,7 +2407,7 @@ export default function AIAssistant() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <ScrollArea className="h-[500px] pr-3">
+                  <ScrollArea className="h-[calc(100vh-280px)] pr-3">
                     <div className="space-y-3">
                       {promptExamples.map((category, catIdx) => (
                         <div key={category.category} className="space-y-1">
