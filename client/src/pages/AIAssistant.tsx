@@ -97,15 +97,6 @@ const promptExamples = [
     ],
   },
   {
-    category: "Tätigkeitsanforderungen",
-    icon: ClipboardList,
-    prompts: [
-      "Was benötigt ein Mitarbeiter für Staplerfahrer?",
-      "Zeige Anforderungen für Schweißer WIG/MAG",
-      "Welche Qualifikationen braucht ein Kranführer?",
-    ],
-  },
-  {
     category: "Lokal (Am Standort)",
     icon: MapPin,
     prompts: [
@@ -115,12 +106,57 @@ const promptExamples = [
     ],
   },
   {
-    category: "Compliance & Unterweisungen",
+    category: "Tätigkeitsanforderungen",
+    icon: ClipboardList,
+    prompts: [
+      "Was benötigt ein Mitarbeiter für Staplerfahrer?",
+      "Zeige Anforderungen für Schweißer WIG/MAG",
+      "Welche Qualifikationen braucht ein Kranführer?",
+    ],
+  },
+  {
+    category: "Forecast & Backcast (M.o.v.e.)",
+    icon: TrendingUp,
+    prompts: [
+      "Zeige Personalbedarf-Forecast für Q1 2025",
+      "Backcast: Wie war die Auslastung im letzten Quartal?",
+      "Welche Bereiche haben saisonale Schwankungen?",
+    ],
+  },
+  {
+    category: "Risiko & Nachfolge",
     icon: AlertTriangle,
+    prompts: [
+      "Klumpenrisiko: Welche kritischen Skills haben nur 1-2 Träger?",
+      "Wer kann als Nachfolger für Schichtleiter aufgebaut werden?",
+      "Alterstruktur-Analyse: Wer geht in 5 Jahren in Rente?",
+    ],
+  },
+  {
+    category: "Compliance & Unterweisungen",
+    icon: GraduationCap,
     prompts: [
       "Welche Unterweisungen laufen in den nächsten 30 Tagen ab?",
       "Wer hat noch ausstehende Pflichtunterweisungen?",
       "Compliance-Report für meinen Bereich",
+    ],
+  },
+  {
+    category: "Projektbesetzung & Teams",
+    icon: Briefcase,
+    prompts: [
+      "Stelle Team für Sonderprojekt Lagerumbau zusammen",
+      "Wer hat freie Kapazitäten für Zusatzschichten?",
+      "Finde Springer für Urlaubsvertretung Montage",
+    ],
+  },
+  {
+    category: "Weiterbildung & Karriere",
+    icon: Star,
+    prompts: [
+      "Welche Mitarbeiter sind bereit für Höherqualifizierung?",
+      "Cross-Training-Möglichkeiten zwischen Bereichen",
+      "Skill-Entwicklung: Wer hat sich am meisten verbessert?",
     ],
   },
 ];
@@ -1299,58 +1335,31 @@ export default function AIAssistant() {
                     Schnellzugriff
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-2">
-                  {promptExamples.slice(0, 2).map((category) => (
-                    <div key={category.category} className="space-y-1">
-                      <p className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                        <category.icon className="h-3 w-3" />
-                        {category.category}
-                      </p>
-                      {category.prompts.slice(0, 2).map((prompt, idx) => (
-                        <Button
-                          key={idx}
-                          variant="outline"
-                          size="sm"
-                          className="w-full justify-start text-left text-xs h-auto py-2"
-                          onClick={() => handlePromptClick(prompt)}
-                          data-testid={`sidebar-prompt-${idx}`}
-                        >
-                          {prompt}
-                        </Button>
+                <CardContent>
+                  <ScrollArea className="h-[500px] pr-3">
+                    <div className="space-y-3">
+                      {promptExamples.map((category, catIdx) => (
+                        <div key={category.category} className="space-y-1">
+                          <p className="text-xs font-medium text-muted-foreground flex items-center gap-1 sticky top-0 bg-card py-1">
+                            <category.icon className="h-3 w-3" />
+                            {category.category}
+                          </p>
+                          {category.prompts.map((prompt, idx) => (
+                            <Button
+                              key={idx}
+                              variant="outline"
+                              size="sm"
+                              className="w-full justify-start text-left text-xs h-auto py-1.5 px-2"
+                              onClick={() => handlePromptClick(prompt)}
+                              data-testid={`sidebar-prompt-${catIdx}-${idx}`}
+                            >
+                              {prompt}
+                            </Button>
+                          ))}
+                        </div>
                       ))}
                     </div>
-                  ))}
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Sparkles className="h-4 w-4" />
-                    Alle Funktionen
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2 text-sm text-muted-foreground">
-                  <div className="flex items-start gap-2">
-                    <Search className="h-4 w-4 text-blue-500 mt-0.5" />
-                    <span>Expertensuche nach Skills</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <Briefcase className="h-4 w-4 text-purple-500 mt-0.5" />
-                    <span>Projektbesetzung & Teambuilding</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <Target className="h-4 w-4 text-orange-500 mt-0.5" />
-                    <span>Qualifikationslücken analysieren</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <AlertTriangle className="h-4 w-4 text-red-500 mt-0.5" />
-                    <span>Compliance-Prüfung</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <ClipboardList className="h-4 w-4 text-green-500 mt-0.5" />
-                    <span>Unterweisungsstatus prüfen</span>
-                  </div>
+                  </ScrollArea>
                 </CardContent>
               </Card>
             </div>
