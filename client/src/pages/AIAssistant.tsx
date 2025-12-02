@@ -35,11 +35,11 @@ interface ChatMessage {
 
 const quickActions = [
   {
-    id: "expert-search",
-    title: "Experten finden",
-    description: "Mitarbeiter mit bestimmten Qualifikationen suchen",
-    icon: Search,
-    prompt: "Finde alle Mitarbeiter mit ",
+    id: "standort-support",
+    title: "Standort-Unterstützung",
+    description: "Personalüberhänge an anderen Standorten prüfen",
+    icon: Users,
+    prompt: "Standort Hannover hat akuten Personalbedarf in der Fertigung. Bitte prüfe die Personalüberhänge aus M.o.v.e. an allen anderen Standorten und gleiche die Qualifikationen mit Q-Hub ab.",
     color: "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400",
   },
   {
@@ -70,12 +70,13 @@ const quickActions = [
 
 const promptExamples = [
   {
-    category: "Expertensuche",
-    icon: Search,
+    category: "Standort-Unterstützung",
+    icon: Users,
     prompts: [
-      "Welche Mitarbeiter haben Gabelstapler-Qualifikation Stufe 4 oder höher?",
-      "Finde alle mit Schweißer-Zertifikat WIG und MAG.",
-      "Wer hat Kranführer-Schein und ist in der Fertigung?",
+      "Standort Hannover hat Personalbedarf - prüfe Überhänge an allen Standorten",
+      "Welche Standorte haben aktuell Überkapazitäten im Bereich Montage?",
+      "Zeige alle verfügbaren Schweißer aus Wolfsburg und Braunschweig",
+      "Vergleiche Qualifikationsprofile zwischen Standort Süd und Sachsen",
     ],
   },
   {
@@ -107,121 +108,200 @@ const promptExamples = [
   },
 ];
 
-// Demo-Konversation: Geschäftsführer fragt nach Personalverstärkung
+// Demo-Konversation: Standort Hannover hat Personalbedarf - Abfrage an alle Standorte
 const demoConversation: ChatMessage[] = [
   {
     role: "user",
-    content: "Wir brauchen dringend Verstärkung an den Standorten Emden und Wolfsburg. Kannst du mir zeigen, welches Personal aus Hannover dorthin entsendet werden könnte? Prüfe bitte die Überhänge aus M.o.v.e. und gleiche die Qualifikationen ab.",
+    content: "Standort Hannover hat akuten Personalbedarf in der Fertigung. Bitte prüfe die Personalüberhänge aus M.o.v.e. an allen anderen Standorten und gleiche die Qualifikationen mit Q-Hub ab. Wer könnte uns unterstützen?",
+    timestamp: new Date(Date.now() - 180000),
+  },
+  {
+    role: "assistant",
+    content: `Ich frage die M.o.v.e.-Daten aller Standorte ab und gleiche mit Q-Hub-Qualifikationen ab...
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📊  **PERSONALÜBERHÄNGE NACH STANDORT (M.o.v.e.)**
+
+┌─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┐
+│  WOLFSBURG  │ BRAUNSCHWEIG│   KASSEL    │  SALZGITTER │   EMDEN     │  OSNABRÜCK  │
+├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
+│   12 MA     │    8 MA     │    5 MA     │    6 MA     │    3 MA     │    4 MA     │
+│  verfügbar  │  verfügbar  │  verfügbar  │  verfügbar  │  verfügbar  │  verfügbar  │
+└─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┘
+
+┌─────────────┬─────────────┬─────────────┐
+│ STANDORT    │   SACHSEN   │   GESAMT    │
+│    SÜD      │             │             │
+├─────────────┼─────────────┼─────────────┤
+│    7 MA     │    9 MA     │   54 MA     │
+│  verfügbar  │  verfügbar  │  verfügbar  │
+└─────────────┴─────────────┴─────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅  **QUALIFIZIERTE MITARBEITER FÜR HANNOVER (Q-Hub Abgleich)**
+
+Benötigte Skills: Fahrzeugmontage, Schweißen, Qualitätskontrolle
+
+🏭 **WOLFSBURG** — 8 von 12 qualifiziert
+   ├─ Thomas Müller (MA-30892) ⭐ Schweißen Stufe 5, Roboter Stufe 4
+   ├─ Anna Becker (MA-29847) ⭐ Montage Stufe 5, Elektrik Stufe 4  
+   ├─ Peter Hoffmann (MA-30445) Montage Stufe 4, Schraubtechnik Stufe 5
+   ├─ Sandra Weber (MA-30156) QS Stufe 5, Schweißnahtkontrolle Stufe 4
+   └─ + 4 weitere mit Stufe 3-4
+
+🏭 **BRAUNSCHWEIG** — 6 von 8 qualifiziert
+   ├─ Klaus Richter (MA-28456) ⭐ Schweißen Stufe 5, Karosserie Stufe 5
+   ├─ Monika Lehmann (MA-29123) Montage Stufe 4, Lackierung Stufe 4
+   └─ + 4 weitere mit Stufe 3-4
+
+🏭 **KASSEL** — 4 von 5 qualifiziert
+   ├─ Jürgen Krause (MA-28934) ⭐ Schweißen MIG/MAG Stufe 5
+   ├─ Sabine Neumann (MA-30567) Roboterschweißen Stufe 5
+   └─ + 2 weitere mit Stufe 4
+
+🏭 **SALZGITTER** — 5 von 6 qualifiziert
+   ├─ Markus Vogel (MA-31456) Schweißen Stufe 4
+   ⚠️ Hinweis: 1 MA mit Führerscheinentzug
+   └─ + 4 weitere mit Stufe 3-4
+
+🏭 **EMDEN** — 2 von 3 qualifiziert
+   ├─ Laura Fischer (MA-31188) QS Stufe 4, Doku Stufe 5
+   └─ + 1 weiterer mit Stufe 4
+
+🏭 **OSNABRÜCK** — 3 von 4 qualifiziert
+   └─ + 3 mit Montage/Logistik Stufe 3-4
+
+🏭 **STANDORT SÜD** — 5 von 7 qualifiziert
+   ├─ Michael Schmidt (MA-31024) Stapler Stufe 4
+   ⚠️ Brandschutz-Unterweisung läuft in 14 Tagen ab
+   └─ + 4 weitere mit Stufe 3-5
+
+🏭 **SACHSEN** — 7 von 9 qualifiziert
+   ├─ Robert Wagner (MA-27890) ⭐ Schweißen Stufe 5, Montage Stufe 5
+   └─ + 6 weitere mit Stufe 3-5
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📋  **ZUSAMMENFASSUNG**
+
+│ Überhänge gesamt:    54 Mitarbeiter                              │
+│ Davon qualifiziert:  40 Mitarbeiter (74%)                        │
+│ Sofort einsetzbar:   32 Mitarbeiter                              │
+│ Mit Einschränkungen:  8 Mitarbeiter (Unterweisungen/Restriktionen) │
+
+💡 **TOP-EMPFEHLUNGEN für Hannover:**
+1. Thomas Müller & Klaus Richter — Schweißer-Experten (Stufe 5)
+2. Anna Becker & Peter Hoffmann — Montage-Spezialisten
+3. Robert Wagner aus Sachsen — Allrounder mit Top-Qualifikationen
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❓ **Mögliche Folgefragen:**
+• "Zeige Details zu den Top 5 Kandidaten"
+• "Welche Unterweisungen fehlen den 8 MA mit Einschränkungen?"
+• "Erstelle Entsendungsvorschläge für Wolfsburg → Hannover"
+• "Vergleiche Reisekosten nach Standort"`,
     timestamp: new Date(Date.now() - 120000),
   },
   {
-    role: "assistant",
-    content: `Ich habe die M.o.v.e.-Daten mit den Q-Hub-Qualifikationen abgeglichen. Hier ist die Übersicht der verfügbaren Mitarbeiter aus Hannover:
-
-📊 **M.o.v.e. Personalüberhang Standort Hannover:**
-Aktuell 8 Mitarbeiter mit Kapazitätsüberhang identifiziert.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-🏭 **Für Standort EMDEN geeignet (Karosseriebau):**
-
-✅ **Thomas Müller** (MA-30892)
-   • Überhang: 100% ab sofort verfügbar
-   • Skills: Schweißen WIG/MAG (Stufe 5), Roboterprogrammierung (Stufe 4)
-   • Unterweisungen: Alle gültig bis 12/2025
-   • Empfehlung: ⭐ Sehr gut geeignet für Karosseriefertigung
-
-✅ **Sandra Weber** (MA-30156) 
-   • Überhang: 100% ab 15.12.2024
-   • Skills: Qualitätskontrolle (Stufe 5), Schweißnahtkontrolle (Stufe 4)
-   • Unterweisungen: Alle gültig
-   • Empfehlung: ⭐ Ideal für QS-Verstärkung
-
-⚠️ **Michael Schmidt** (MA-31024)
-   • Überhang: 50% (Teilzeit möglich)
-   • Skills: Gabelstapler (Stufe 4), Ladungssicherung (Stufe 3)
-   • Hinweis: Brandschutz-Unterweisung läuft in 14 Tagen ab
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-🏭 **Für Standort WOLFSBURG geeignet (Montage):**
-
-✅ **Anna Becker** (MA-29847)
-   • Überhang: 100% ab sofort
-   • Skills: Fahrzeugmontage (Stufe 5), Elektrik-Grundlagen (Stufe 4)
-   • Unterweisungen: Alle gültig bis 06/2025
-   • Empfehlung: ⭐ Perfekt für Endmontage
-
-✅ **Peter Hoffmann** (MA-30445)
-   • Überhang: 100% ab 10.12.2024
-   • Skills: Karosseriemontage (Stufe 4), Schraubtechnik (Stufe 5)
-   • Unterweisungen: Alle gültig
-   • Empfehlung: ⭐ Erfahrener Monteur
-
-✅ **Laura Fischer** (MA-31188)
-   • Überhang: 75% flexibel einsetzbar
-   • Skills: Qualitätsprüfung (Stufe 4), Dokumentation (Stufe 5)
-   • Unterweisungen: Alle gültig
-   • Empfehlung: Gut für Qualitätssicherung
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-📋 **Zusammenfassung:**
-• Emden: 3 Mitarbeiter verfügbar (2 sofort, 1 mit Einschränkung)
-• Wolfsburg: 3 Mitarbeiter verfügbar (alle qualifiziert)
-• 2 weitere MA aus Hannover haben Skill-Gaps für diese Standorte
-
-**Nächste Schritte:**
-1. Entsendungsanträge über M.o.v.e. anstoßen
-2. Michael Schmidt: Brandschutz-Unterweisung vor Einsatz auffrischen
-3. Kapazitätsplanung mit Teamleitern abstimmen
-
-Soll ich die Entsendungsanträge vorbereiten oder weitere Details zu einzelnen Mitarbeitern zeigen?`,
+    role: "user",
+    content: "Zeige mir die Top 5 Kandidaten mit allen Details - Skills, Unterweisungen und Verfügbarkeit.",
     timestamp: new Date(Date.now() - 60000),
   },
   {
-    role: "user",
-    content: "Gibt es noch andere Mitarbeiter in Hannover mit Schweißer-Qualifikation, die wir flexibel einsetzen könnten?",
-    timestamp: new Date(Date.now() - 30000),
-  },
-  {
     role: "assistant",
-    content: `Ich habe alle Mitarbeiter am Standort Hannover mit Schweißer-Qualifikationen geprüft:
+    content: `🏆  **TOP 5 KANDIDATEN FÜR STANDORT HANNOVER**
 
-🔧 **Weitere Schweißer in Hannover (ohne aktuellen Überhang):**
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-**Jürgen Krause** (MA-28934)
-• Skills: Schweißen MIG/MAG (Stufe 5), WIG (Stufe 4)
-• Aktuell: Projekt "Golf 9 Vorserie" bis 20.12.2024
-• Danach: Flexibel einsetzbar
-• Bewertung: ⭐⭐⭐ Top-Schweißer, 15 Jahre Erfahrung
+**#1  THOMAS MÜLLER** (MA-30892) — Wolfsburg
+┌────────────────────────────────────────────────────────────────┐
+│ Match-Score: 98%                           ⭐⭐⭐⭐⭐              │
+├────────────────────────────────────────────────────────────────┤
+│ SKILLS                           │ UNTERWEISUNGEN              │
+│ • Schweißen WIG/MAG ········ L5  │ ✓ Arbeitssicherheit  12/25  │
+│ • Roboterprogrammierung ···· L4  │ ✓ Brandschutz        12/25  │
+│ • Qualitätskontrolle ······· L4  │ ✓ Erste Hilfe        08/25  │
+│ • Fahrzeugmontage ·········· L3  │ ✓ Gefahrstoffe       11/25  │
+├────────────────────────────────────────────────────────────────┤
+│ 📅 Verfügbar: Sofort (100%)     │ 🚗 Entfernung: 62 km        │
+│ 📊 Überhang seit: 15.11.2024    │ 💼 15 Jahre Erfahrung       │
+└────────────────────────────────────────────────────────────────┘
 
-**Sabine Neumann** (MA-30567)
-• Skills: Roboterschweißen (Stufe 5), Programmierung (Stufe 4)
-• Aktuell: Einarbeitung neuer Roboter-Linie
-• Flexibilität: Auf Anfrage nach Rücksprache mit TL
-• Hinweis: Spezialistin für automatisierte Schweißanlagen
+**#2  KLAUS RICHTER** (MA-28456) — Braunschweig
+┌────────────────────────────────────────────────────────────────┐
+│ Match-Score: 96%                           ⭐⭐⭐⭐⭐              │
+├────────────────────────────────────────────────────────────────┤
+│ SKILLS                           │ UNTERWEISUNGEN              │
+│ • Schweißen MIG/MAG ········ L5  │ ✓ Arbeitssicherheit  03/25  │
+│ • Karosseriebau ············ L5  │ ✓ Brandschutz        06/25  │
+│ • Roboterbedienung ········· L4  │ ✓ Erste Hilfe        09/25  │
+│ • Lackiervorbereitung ······ L3  │ ✓ Kranführung        05/25  │
+├────────────────────────────────────────────────────────────────┤
+│ 📅 Verfügbar: Ab 10.12.2024     │ 🚗 Entfernung: 48 km        │
+│ 📊 Überhang seit: 01.12.2024    │ 💼 18 Jahre Erfahrung       │
+└────────────────────────────────────────────────────────────────┘
 
-**Markus Vogel** (MA-31456)
-• Skills: Schweißen WIG (Stufe 3), MAG (Stufe 4)
-• Aktuell: Normale Auslastung
-• Flexibilität: Kurzfristige Einsätze möglich (1-2 Wochen)
-• Einschränkung: Führerscheinentzug bis 03/2025 → kein Pendelverkehr
+**#3  ROBERT WAGNER** (MA-27890) — Sachsen
+┌────────────────────────────────────────────────────────────────┐
+│ Match-Score: 94%                           ⭐⭐⭐⭐⭐              │
+├────────────────────────────────────────────────────────────────┤
+│ SKILLS                           │ UNTERWEISUNGEN              │
+│ • Schweißen WIG ············ L5  │ ✓ Arbeitssicherheit  04/25  │
+│ • Fahrzeugmontage ·········· L5  │ ✓ Brandschutz        04/25  │
+│ • Qualitätsprüfung ········· L4  │ ✓ Erste Hilfe        07/25  │
+│ • Elektrik-Grundlagen ······ L4  │ ✓ ESD-Schutz         08/25  │
+├────────────────────────────────────────────────────────────────┤
+│ 📅 Verfügbar: Sofort (100%)     │ 🚗 Entfernung: 285 km       │
+│ 📊 Überhang seit: 20.11.2024    │ 💼 12 Jahre Erfahrung       │
+│ ℹ️  Bereit für Wochenaufenthalt                                │
+└────────────────────────────────────────────────────────────────┘
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+**#4  ANNA BECKER** (MA-29847) — Wolfsburg  
+┌────────────────────────────────────────────────────────────────┐
+│ Match-Score: 91%                           ⭐⭐⭐⭐               │
+├────────────────────────────────────────────────────────────────┤
+│ SKILLS                           │ UNTERWEISUNGEN              │
+│ • Fahrzeugmontage ·········· L5  │ ✓ Arbeitssicherheit  06/25  │
+│ • Elektrik-Grundlagen ······ L4  │ ✓ Brandschutz        06/25  │
+│ • Schraubtechnik ··········· L4  │ ✓ Erste Hilfe        03/25  │
+│ • Dokumentation ············ L3  │ ✓ Ergonomie          09/25  │
+├────────────────────────────────────────────────────────────────┤
+│ 📅 Verfügbar: Sofort (100%)     │ 🚗 Entfernung: 62 km        │
+│ 📊 Überhang seit: 25.11.2024    │ 💼 8 Jahre Erfahrung        │
+└────────────────────────────────────────────────────────────────┘
 
-📊 **Gesamtübersicht Schweißer Hannover:**
+**#5  JÜRGEN KRAUSE** (MA-28934) — Kassel
+┌────────────────────────────────────────────────────────────────┐
+│ Match-Score: 89%                           ⭐⭐⭐⭐               │
+├────────────────────────────────────────────────────────────────┤
+│ SKILLS                           │ UNTERWEISUNGEN              │
+│ • Schweißen MIG/MAG ········ L5  │ ✓ Arbeitssicherheit  02/25  │
+│ • Schweißen WIG ············ L4  │ ✓ Brandschutz        05/25  │
+│ • Qualitätskontrolle ······· L4  │ ✓ Erste Hilfe        11/25  │
+│ • Arbeitsvorbereitung ······ L3  │ ⚠️ Gefahrstoffe     FÄLLIG  │
+├────────────────────────────────────────────────────────────────┤
+│ 📅 Verfügbar: Ab 21.12.2024     │ 🚗 Entfernung: 164 km       │
+│ 📊 Projekt "Golf 9" bis 20.12.  │ 💼 15 Jahre Erfahrung       │
+│ ⚠️ Gefahrstoff-Unterweisung vor Einsatz erforderlich          │
+└────────────────────────────────────────────────────────────────┘
 
-| Qualifikationsstufe | Anzahl MA | Verfügbar |
-|---------------------|-----------|-----------|
-| Stufe 5 (Experte)   | 4         | 2         |
-| Stufe 4 (Erfahren)  | 6         | 3         |
-| Stufe 3 (Kompetent) | 3         | 1         |
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-💡 **Empfehlung:** 
-Für kurzfristige Verstärkung empfehle ich Thomas Müller und Jürgen Krause (ab 21.12.). Beide haben die höchsten Qualifikationsstufen und alle Unterweisungen sind aktuell.
+📋  **SCHNELLAKTIONEN**
+• [Entsendungsantrag erstellen] für ausgewählte Mitarbeiter
+• [Unterweisungen planen] für Jürgen Krause (Gefahrstoffe)
+• [Teamleiter informieren] an betroffenen Standorten
 
-Soll ich einen Vergleich der Skills mit den Anforderungen in Emden/Wolfsburg erstellen?`,
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❓ **Weitere Fragen:**
+• "Erstelle Entsendungsanträge für #1 bis #4"
+• "Welche Kosten entstehen pro Kandidat?"
+• "Gibt es Alternativen ohne Wochenaufenthalt?"
+• "Prüfe Skill-Gaps der übrigen Kandidaten"`,
     timestamp: new Date(),
   },
 ];
