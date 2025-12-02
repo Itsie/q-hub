@@ -88,6 +88,15 @@ const quickActions = [
 
 const promptExamples = [
   {
+    category: "Dezentral (Standort-übergreifend)",
+    icon: Users,
+    prompts: [
+      "Standort Hannover hat Personalbedarf - prüfe Überhänge an allen Standorten",
+      "Welche Standorte haben aktuell Überkapazitäten im Bereich Montage?",
+      "Zeige standortübergreifende Entsendungsmöglichkeiten",
+    ],
+  },
+  {
     category: "Tätigkeitsanforderungen",
     icon: ClipboardList,
     prompts: [
@@ -103,15 +112,6 @@ const promptExamples = [
       "Zeige Auslastung aller Bereiche am Standort",
       "LOC hat Überhang - wer kann im Fahrzeugumschlag aushelfen?",
       "Optimierungsvorschläge für meinen Standort",
-    ],
-  },
-  {
-    category: "Dezentral (Standort-übergreifend)",
-    icon: Users,
-    prompts: [
-      "Standort Hannover hat Personalbedarf - prüfe Überhänge an allen Standorten",
-      "Welche Standorte haben aktuell Überkapazitäten im Bereich Montage?",
-      "Zeige standortübergreifende Entsendungsmöglichkeiten",
     ],
   },
   {
