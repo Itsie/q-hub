@@ -45,12 +45,12 @@ interface ChatMessage {
 
 const quickActions = [
   {
-    id: "standort-support",
-    title: "Standort-Unterstützung",
-    description: "Personalüberhänge an anderen Standorten prüfen",
-    icon: Users,
+    id: "taetigkeit-anforderungen",
+    title: "Tätigkeitsanforderungen",
+    description: "Was braucht ein MA für diese Tätigkeit?",
+    icon: ClipboardList,
     prompt: "",
-    color: "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400",
+    color: "bg-purple-500/10 border-purple-500/30 text-purple-600 dark:text-purple-400",
   },
   {
     id: "local-transfer",
@@ -69,23 +69,23 @@ const quickActions = [
     color: "bg-cyan-500/10 border-cyan-500/30 text-cyan-600 dark:text-cyan-400",
   },
   {
-    id: "compliance",
-    title: "Compliance prüfen",
-    description: "Ablaufende Unterweisungen und Zertifikate",
-    icon: AlertTriangle,
+    id: "standort-support",
+    title: "Standort-Unterstützung",
+    description: "Personalüberhänge an anderen Standorten prüfen",
+    icon: Users,
     prompt: "",
-    color: "bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400",
+    color: "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400",
   },
 ];
 
 const promptExamples = [
   {
-    category: "Dezentral (Standort-übergreifend)",
-    icon: Users,
+    category: "Tätigkeitsanforderungen",
+    icon: ClipboardList,
     prompts: [
-      "Standort Hannover hat Personalbedarf - prüfe Überhänge an allen Standorten",
-      "Welche Standorte haben aktuell Überkapazitäten im Bereich Montage?",
-      "Zeige standortübergreifende Entsendungsmöglichkeiten",
+      "Was benötigt ein Mitarbeiter für Staplerfahrer?",
+      "Zeige Anforderungen für Schweißer WIG/MAG",
+      "Welche Qualifikationen braucht ein Kranführer?",
     ],
   },
   {
@@ -98,21 +98,21 @@ const promptExamples = [
     ],
   },
   {
+    category: "Dezentral (Standort-übergreifend)",
+    icon: Users,
+    prompts: [
+      "Standort Hannover hat Personalbedarf - prüfe Überhänge an allen Standorten",
+      "Welche Standorte haben aktuell Überkapazitäten im Bereich Montage?",
+      "Zeige standortübergreifende Entsendungsmöglichkeiten",
+    ],
+  },
+  {
     category: "Compliance & Unterweisungen",
-    icon: ClipboardList,
+    icon: AlertTriangle,
     prompts: [
       "Welche Unterweisungen laufen in den nächsten 30 Tagen ab?",
       "Wer hat noch ausstehende Pflichtunterweisungen?",
       "Compliance-Report für meinen Bereich",
-    ],
-  },
-  {
-    category: "Projektbesetzung",
-    icon: Briefcase,
-    prompts: [
-      "Ich brauche 3 Mitarbeiter für Schweißarbeiten",
-      "Stelle ein Team für Lagerumbau zusammen",
-      "Wer kann kurzfristig bei QS aushelfen?",
     ],
   },
 ];
@@ -796,7 +796,191 @@ function StructuredResponse5() {
   );
 }
 
+// Strukturierte Antwort 6: Tätigkeitsanforderungen (was braucht ein MA für diese Tätigkeit?)
+function StructuredResponse6() {
+  const taetigkeiten = [
+    {
+      name: "Staplerfahrer",
+      bereich: "Logistik / LOC",
+      skills: [
+        { name: "Staplerführung", level: 4, pflicht: true },
+        { name: "Ladungssicherung", level: 3, pflicht: true },
+        { name: "Kommissionierung", level: 2, pflicht: false },
+        { name: "Warenannahme", level: 2, pflicht: false },
+      ],
+      unterweisungen: [
+        { name: "Staplerfahrer-Unterweisung", intervall: "jährlich", pflicht: true },
+        { name: "Arbeitssicherheit", intervall: "jährlich", pflicht: true },
+        { name: "Ladungssicherung", intervall: "2 Jahre", pflicht: true },
+        { name: "Erste Hilfe", intervall: "2 Jahre", pflicht: false },
+        { name: "Brandschutz", intervall: "jährlich", pflicht: true },
+      ],
+      zusatz: [
+        { name: "Führerschein Klasse L oder T", typ: "Dokument" },
+        { name: "G25 Untersuchung (Fahr-/Steuertätigkeit)", typ: "Gesundheit" },
+      ],
+    },
+  ];
+
+  const t = taetigkeiten[0];
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">Anforderungen für Tätigkeitsprofil abgerufen...</p>
+      
+      {/* Header */}
+      <div className="rounded-lg border overflow-hidden">
+        <div className="bg-purple-500/10 px-3 py-3 border-b">
+          <div className="flex items-center justify-between">
+            <div>
+              <h4 className="font-semibold text-lg">{t.name}</h4>
+              <p className="text-xs text-muted-foreground">{t.bereich}</p>
+            </div>
+            <Badge className="bg-purple-600">Tätigkeitsprofil</Badge>
+          </div>
+        </div>
+      </div>
+
+      {/* Skills */}
+      <div className="rounded-lg border overflow-hidden">
+        <div className="bg-blue-500/10 px-3 py-2 border-b">
+          <h4 className="font-semibold text-sm flex items-center gap-2">
+            <Star className="h-4 w-4 text-blue-600" />
+            Erforderliche Skills
+          </h4>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/50">
+              <tr>
+                <th className="text-left px-3 py-2 font-medium">Skill</th>
+                <th className="text-center px-3 py-2 font-medium">Mind. Level</th>
+                <th className="text-center px-3 py-2 font-medium">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {t.skills.map((s) => (
+                <tr key={s.name}>
+                  <td className="px-3 py-2">{s.name}</td>
+                  <td className="text-center px-3 py-2">
+                    <Badge variant="outline" className="text-xs">Level {s.level}</Badge>
+                  </td>
+                  <td className="text-center px-3 py-2">
+                    {s.pflicht ? (
+                      <Badge variant="destructive" className="text-xs">Pflicht</Badge>
+                    ) : (
+                      <Badge variant="secondary" className="text-xs">Optional</Badge>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Unterweisungen */}
+      <div className="rounded-lg border overflow-hidden">
+        <div className="bg-green-500/10 px-3 py-2 border-b">
+          <h4 className="font-semibold text-sm flex items-center gap-2">
+            <GraduationCap className="h-4 w-4 text-green-600" />
+            Erforderliche Unterweisungen
+          </h4>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/50">
+              <tr>
+                <th className="text-left px-3 py-2 font-medium">Unterweisung</th>
+                <th className="text-center px-3 py-2 font-medium">Intervall</th>
+                <th className="text-center px-3 py-2 font-medium">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {t.unterweisungen.map((u) => (
+                <tr key={u.name}>
+                  <td className="px-3 py-2">{u.name}</td>
+                  <td className="text-center px-3 py-2">
+                    <span className="text-muted-foreground text-xs">{u.intervall}</span>
+                  </td>
+                  <td className="text-center px-3 py-2">
+                    {u.pflicht ? (
+                      <Badge variant="destructive" className="text-xs">Pflicht</Badge>
+                    ) : (
+                      <Badge variant="secondary" className="text-xs">Empfohlen</Badge>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Zusätzliche Anforderungen */}
+      <div className="rounded-lg border overflow-hidden">
+        <div className="bg-amber-500/10 px-3 py-2 border-b">
+          <h4 className="font-semibold text-sm flex items-center gap-2">
+            <FileText className="h-4 w-4 text-amber-600" />
+            Zusätzliche Anforderungen
+          </h4>
+        </div>
+        <div className="p-3 space-y-2">
+          {t.zusatz.map((z) => (
+            <div key={z.name} className="flex items-center justify-between text-sm">
+              <span>{z.name}</span>
+              <Badge variant="outline" className="text-xs">{z.typ}</Badge>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Zusammenfassung */}
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-lg border p-3 bg-blue-50 dark:bg-blue-950/30 text-center">
+          <div className="text-xl font-bold text-blue-600">{t.skills.filter(s => s.pflicht).length}</div>
+          <div className="text-xs text-muted-foreground">Pflicht-Skills</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-green-50 dark:bg-green-950/30 text-center">
+          <div className="text-xl font-bold text-green-600">{t.unterweisungen.filter(u => u.pflicht).length}</div>
+          <div className="text-xs text-muted-foreground">Pflicht-UW</div>
+        </div>
+        <div className="rounded-lg border p-3 bg-amber-50 dark:bg-amber-950/30 text-center">
+          <div className="text-xl font-bold text-amber-600">{t.zusatz.length}</div>
+          <div className="text-xs text-muted-foreground">Dokumente</div>
+        </div>
+      </div>
+
+      {/* Schnellaktionen */}
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" className="text-xs h-7">
+          <Users className="h-3 w-3 mr-1" />Wer erfüllt diese Anforderungen?
+        </Button>
+        <Button size="sm" variant="outline" className="text-xs h-7">
+          <Target className="h-3 w-3 mr-1" />Lückenanalyse starten
+        </Button>
+        <Button size="sm" variant="outline" className="text-xs h-7">
+          <FileText className="h-3 w-3 mr-1" />Profil exportieren
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 // Demo-Konversationen für verschiedene Szenarien
+const demoTaetigkeitsanforderungen: ChatMessage[] = [
+  {
+    role: "user",
+    content: "Was benötigt ein Mitarbeiter für die Tätigkeit als Staplerfahrer? Welche Skills und Unterweisungen sind erforderlich?",
+    timestamp: new Date(Date.now() - 60000),
+  },
+  {
+    role: "assistant",
+    content: "STRUCTURED_RESPONSE_6",
+    timestamp: new Date(),
+  },
+];
+
 const demoLocalTransfer: ChatMessage[] = [
   {
     role: "user",
@@ -904,21 +1088,25 @@ export default function AIAssistant() {
 
   const handlePromptClick = (prompt: string) => {
     setActiveTab("chat");
+    const p = prompt.toLowerCase();
     
     // Demo-Konversationen für passende Prompts laden
-    if (prompt.toLowerCase().includes("standort hannover") || prompt.toLowerCase().includes("prüfe überhänge") || prompt.toLowerCase().includes("standort-übergreifend")) {
+    if (p.includes("benötigt") || p.includes("anforderung") || p.includes("qualifikation") && (p.includes("braucht") || p.includes("für"))) {
+      setMessages(demoTaetigkeitsanforderungen);
+      setChatInput("");
+    } else if (p.includes("standort hannover") || p.includes("prüfe überhänge") || p.includes("standort-übergreifend") || p.includes("entsendung")) {
       setMessages(demoConversation);
       setChatInput("");
-    } else if (prompt.toLowerCase().includes("loc") || prompt.toLowerCase().includes("fahrzeugumschlag") || prompt.toLowerCase().includes("staplerfahrer")) {
+    } else if (p.includes("loc") || p.includes("fahrzeugumschlag")) {
       setMessages(demoLocalTransfer);
       setChatInput("");
-    } else if (prompt.toLowerCase().includes("auslastung") || prompt.toLowerCase().includes("deckungsstatus")) {
+    } else if (p.includes("auslastung") || p.includes("deckungsstatus") || p.includes("bereiche am standort")) {
       setMessages(demoAuslastung);
       setChatInput("");
-    } else if (prompt.toLowerCase().includes("compliance") || prompt.toLowerCase().includes("unterweisung") && prompt.toLowerCase().includes("ablauf")) {
+    } else if (p.includes("compliance") || (p.includes("unterweisung") && p.includes("ablauf")) || p.includes("ausstehend")) {
       setMessages(demoCompliance);
       setChatInput("");
-    } else if (prompt.toLowerCase().includes("optimierung") || prompt.toLowerCase().includes("verbesser")) {
+    } else if (p.includes("optimierung") || p.includes("verbesser")) {
       setMessages(demoAuslastung);
       setChatInput("");
     } else {
@@ -997,7 +1185,9 @@ export default function AIAssistant() {
                                 key={action.id}
                                 className={`p-3 rounded-lg border text-left hover-elevate transition-colors ${action.color}`}
                                 onClick={() => {
-                                  if (action.id === "standort-support") {
+                                  if (action.id === "taetigkeit-anforderungen") {
+                                    setMessages(demoTaetigkeitsanforderungen);
+                                  } else if (action.id === "standort-support") {
                                     setMessages(demoConversation);
                                   } else if (action.id === "local-transfer") {
                                     setMessages(demoLocalTransfer);
@@ -1044,6 +1234,8 @@ export default function AIAssistant() {
                               <StructuredResponse4 />
                             ) : msg.content === "STRUCTURED_RESPONSE_5" ? (
                               <StructuredResponse5 />
+                            ) : msg.content === "STRUCTURED_RESPONSE_6" ? (
+                              <StructuredResponse6 />
                             ) : (
                               <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
                             )}
