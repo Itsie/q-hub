@@ -107,11 +107,131 @@ const promptExamples = [
   },
 ];
 
+// Demo-Konversation: Geschäftsführer fragt nach Personalverstärkung
+const demoConversation: ChatMessage[] = [
+  {
+    role: "user",
+    content: "Wir brauchen dringend Verstärkung an den Standorten Emden und Wolfsburg. Kannst du mir zeigen, welches Personal aus Hannover dorthin entsendet werden könnte? Prüfe bitte die Überhänge aus M.o.v.e. und gleiche die Qualifikationen ab.",
+    timestamp: new Date(Date.now() - 120000),
+  },
+  {
+    role: "assistant",
+    content: `Ich habe die M.o.v.e.-Daten mit den Q-Hub-Qualifikationen abgeglichen. Hier ist die Übersicht der verfügbaren Mitarbeiter aus Hannover:
+
+📊 **M.o.v.e. Personalüberhang Standort Hannover:**
+Aktuell 8 Mitarbeiter mit Kapazitätsüberhang identifiziert.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🏭 **Für Standort EMDEN geeignet (Karosseriebau):**
+
+✅ **Thomas Müller** (MA-30892)
+   • Überhang: 100% ab sofort verfügbar
+   • Skills: Schweißen WIG/MAG (Stufe 5), Roboterprogrammierung (Stufe 4)
+   • Unterweisungen: Alle gültig bis 12/2025
+   • Empfehlung: ⭐ Sehr gut geeignet für Karosseriefertigung
+
+✅ **Sandra Weber** (MA-30156) 
+   • Überhang: 100% ab 15.12.2024
+   • Skills: Qualitätskontrolle (Stufe 5), Schweißnahtkontrolle (Stufe 4)
+   • Unterweisungen: Alle gültig
+   • Empfehlung: ⭐ Ideal für QS-Verstärkung
+
+⚠️ **Michael Schmidt** (MA-31024)
+   • Überhang: 50% (Teilzeit möglich)
+   • Skills: Gabelstapler (Stufe 4), Ladungssicherung (Stufe 3)
+   • Hinweis: Brandschutz-Unterweisung läuft in 14 Tagen ab
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🏭 **Für Standort WOLFSBURG geeignet (Montage):**
+
+✅ **Anna Becker** (MA-29847)
+   • Überhang: 100% ab sofort
+   • Skills: Fahrzeugmontage (Stufe 5), Elektrik-Grundlagen (Stufe 4)
+   • Unterweisungen: Alle gültig bis 06/2025
+   • Empfehlung: ⭐ Perfekt für Endmontage
+
+✅ **Peter Hoffmann** (MA-30445)
+   • Überhang: 100% ab 10.12.2024
+   • Skills: Karosseriemontage (Stufe 4), Schraubtechnik (Stufe 5)
+   • Unterweisungen: Alle gültig
+   • Empfehlung: ⭐ Erfahrener Monteur
+
+✅ **Laura Fischer** (MA-31188)
+   • Überhang: 75% flexibel einsetzbar
+   • Skills: Qualitätsprüfung (Stufe 4), Dokumentation (Stufe 5)
+   • Unterweisungen: Alle gültig
+   • Empfehlung: Gut für Qualitätssicherung
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📋 **Zusammenfassung:**
+• Emden: 3 Mitarbeiter verfügbar (2 sofort, 1 mit Einschränkung)
+• Wolfsburg: 3 Mitarbeiter verfügbar (alle qualifiziert)
+• 2 weitere MA aus Hannover haben Skill-Gaps für diese Standorte
+
+**Nächste Schritte:**
+1. Entsendungsanträge über M.o.v.e. anstoßen
+2. Michael Schmidt: Brandschutz-Unterweisung vor Einsatz auffrischen
+3. Kapazitätsplanung mit Teamleitern abstimmen
+
+Soll ich die Entsendungsanträge vorbereiten oder weitere Details zu einzelnen Mitarbeitern zeigen?`,
+    timestamp: new Date(Date.now() - 60000),
+  },
+  {
+    role: "user",
+    content: "Gibt es noch andere Mitarbeiter in Hannover mit Schweißer-Qualifikation, die wir flexibel einsetzen könnten?",
+    timestamp: new Date(Date.now() - 30000),
+  },
+  {
+    role: "assistant",
+    content: `Ich habe alle Mitarbeiter am Standort Hannover mit Schweißer-Qualifikationen geprüft:
+
+🔧 **Weitere Schweißer in Hannover (ohne aktuellen Überhang):**
+
+**Jürgen Krause** (MA-28934)
+• Skills: Schweißen MIG/MAG (Stufe 5), WIG (Stufe 4)
+• Aktuell: Projekt "Golf 9 Vorserie" bis 20.12.2024
+• Danach: Flexibel einsetzbar
+• Bewertung: ⭐⭐⭐ Top-Schweißer, 15 Jahre Erfahrung
+
+**Sabine Neumann** (MA-30567)
+• Skills: Roboterschweißen (Stufe 5), Programmierung (Stufe 4)
+• Aktuell: Einarbeitung neuer Roboter-Linie
+• Flexibilität: Auf Anfrage nach Rücksprache mit TL
+• Hinweis: Spezialistin für automatisierte Schweißanlagen
+
+**Markus Vogel** (MA-31456)
+• Skills: Schweißen WIG (Stufe 3), MAG (Stufe 4)
+• Aktuell: Normale Auslastung
+• Flexibilität: Kurzfristige Einsätze möglich (1-2 Wochen)
+• Einschränkung: Führerscheinentzug bis 03/2025 → kein Pendelverkehr
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📊 **Gesamtübersicht Schweißer Hannover:**
+
+| Qualifikationsstufe | Anzahl MA | Verfügbar |
+|---------------------|-----------|-----------|
+| Stufe 5 (Experte)   | 4         | 2         |
+| Stufe 4 (Erfahren)  | 6         | 3         |
+| Stufe 3 (Kompetent) | 3         | 1         |
+
+💡 **Empfehlung:** 
+Für kurzfristige Verstärkung empfehle ich Thomas Müller und Jürgen Krause (ab 21.12.). Beide haben die höchsten Qualifikationsstufen und alle Unterweisungen sind aktuell.
+
+Soll ich einen Vergleich der Skills mit den Anforderungen in Emden/Wolfsburg erstellen?`,
+    timestamp: new Date(),
+  },
+];
+
 export default function AIAssistant() {
   const [activeTab, setActiveTab] = useState("chat");
   const [chatInput, setChatInput] = useState("");
   const [requirementsInput, setRequirementsInput] = useState("");
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  // Demo-Konversation als Beispiel vorladen
+  const [messages, setMessages] = useState<ChatMessage[]>(demoConversation);
   const [analysisResult, setAnalysisResult] = useState<string | null>(null);
   const [includeEmployeeContext, setIncludeEmployeeContext] = useState(true);
 
