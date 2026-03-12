@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "_OJWeT4LcIZ7I2kK4Iddy"
+uri = "file://docs/QHUB-SLIDES-BRIEFING.md"
+type = "text"
+title = "Q-Hub Slides Briefing"
