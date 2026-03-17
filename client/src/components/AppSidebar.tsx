@@ -27,7 +27,8 @@ import {
   Calendar,
   Building2,
 } from "lucide-react";
-import logoSrc from "@assets/Group_1_(1)_1773737183175.png";
+import logoLight from "@assets/Group_1_(1)_1773737183175.png";
+import logoDark from "@assets/Group_2_1773737301068.png";
 
 const overviewNavItems = [
   {
@@ -129,15 +130,24 @@ export function AppSidebar() {
 
   return (
     <Sidebar>
-      <SidebarHeader className="py-4 px-3">
+      <SidebarHeader className="py-5 px-4">
         <Link href="/" className="flex justify-center w-full">
-          <div className="w-full rounded-lg bg-[#0a0f1a] px-3 py-3 flex flex-col items-center gap-1.5">
+          <div className="flex flex-col items-center gap-1.5">
+            {/* Light mode: dark-text logo, multiply removes black bg on white */}
             <img
-              src={logoSrc}
+              src={logoLight}
               alt="Q-Hub Logo"
-              className="w-28 h-auto object-contain"
+              className="w-32 h-auto object-contain block dark:hidden"
+              style={{ mixBlendMode: "multiply" }}
             />
-            <p className="text-[10px] text-[#7A9BBF] tracking-widest uppercase">
+            {/* Dark mode: white-text logo, screen removes black bg on dark */}
+            <img
+              src={logoDark}
+              alt="Q-Hub Logo"
+              className="w-32 h-auto object-contain hidden dark:block"
+              style={{ mixBlendMode: "screen" }}
+            />
+            <p className="text-[10px] text-muted-foreground tracking-widest uppercase">
               Qualifikationsmanagement
             </p>
           </div>
