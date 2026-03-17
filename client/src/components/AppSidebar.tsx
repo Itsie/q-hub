@@ -130,28 +130,26 @@ export function AppSidebar() {
 
   return (
     <Sidebar>
-      <SidebarHeader className="h-14 shrink-0 px-4 py-0 flex flex-col justify-center">
-        <Link href="/" className="flex w-full">
-          <div className="flex flex-col items-start gap-0.5">
-            <img
-              src={logoLight}
-              alt="Q-Hub Logo"
-              className="h-[34px] w-auto object-contain block dark:hidden"
-              style={{ mixBlendMode: "multiply" }}
-            />
-            <img
-              src={logoDark}
-              alt="Q-Hub Logo"
-              className="h-[34px] w-auto object-contain hidden dark:block"
-              style={{ mixBlendMode: "screen" }}
-            />
-            <p className="text-[9px] text-muted-foreground tracking-widest uppercase leading-none">
-              Qualifikationsmanagement
-            </p>
-          </div>
+      <SidebarHeader className="px-4 pt-5 pb-4">
+        <Link href="/" className="flex flex-col items-center gap-1 w-full">
+          <img
+            src={logoLight}
+            alt="Q-Hub Logo"
+            className="w-[148px] h-auto object-contain block dark:hidden"
+            style={{ mixBlendMode: "multiply" }}
+          />
+          <img
+            src={logoDark}
+            alt="Q-Hub Logo"
+            className="w-[148px] h-auto object-contain hidden dark:block"
+            style={{ mixBlendMode: "screen" }}
+          />
+          <p className="text-[9px] text-muted-foreground/70 tracking-[0.2em] uppercase">
+            Qualifikationsmanagement
+          </p>
         </Link>
       </SidebarHeader>
-      <hr className="mx-4 border-border" />
+      <hr className="border-border/60" />
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Übersicht</SidebarGroupLabel>
