@@ -72,25 +72,30 @@ function App() {
         <DisplaySettingsProvider>
           <TooltipProvider>
             <SidebarProvider style={style as React.CSSProperties}>
-              <div className="flex h-screen w-full">
-                <AppSidebar />
-                <SidebarInset className="flex flex-col flex-1 overflow-hidden">
-                  <header className="flex h-12 shrink-0 items-center justify-between gap-4 border-b border-sidebar-border bg-sidebar px-3">
-                    <div className="flex items-center gap-2 shrink-0">
-                      <SidebarTrigger data-testid="button-sidebar-toggle" />
-                      <img
-                        src={logoLight}
-                        alt="Q-Hub"
-                        className="h-[26px] w-auto object-contain block dark:hidden"
-                        style={{ mixBlendMode: "multiply" }}
-                      />
-                      <img
-                        src={logoDark}
-                        alt="Q-Hub"
-                        className="h-[26px] w-auto object-contain hidden dark:block"
-                        style={{ mixBlendMode: "screen" }}
-                      />
-                    </div>
+              <div className="flex h-screen w-full flex-col">
+                {/* Full-width header — spans above sidebar AND content */}
+                <header className="flex h-12 shrink-0 items-center border-b border-sidebar-border bg-sidebar z-40">
+                  {/* Left portion — mirrors sidebar width, holds logo */}
+                  <div
+                    className="flex items-center gap-2 px-3 shrink-0"
+                    style={{ width: "var(--sidebar-width)" }}
+                  >
+                    <SidebarTrigger data-testid="button-sidebar-toggle" />
+                    <img
+                      src={logoLight}
+                      alt="Q-Hub"
+                      className="h-[22px] w-auto object-contain block dark:hidden"
+                      style={{ mixBlendMode: "multiply" }}
+                    />
+                    <img
+                      src={logoDark}
+                      alt="Q-Hub"
+                      className="h-[22px] w-auto object-contain hidden dark:block"
+                      style={{ mixBlendMode: "screen" }}
+                    />
+                  </div>
+                  {/* Right portion — search + icons */}
+                  <div className="flex flex-1 items-center justify-between px-3">
                     <div className="flex-1 flex justify-center max-w-xl">
                       <GlobalSearch />
                     </div>
@@ -99,13 +104,19 @@ function App() {
                       <DisplaySettings />
                       <ThemeToggle />
                     </div>
-                  </header>
-                  <ScrollArea className="flex-1">
-                    <main className="p-6">
-                      <Router />
-                    </main>
-                  </ScrollArea>
-                </SidebarInset>
+                  </div>
+                </header>
+                {/* Sidebar + Content row below header */}
+                <div className="flex flex-1 overflow-hidden">
+                  <AppSidebar />
+                  <SidebarInset className="flex flex-col flex-1 overflow-hidden">
+                    <ScrollArea className="flex-1">
+                      <main className="p-6">
+                        <Router />
+                      </main>
+                    </ScrollArea>
+                  </SidebarInset>
+                </div>
               </div>
             </SidebarProvider>
             <Toaster />
