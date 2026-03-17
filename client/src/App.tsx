@@ -1,4 +1,5 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
+import { useMemo } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -33,6 +34,76 @@ import TrainingCalendar from "@/pages/TrainingCalendar";
 import Settings from "@/pages/Settings";
 import Help from "@/pages/Help";
 import NotFound from "@/pages/not-found";
+
+const PAGE_TITLES: Record<string, string> = {
+  "/": "Dashboard",
+  "/team": "Team-Übersicht",
+  "/employees": "Mitarbeiter",
+  "/cost-centers": "Kostenstellen",
+  "/job-profiles": "Tätigkeitsprofile",
+  "/skills": "Qualifikationen",
+  "/trainings": "Unterweisungen",
+  "/bulk-assign": "Schnellzuweisung",
+  "/ai-assistant": "KI-Assistent",
+  "/approvals": "Genehmigungen",
+  "/matrix/skills": "Qualifikations-Matrix",
+  "/matrix/trainings": "Unterweisungs-Matrix",
+  "/training-calendar": "Schulungskalender",
+  "/settings": "Einstellungen",
+  "/help": "Hilfe",
+};
+
+function AppHeader() {
+  const [location] = useLocation();
+
+  const pageTitle = useMemo(() => {
+    const match = Object.keys(PAGE_TITLES)
+      .filter((route) =>
+        route === "/" ? location === "/" : location.startsWith(route)
+      )
+      .sort((a, b) => b.length - a.length)[0];
+    return match ? PAGE_TITLES[match] : "Q-Hub";
+  }, [location]);
+
+  return (
+    <header className="flex h-12 shrink-0 items-center border-b border-sidebar-border bg-sidebar z-40">
+      <div
+        className="flex items-center gap-2 px-3 shrink-0 border-r border-sidebar-border h-full"
+        style={{ width: "var(--sidebar-width)" }}
+      >
+        <SidebarTrigger data-testid="button-sidebar-toggle" />
+        <img
+          src={logoLight}
+          alt="Q-Hub"
+          className="h-[26px] w-auto object-contain block dark:hidden"
+          style={{ mixBlendMode: "multiply" }}
+        />
+        <img
+          src={logoDark}
+          alt="Q-Hub"
+          className="h-[26px] w-auto object-contain hidden dark:block"
+          style={{ mixBlendMode: "screen" }}
+        />
+        <span
+          className="text-[10px] font-semibold tracking-widest uppercase text-muted-foreground/60 leading-none truncate"
+          data-testid="text-page-title"
+        >
+          {pageTitle}
+        </span>
+      </div>
+      <div className="flex flex-1 items-center justify-between px-3">
+        <div className="flex-1 flex justify-center max-w-xl">
+          <GlobalSearch />
+        </div>
+        <div className="flex items-center gap-1">
+          <NotificationBell />
+          <DisplaySettings />
+          <ThemeToggle />
+        </div>
+      </div>
+    </header>
+  );
+}
 
 function Router() {
   return (
@@ -73,36 +144,7 @@ function App() {
           <TooltipProvider>
             <SidebarProvider style={style as React.CSSProperties}>
               <div className="flex h-screen w-full flex-col">
-                <header className="flex h-12 shrink-0 items-center border-b border-sidebar-border bg-sidebar z-40">
-                  <div
-                    className="flex items-center gap-2 px-3 shrink-0"
-                    style={{ width: "var(--sidebar-width)" }}
-                  >
-                    <SidebarTrigger data-testid="button-sidebar-toggle" />
-                    <img
-                      src={logoLight}
-                      alt="Q-Hub"
-                      className="h-[22px] w-auto object-contain block dark:hidden"
-                      style={{ mixBlendMode: "multiply" }}
-                    />
-                    <img
-                      src={logoDark}
-                      alt="Q-Hub"
-                      className="h-[22px] w-auto object-contain hidden dark:block"
-                      style={{ mixBlendMode: "screen" }}
-                    />
-                  </div>
-                  <div className="flex flex-1 items-center justify-between px-3">
-                    <div className="flex-1 flex justify-center max-w-xl">
-                      <GlobalSearch />
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <NotificationBell />
-                      <DisplaySettings />
-                      <ThemeToggle />
-                    </div>
-                  </div>
-                </header>
+                <AppHeader />
                 <div className="flex flex-1 overflow-hidden">
                   <AppSidebar />
                   <SidebarInset className="flex flex-col flex-1 overflow-hidden">
