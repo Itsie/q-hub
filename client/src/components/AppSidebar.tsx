@@ -29,6 +29,7 @@ import {
   Calendar,
   Building2,
   Search,
+  Scale,
 } from "lucide-react";
 
 const overviewNavItems = [
@@ -118,6 +119,11 @@ const settingsNavItems = [
     title: "Hilfe",
     url: "/help",
     icon: HelpCircle,
+  },
+  {
+    title: "vs. SAP SF",
+    url: "/compare",
+    icon: Scale,
   },
 ];
 

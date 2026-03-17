@@ -33,6 +33,7 @@ import CostCenters from "@/pages/CostCenters";
 import TrainingCalendar from "@/pages/TrainingCalendar";
 import Settings from "@/pages/Settings";
 import Help from "@/pages/Help";
+import Comparison from "@/pages/Comparison";
 import NotFound from "@/pages/not-found";
 
 const PAGE_TITLES: Record<string, string> = {
@@ -51,6 +52,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/training-calendar": "Schulungskalender",
   "/settings": "Einstellungen",
   "/help": "Hilfe",
+  "/compare": "Q-Hub vs. SAP SuccessFactors",
 };
 
 function AppHeader() {
@@ -121,6 +123,7 @@ function Router() {
       <Route path="/cost-centers" component={CostCenters} />
       <Route path="/settings" component={Settings} />
       <Route path="/help" component={Help} />
+      <Route path="/compare" component={Comparison} />
       <Route path="/search">{() => <Redirect to="/ai-assistant" />}</Route>
       <Route path="/marketplace">{() => <Redirect to="/ai-assistant" />}</Route>
       <Route component={NotFound} />
