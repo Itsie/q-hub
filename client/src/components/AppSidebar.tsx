@@ -130,24 +130,22 @@ export function AppSidebar() {
 
   return (
     <Sidebar>
-      <SidebarHeader className="py-5 px-4">
-        <Link href="/" className="flex justify-center w-full">
-          <div className="flex flex-col items-center gap-1.5">
-            {/* Light mode: dark-text logo, multiply removes black bg on white */}
+      <SidebarHeader className="pt-3 pb-0 px-4">
+        <Link href="/" className="flex w-full">
+          <div className="flex flex-col items-start gap-0.5">
             <img
               src={logoLight}
               alt="Q-Hub Logo"
-              className="w-32 h-auto object-contain block dark:hidden"
+              className="h-7 w-auto object-contain block dark:hidden"
               style={{ mixBlendMode: "multiply" }}
             />
-            {/* Dark mode: white-text logo, screen removes black bg on dark */}
             <img
               src={logoDark}
               alt="Q-Hub Logo"
-              className="w-32 h-auto object-contain hidden dark:block"
+              className="h-7 w-auto object-contain hidden dark:block"
               style={{ mixBlendMode: "screen" }}
             />
-            <p className="text-[10px] text-muted-foreground tracking-widest uppercase">
+            <p className="text-[10px] text-muted-foreground tracking-widest uppercase leading-none">
               Qualifikationsmanagement
             </p>
           </div>
