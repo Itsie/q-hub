@@ -73,9 +73,7 @@ function App() {
           <TooltipProvider>
             <SidebarProvider style={style as React.CSSProperties}>
               <div className="flex h-screen w-full flex-col">
-                {/* Full-width header — spans above sidebar AND content */}
                 <header className="flex h-12 shrink-0 items-center border-b border-sidebar-border bg-sidebar z-40">
-                  {/* Left portion — mirrors sidebar width, holds logo */}
                   <div
                     className="flex items-center gap-2 px-3 shrink-0"
                     style={{ width: "var(--sidebar-width)" }}
@@ -94,7 +92,6 @@ function App() {
                       style={{ mixBlendMode: "screen" }}
                     />
                   </div>
-                  {/* Right portion — search + icons */}
                   <div className="flex flex-1 items-center justify-between px-3">
                     <div className="flex-1 flex justify-center max-w-xl">
                       <GlobalSearch />
@@ -106,7 +103,6 @@ function App() {
                     </div>
                   </div>
                 </header>
-                {/* Sidebar + Content row below header */}
                 <div className="flex flex-1 overflow-hidden">
                   <AppSidebar />
                   <SidebarInset className="flex flex-col flex-1 overflow-hidden">

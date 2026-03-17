@@ -137,8 +137,8 @@ export function AppSidebar() {
   };
 
   return (
-    <Sidebar className="border-sidebar-border">
-      <SidebarHeader className="px-3 pt-2 pb-2">
+    <Sidebar className="border-0 border-r border-sidebar-border">
+      <SidebarHeader className="px-3 pt-0 pb-2">
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/60" />
           <Input
