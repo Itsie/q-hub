@@ -136,16 +136,16 @@ export function AppSidebar() {
             <img
               src={logoLight}
               alt="Q-Hub Logo"
-              className="h-[34px] w-auto object-contain block dark:hidden"
+              className="h-[37px] w-auto object-contain block dark:hidden"
               style={{ mixBlendMode: "multiply" }}
             />
             <img
               src={logoDark}
               alt="Q-Hub Logo"
-              className="h-[34px] w-auto object-contain hidden dark:block"
+              className="h-[37px] w-auto object-contain hidden dark:block"
               style={{ mixBlendMode: "screen" }}
             />
-            <p className="text-xs text-muted-foreground tracking-widest uppercase leading-none">
+            <p className="text-[9px] text-muted-foreground tracking-widest uppercase leading-none">
               Qualifikationsmanagement
             </p>
           </div>
