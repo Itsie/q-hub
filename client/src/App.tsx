@@ -75,15 +75,16 @@ function AppHeader() {
         <img
           src={logoLight}
           alt="Q-Hub"
-          className="h-[26px] w-auto object-contain block dark:hidden"
+          className="h-[28px] w-auto object-contain block dark:hidden shrink-0"
           style={{ mixBlendMode: "multiply" }}
         />
         <img
           src={logoDark}
           alt="Q-Hub"
-          className="h-[26px] w-auto object-contain hidden dark:block"
+          className="h-[28px] w-auto object-contain hidden dark:block shrink-0"
           style={{ mixBlendMode: "screen" }}
         />
+        <div className="w-px h-5 bg-sidebar-border shrink-0" />
         <span
           className="text-[10px] font-semibold tracking-widest uppercase text-muted-foreground/60 leading-none truncate"
           data-testid="text-page-title"
@@ -133,7 +134,7 @@ function Router() {
 
 function App() {
   const style = {
-    "--sidebar-width": "14rem",
+    "--sidebar-width": "16rem",
     "--sidebar-width-icon": "3rem",
   };
 
