@@ -553,9 +553,3 @@
   box-shadow: 0 10px 40px -15px rgba(0, 0, 0, 0.5) !important;
 }
 
-/* ── M.o.v.e.-style layout: push fixed sidebar below the full-width header ── */
-[data-slot="sidebar-container"] {
-  top: 3rem !important;       /* h-12 header height */
-  height: calc(100svh - 3rem) !important;
-  bottom: auto !important;
-}

@@ -1,0 +1,154 @@
+Core Layout Principle
+
+The interface must use three structural layers:
+
+Application Background
+
+Sidebar Navigation
+
+Rounded Workspace Container
+
+The workspace container holds all page content, including the page header.
+
+The sidebar exists outside this workspace container.
+
+This creates the effect that the sidebar visually wraps around the workspace.
+
+Sidebar
+
+The sidebar is the primary navigation.
+
+Properties:
+
+width: 240px
+height: 100vh
+position: fixed left
+
+Background: white
+Subtle border-right or shadow
+
+Sidebar contains:
+
+Logo
+Navigation groups
+Navigation items
+Footer items (settings/help)
+
+The sidebar sits directly on the application background, not inside the workspace container.
+
+Workspace Container (Important)
+
+All page content must live inside one large rounded container.
+
+Properties:
+
+margin-left: sidebar width + spacing
+margin-right: 24px
+margin-top: 24px
+margin-bottom: 24px
+
+border-radius: 20–24px
+background: white
+subtle shadow
+
+This container creates the floating workspace effect used in Ocupite.
+
+The content must never touch the edges of the screen.
+
+Header Concept (Important)
+
+There is no global application header like in traditional dashboards.
+
+Instead:
+
+Each page has a page header inside the workspace container.
+
+This header belongs to the page itself.
+
+The page header contains:
+
+Page title
+Page description
+Page-specific controls
+
+Examples:
+
+Filters
+Search for employees
+Status dropdowns
+Date range picker
+
+These controls are contextual to the page.
+
+Global UI Elements
+
+Only true global elements should exist outside the page header.
+
+Examples:
+
+User avatar
+Notifications
+Global search (optional)
+
+If used, these should sit top-right inside the workspace container, not in a full-width app header.
+
+Content Layout
+
+Inside the workspace container use a 12-column grid.
+
+Spacing:
+
+container padding: 32px
+grid gap: 24px
+
+Layout example:
+
+Row 1
+Metric cards (4)
+
+Row 2
+Left: main analytics panel
+Right: secondary widget
+
+Row 3
+Data tables or lists
+
+Card Design System
+
+All modules must use a consistent card design.
+
+Properties:
+
+background: white
+border-radius: 16px
+padding: 20–24px
+subtle border or shadow
+
+Cards sit inside the workspace container, not directly on the page background.
+
+Visual Hierarchy
+
+Correct hierarchy:
+
+Application background
+→ Sidebar
+→ Workspace container
+→ Page header
+→ Cards / modules
+
+The sidebar must feel external to the workspace.
+
+The workspace must feel like a floating panel used for the current page.
+
+Apply this Layout to All Pages
+
+The same structure must be applied to:
+
+Dashboard
+Employees
+Skills
+Training
+Analytics
+Reports
+
+Each page has its own page header with contextual controls, but all pages use the same workspace container and grid system.

@@ -1,5 +1,4 @@
-import { Switch, Route, useLocation } from "wouter";
-import { useMemo } from "react";
+import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -33,62 +32,6 @@ import Help from "@/pages/Help";
 import Comparison from "@/pages/Comparison";
 import NotFound from "@/pages/not-found";
 
-const PAGE_TITLES: Record<string, string> = {
-  "/": "Dashboard",
-  "/team": "Team-Übersicht",
-  "/employees": "Mitarbeiter",
-  "/cost-centers": "Kostenstellen",
-  "/job-profiles": "Tätigkeitsprofile",
-  "/skills": "Qualifikationen",
-  "/trainings": "Unterweisungen",
-  "/bulk-assign": "Schnellzuweisung",
-  "/ai-assistant": "KI-Assistent",
-  "/approvals": "Genehmigungen",
-  "/matrix/skills": "Qualifikations-Matrix",
-  "/matrix/trainings": "Unterweisungs-Matrix",
-  "/training-calendar": "Schulungskalender",
-  "/settings": "Einstellungen",
-  "/help": "Hilfe",
-  "/compare": "Q-Hub vs. SAP SuccessFactors",
-};
-
-function AppHeader() {
-  const [location] = useLocation();
-
-  const pageTitle = useMemo(() => {
-    const match = Object.keys(PAGE_TITLES)
-      .filter((route) =>
-        route === "/" ? location === "/" : location.startsWith(route)
-      )
-      .sort((a, b) => b.length - a.length)[0];
-    return match ? PAGE_TITLES[match] : "Q-Hub";
-  }, [location]);
-
-  return (
-    <header className="flex h-12 shrink-0 items-center bg-sidebar z-40">
-      <div
-        className="flex items-center gap-2 px-3 shrink-0 h-full"
-        style={{ width: "var(--sidebar-width)" }}
-      >
-        <SidebarTrigger data-testid="button-sidebar-toggle" />
-        <div className="w-px h-5 bg-sidebar-border shrink-0" />
-        <span
-          className="text-[10px] font-semibold tracking-widest uppercase text-muted-foreground/60 leading-none truncate"
-          data-testid="text-page-title"
-        >
-          {pageTitle}
-        </span>
-      </div>
-      <div className="flex flex-1 items-center justify-end gap-2 px-3">
-        <GlobalSearch />
-        <NotificationBell />
-        <DisplaySettings />
-        <ThemeToggle />
-      </div>
-    </header>
-  );
-}
-
 function Router() {
   return (
     <Switch>
@@ -118,8 +61,8 @@ function Router() {
 
 function App() {
   const style = {
-    "--sidebar-width": "16rem",
-    "--sidebar-width-icon": "3rem",
+    "--sidebar-width": "15rem",
+    "--sidebar-width-icon": "3.5rem",
   };
 
   return (
@@ -128,18 +71,26 @@ function App() {
         <DisplaySettingsProvider>
           <TooltipProvider>
             <SidebarProvider style={style as React.CSSProperties}>
-              <div className="flex h-screen w-full flex-col">
-                <AppHeader />
-                <div className="flex flex-1 overflow-hidden">
-                  <AppSidebar />
-                  <SidebarInset className="flex flex-col flex-1 overflow-hidden bg-background">
-                    <ScrollArea className="flex-1 bg-background">
-                      <main className="p-6 bg-background">
+              <div className="flex h-screen w-full overflow-hidden bg-background">
+                <AppSidebar />
+                <SidebarInset className="flex-1 flex flex-col bg-background p-5 h-screen">
+                  <div className="flex-1 rounded-[20px] bg-card shadow-md overflow-hidden flex flex-col">
+                    <div className="flex items-center justify-between px-5 py-3 shrink-0">
+                      <SidebarTrigger data-testid="button-sidebar-toggle" />
+                      <div className="flex items-center gap-1">
+                        <GlobalSearch />
+                        <NotificationBell />
+                        <DisplaySettings />
+                        <ThemeToggle />
+                      </div>
+                    </div>
+                    <ScrollArea className="flex-1">
+                      <main className="px-8 pb-8 pt-2">
                         <Router />
                       </main>
                     </ScrollArea>
-                  </SidebarInset>
-                </div>
+                  </div>
+                </SidebarInset>
               </div>
             </SidebarProvider>
             <Toaster />
