@@ -137,13 +137,13 @@ export function AppSidebar() {
   };
 
   return (
-    <Sidebar>
-      <SidebarHeader className="px-3 pt-3 pb-2">
+    <Sidebar className="border-sidebar-border">
+      <SidebarHeader className="px-3 pt-2 pb-2">
         <div className="relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/60" />
           <Input
             placeholder="Suchen..."
-            className="pl-8 h-8 text-sm bg-muted/50 border-0 focus-visible:ring-1"
+            className="pl-8 h-8 text-sm bg-sidebar-accent/50 border-0 focus-visible:ring-1 focus-visible:ring-sidebar-ring"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={handleSearch}
@@ -153,7 +153,7 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Übersicht</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[10px] font-semibold tracking-widest uppercase text-muted-foreground/50 h-6">Übersicht</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {overviewNavItems.map((item) => (
@@ -171,7 +171,7 @@ export function AppSidebar() {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Planen</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[10px] font-semibold tracking-widest uppercase text-muted-foreground/50 h-6">Planen</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {planNavItems.map((item) => (
@@ -189,7 +189,7 @@ export function AppSidebar() {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Zuweisen</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[10px] font-semibold tracking-widest uppercase text-muted-foreground/50 h-6">Zuweisen</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {assignNavItems.map((item) => (
@@ -207,7 +207,7 @@ export function AppSidebar() {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Überwachen</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[10px] font-semibold tracking-widest uppercase text-muted-foreground/50 h-6">Überwachen</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {monitorNavItems.map((item) => (
