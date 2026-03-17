@@ -151,7 +151,7 @@ export function AppSidebar() {
           </div>
         </Link>
       </SidebarHeader>
-      <hr className="mx-4 border-border/50" />
+      <hr className="mx-4 mt-2 border-border" />
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Übersicht</SidebarGroupLabel>
