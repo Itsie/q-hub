@@ -75,13 +75,13 @@ function AppHeader() {
         <img
           src={logoLight}
           alt="Q-Hub"
-          className="h-[28px] w-auto object-contain block dark:hidden shrink-0"
+          className="h-[32px] w-auto object-contain block dark:hidden shrink-0"
           style={{ mixBlendMode: "multiply" }}
         />
         <img
           src={logoDark}
           alt="Q-Hub"
-          className="h-[28px] w-auto object-contain hidden dark:block shrink-0"
+          className="h-[32px] w-auto object-contain hidden dark:block shrink-0"
           style={{ mixBlendMode: "screen" }}
         />
         <div className="w-px h-5 bg-sidebar-border shrink-0" />
@@ -92,15 +92,11 @@ function AppHeader() {
           {pageTitle}
         </span>
       </div>
-      <div className="flex flex-1 items-center justify-between px-3">
-        <div className="flex-1 flex justify-center max-w-xl">
-          <GlobalSearch />
-        </div>
-        <div className="flex items-center gap-1">
-          <NotificationBell />
-          <DisplaySettings />
-          <ThemeToggle />
-        </div>
+      <div className="flex flex-1 items-center justify-end gap-2 px-3">
+        <GlobalSearch />
+        <NotificationBell />
+        <DisplaySettings />
+        <ThemeToggle />
       </div>
     </header>
   );
