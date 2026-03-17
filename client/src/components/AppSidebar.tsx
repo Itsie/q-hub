@@ -147,7 +147,7 @@ export function AppSidebar() {
           <div className="min-w-0">
             <p className="text-[13px] font-semibold leading-none truncate">Max Vogt</p>
             <p className="text-[11px] text-muted-foreground mt-0.5 leading-none truncate">
-              Manager · VGS
+              Manager, VGS
             </p>
           </div>
         </div>

@@ -65,9 +65,9 @@ function AppHeader() {
   }, [location]);
 
   return (
-    <header className="flex h-12 shrink-0 items-center border-b border-sidebar-border bg-sidebar z-40">
+    <header className="flex h-12 shrink-0 items-center bg-sidebar z-40">
       <div
-        className="flex items-center gap-2 px-3 shrink-0 border-r border-sidebar-border h-full"
+        className="flex items-center gap-2 px-3 shrink-0 h-full"
         style={{ width: "var(--sidebar-width)" }}
       >
         <SidebarTrigger data-testid="button-sidebar-toggle" />
