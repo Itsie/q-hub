@@ -27,7 +27,7 @@ import {
   Calendar,
   Building2,
 } from "lucide-react";
-import { QHubLogo } from "./QHubLogo";
+import logoSrc from "@assets/Group_1_(1)_1773737183175.png";
 
 const overviewNavItems = [
   {
@@ -129,9 +129,18 @@ export function AppSidebar() {
 
   return (
     <Sidebar>
-      <SidebarHeader className="py-8 px-2">
+      <SidebarHeader className="py-4 px-3">
         <Link href="/" className="flex justify-center w-full">
-          <QHubLogo className="w-full h-auto" showText={true} />
+          <div className="w-full rounded-lg bg-[#0a0f1a] px-3 py-3 flex flex-col items-center gap-1.5">
+            <img
+              src={logoSrc}
+              alt="Q-Hub Logo"
+              className="w-28 h-auto object-contain"
+            />
+            <p className="text-[10px] text-[#7A9BBF] tracking-widest uppercase">
+              Qualifikationsmanagement
+            </p>
+          </div>
         </Link>
       </SidebarHeader>
       <SidebarContent>

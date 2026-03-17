@@ -1,4 +1,4 @@
-import logoImage from "@assets/logo_1764450139932.png";
+import logoImage from "@assets/Group_1_(1)_1773737183175.png";
 
 interface QHubLogoProps {
   className?: string;
@@ -8,29 +8,24 @@ interface QHubLogoProps {
 export function QHubLogo({ className = "", showText = true }: QHubLogoProps) {
   if (showText) {
     return (
-      <div className={`flex flex-col items-center gap-3 ${className}`}>
-        <img 
-          src={logoImage} 
-          alt="Q-Hub Logo" 
-          className="w-16 h-16 object-contain"
+      <div className={`flex flex-col items-center gap-2 ${className}`}>
+        <img
+          src={logoImage}
+          alt="Q-Hub Logo"
+          className="w-36 h-auto object-contain rounded-md"
         />
-        <div className="text-center space-y-0.5">
-          <h1 className="text-2xl font-bold text-foreground tracking-tight">
-            Q-Hub
-          </h1>
-          <p className="text-sm text-muted-foreground tracking-wide">
-            Qualifikationsmanagement
-          </p>
-        </div>
+        <p className="text-xs text-muted-foreground tracking-wider uppercase">
+          Qualifikationsmanagement
+        </p>
       </div>
     );
   }
 
   return (
-    <img 
-      src={logoImage} 
-      alt="Q-Hub Logo" 
-      className={className}
+    <img
+      src={logoImage}
+      alt="Q-Hub Logo"
+      className={`object-contain rounded-md ${className}`}
     />
   );
 }
