@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useLocation, Link } from "wouter";
 import {
   Sidebar,
@@ -11,6 +12,7 @@ import {
   SidebarMenuItem,
   SidebarFooter,
 } from "@/components/ui/sidebar";
+import { Input } from "@/components/ui/input";
 import {
   LayoutDashboard,
   Users,
@@ -26,9 +28,8 @@ import {
   CheckSquare,
   Calendar,
   Building2,
+  Search,
 } from "lucide-react";
-import logoLight from "@assets/Group_1_(1)_1773737183175.png";
-import logoDark from "@assets/Group_2_1773737301068.png";
 
 const overviewNavItems = [
   {
@@ -121,35 +122,35 @@ const settingsNavItems = [
 ];
 
 export function AppSidebar() {
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
+  const [search, setSearch] = useState("");
 
   const isActive = (url: string) => {
     if (url === "/") return location === "/";
     return location.startsWith(url);
   };
 
+  const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && search.trim()) {
+      navigate(`/employees?search=${encodeURIComponent(search.trim())}`);
+    }
+  };
+
   return (
     <Sidebar>
-      <SidebarHeader className="px-4 pt-5 pb-4">
-        <Link href="/" className="flex flex-col items-center gap-1 w-full">
-          <img
-            src={logoLight}
-            alt="Q-Hub Logo"
-            className="w-[148px] h-auto object-contain block dark:hidden"
-            style={{ mixBlendMode: "multiply" }}
+      <SidebarHeader className="px-3 pt-3 pb-2">
+        <div className="relative">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+          <Input
+            placeholder="Suchen..."
+            className="pl-8 h-8 text-sm bg-muted/50 border-0 focus-visible:ring-1"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={handleSearch}
+            data-testid="input-sidebar-search"
           />
-          <img
-            src={logoDark}
-            alt="Q-Hub Logo"
-            className="w-[148px] h-auto object-contain hidden dark:block"
-            style={{ mixBlendMode: "screen" }}
-          />
-          <p className="text-[9px] text-muted-foreground/70 tracking-[0.2em] uppercase">
-            Qualifikationsmanagement
-          </p>
-        </Link>
+        </div>
       </SidebarHeader>
-      <hr className="border-border/60" />
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Übersicht</SidebarGroupLabel>

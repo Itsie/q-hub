@@ -12,6 +12,8 @@ import { GlobalSearch } from "@/components/GlobalSearch";
 import { NotificationBell } from "@/components/NotificationBell";
 import { DisplaySettingsProvider } from "@/contexts/DisplaySettingsContext";
 import { DisplaySettings } from "@/components/DisplaySettings";
+import logoLight from "@assets/Group_1_(1)_1773737183175.png";
+import logoDark from "@assets/Group_2_1773737301068.png";
 
 import { Redirect } from "wouter";
 import Dashboard from "@/pages/Dashboard";
@@ -73,9 +75,23 @@ function App() {
               <div className="flex h-screen w-full">
                 <AppSidebar />
                 <SidebarInset className="flex flex-col flex-1 overflow-hidden">
-                  <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b px-4">
-                    <SidebarTrigger data-testid="button-sidebar-toggle" />
-                    <div className="flex-1 flex justify-center">
+                  <header className="flex h-12 shrink-0 items-center justify-between gap-4 border-b px-3">
+                    <div className="flex items-center gap-2 shrink-0">
+                      <SidebarTrigger data-testid="button-sidebar-toggle" />
+                      <img
+                        src={logoLight}
+                        alt="Q-Hub"
+                        className="h-[26px] w-auto object-contain block dark:hidden"
+                        style={{ mixBlendMode: "multiply" }}
+                      />
+                      <img
+                        src={logoDark}
+                        alt="Q-Hub"
+                        className="h-[26px] w-auto object-contain hidden dark:block"
+                        style={{ mixBlendMode: "screen" }}
+                      />
+                    </div>
+                    <div className="flex-1 flex justify-center max-w-xl">
                       <GlobalSearch />
                     </div>
                     <div className="flex items-center gap-1">
