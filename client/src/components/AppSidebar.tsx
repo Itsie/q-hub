@@ -32,100 +32,38 @@ import {
   Search,
   Scale,
 } from "lucide-react";
+import logoLight from "@assets/Group_1_(1)_1773737183175.png";
+import logoDark from "@assets/Group_2_1773737301068.png";
 
 const overviewNavItems = [
-  {
-    title: "Dashboard",
-    url: "/",
-    icon: LayoutDashboard,
-  },
-  {
-    title: "Team-Übersicht",
-    url: "/team",
-    icon: ClipboardList,
-  },
-  {
-    title: "Mitarbeiter",
-    url: "/employees",
-    icon: Users,
-  },
-  {
-    title: "Kostenstellen",
-    url: "/cost-centers",
-    icon: Building2,
-  },
+  { title: "Dashboard", url: "/", icon: LayoutDashboard },
+  { title: "Team-Übersicht", url: "/team", icon: ClipboardList },
+  { title: "Mitarbeiter", url: "/employees", icon: Users },
+  { title: "Kostenstellen", url: "/cost-centers", icon: Building2 },
 ];
 
 const planNavItems = [
-  {
-    title: "Tätigkeitsprofile",
-    url: "/job-profiles",
-    icon: Layers,
-  },
-  {
-    title: "Qualifikationen",
-    url: "/skills",
-    icon: Award,
-  },
-  {
-    title: "Unterweisungen",
-    url: "/trainings",
-    icon: GraduationCap,
-  },
+  { title: "Tätigkeitsprofile", url: "/job-profiles", icon: Layers },
+  { title: "Qualifikationen", url: "/skills", icon: Award },
+  { title: "Unterweisungen", url: "/trainings", icon: GraduationCap },
 ];
 
 const assignNavItems = [
-  {
-    title: "Schnellzuweisung",
-    url: "/bulk-assign",
-    icon: Sparkles,
-  },
-  {
-    title: "KI-Assistent",
-    url: "/ai-assistant",
-    icon: Bot,
-  },
+  { title: "Schnellzuweisung", url: "/bulk-assign", icon: Sparkles },
+  { title: "KI-Assistent", url: "/ai-assistant", icon: Bot },
 ];
 
 const monitorNavItems = [
-  {
-    title: "Genehmigungen",
-    url: "/approvals",
-    icon: CheckSquare,
-  },
-  {
-    title: "Qualifikations-Matrix",
-    url: "/matrix/skills",
-    icon: Grid3X3,
-  },
-  {
-    title: "Unterweisungs-Matrix",
-    url: "/matrix/trainings",
-    icon: GraduationCap,
-  },
-  {
-    title: "Schulungskalender",
-    url: "/training-calendar",
-    icon: Calendar,
-  },
+  { title: "Genehmigungen", url: "/approvals", icon: CheckSquare },
+  { title: "Qualifikations-Matrix", url: "/matrix/skills", icon: Grid3X3 },
+  { title: "Unterweisungs-Matrix", url: "/matrix/trainings", icon: GraduationCap },
+  { title: "Schulungskalender", url: "/training-calendar", icon: Calendar },
 ];
 
 const settingsNavItems = [
-  {
-    title: "Einstellungen",
-    url: "/settings",
-    icon: Settings,
-  },
-  {
-    title: "Hilfe",
-    url: "/help",
-    icon: HelpCircle,
-  },
-  {
-    title: "vs. SAP SF",
-    url: "/compare",
-    icon: Scale,
-  },
+  { title: "Einstellungen", url: "/settings", icon: Settings },
+  { title: "Hilfe", url: "/help", icon: HelpCircle },
+  { title: "vs. SAP SF", url: "/compare", icon: Scale },
 ];
 
 function NavGroup({
@@ -149,7 +87,7 @@ function NavGroup({
               <SidebarMenuButton
                 asChild
                 isActive={isActive(item.url)}
-                className="mx-2 rounded-md w-[calc(100%-1rem)] data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[active=true]:font-medium"
+                className="mx-2 rounded-md w-[calc(100%-1rem)]"
               >
                 <Link
                   href={item.url}
@@ -184,8 +122,37 @@ export function AppSidebar() {
 
   return (
     <Sidebar className="border-0">
-      <SidebarHeader className="px-3 pt-0 pb-0">
-        <div className="relative mt-5 mb-5">
+      <SidebarHeader className="px-4 pt-4 pb-3 gap-0">
+        <div className="flex items-center gap-2 mb-4">
+          <img
+            src={logoLight}
+            alt="Q-Hub"
+            className="h-[28px] w-auto object-contain block dark:hidden shrink-0"
+            style={{ mixBlendMode: "multiply" }}
+          />
+          <img
+            src={logoDark}
+            alt="Q-Hub"
+            className="h-[28px] w-auto object-contain hidden dark:block shrink-0"
+            style={{ mixBlendMode: "screen" }}
+          />
+        </div>
+
+        <div className="flex items-center gap-2.5 mb-4 px-1">
+          <Avatar className="h-8 w-8 shrink-0">
+            <AvatarFallback className="bg-primary/15 text-primary text-[11px] font-bold">
+              MV
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0">
+            <p className="text-[13px] font-semibold leading-none truncate">Max Vogt</p>
+            <p className="text-[11px] text-muted-foreground mt-0.5 leading-none truncate">
+              Manager · VGS
+            </p>
+          </div>
+        </div>
+
+        <div className="relative">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
           <Input
             placeholder="Suchen..."
@@ -198,14 +165,14 @@ export function AppSidebar() {
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="gap-0 px-0">
+      <SidebarContent className="gap-0 px-0 pt-2">
         <NavGroup label="Übersicht" items={overviewNavItems} isActive={isActive} />
         <NavGroup label="Planen" items={planNavItems} isActive={isActive} />
         <NavGroup label="Zuweisen" items={assignNavItems} isActive={isActive} />
         <NavGroup label="Überwachen" items={monitorNavItems} isActive={isActive} />
       </SidebarContent>
 
-      <SidebarFooter className="px-0 pb-0">
+      <SidebarFooter className="px-0 pb-3">
         <SidebarGroup className="py-1">
           <SidebarGroupContent>
             <SidebarMenu>
@@ -214,7 +181,7 @@ export function AppSidebar() {
                   <SidebarMenuButton
                     asChild
                     isActive={isActive(item.url)}
-                    className="mx-2 rounded-md w-[calc(100%-1rem)] data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[active=true]:font-medium"
+                    className="mx-2 rounded-md w-[calc(100%-1rem)]"
                   >
                     <Link
                       href={item.url}
@@ -229,20 +196,6 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-
-        <div className="mx-3 mb-3 mt-1 flex items-center gap-3 rounded-md px-3 py-2.5 bg-muted/50">
-          <Avatar className="h-7 w-7 shrink-0">
-            <AvatarFallback className="bg-primary/15 text-primary text-[11px] font-bold">
-              MV
-            </AvatarFallback>
-          </Avatar>
-          <div className="min-w-0">
-            <p className="text-[13px] font-medium leading-none truncate">Max Vogt</p>
-            <p className="text-[11px] text-muted-foreground mt-0.5 leading-none truncate">
-              Manager · VGS
-            </p>
-          </div>
-        </div>
       </SidebarFooter>
     </Sidebar>
   );

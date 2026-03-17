@@ -13,9 +13,6 @@ import { GlobalSearch } from "@/components/GlobalSearch";
 import { NotificationBell } from "@/components/NotificationBell";
 import { DisplaySettingsProvider } from "@/contexts/DisplaySettingsContext";
 import { DisplaySettings } from "@/components/DisplaySettings";
-import logoLight from "@assets/Group_1_(1)_1773737183175.png";
-import logoDark from "@assets/Group_2_1773737301068.png";
-
 import { Redirect } from "wouter";
 import Dashboard from "@/pages/Dashboard";
 import TeamOverview from "@/pages/TeamOverview";
@@ -74,18 +71,6 @@ function AppHeader() {
         style={{ width: "var(--sidebar-width)" }}
       >
         <SidebarTrigger data-testid="button-sidebar-toggle" />
-        <img
-          src={logoLight}
-          alt="Q-Hub"
-          className="h-[32px] w-auto object-contain block dark:hidden shrink-0"
-          style={{ mixBlendMode: "multiply" }}
-        />
-        <img
-          src={logoDark}
-          alt="Q-Hub"
-          className="h-[32px] w-auto object-contain hidden dark:block shrink-0"
-          style={{ mixBlendMode: "screen" }}
-        />
         <div className="w-px h-5 bg-sidebar-border shrink-0" />
         <span
           className="text-[10px] font-semibold tracking-widest uppercase text-muted-foreground/60 leading-none truncate"
@@ -147,9 +132,9 @@ function App() {
                 <AppHeader />
                 <div className="flex flex-1 overflow-hidden">
                   <AppSidebar />
-                  <SidebarInset className="flex flex-col flex-1 overflow-hidden">
-                    <ScrollArea className="flex-1">
-                      <main className="p-6">
+                  <SidebarInset className="flex flex-col flex-1 overflow-hidden bg-background">
+                    <ScrollArea className="flex-1 bg-background">
+                      <main className="p-6 bg-background">
                         <Router />
                       </main>
                     </ScrollArea>
