@@ -75,7 +75,7 @@ function App() {
               <div className="flex h-screen w-full">
                 <AppSidebar />
                 <SidebarInset className="flex flex-col flex-1 overflow-hidden">
-                  <header className="flex h-12 shrink-0 items-center justify-between gap-4 border-b px-3">
+                  <header className="flex h-12 shrink-0 items-center justify-between gap-4 border-b border-sidebar-border bg-sidebar px-3">
                     <div className="flex items-center gap-2 shrink-0">
                       <SidebarTrigger data-testid="button-sidebar-toggle" />
                       <img
