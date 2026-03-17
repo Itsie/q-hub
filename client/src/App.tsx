@@ -13,6 +13,9 @@ import { GlobalSearch } from "@/components/GlobalSearch";
 import { NotificationBell } from "@/components/NotificationBell";
 import { DisplaySettingsProvider } from "@/contexts/DisplaySettingsContext";
 import { DisplaySettings } from "@/components/DisplaySettings";
+import logoLight from "@assets/Group_1_(1)_1773737183175.png";
+import logoDark from "@assets/Group_2_1773737301068.png";
+
 import { Redirect } from "wouter";
 import Dashboard from "@/pages/Dashboard";
 import TeamOverview from "@/pages/TeamOverview";
@@ -30,7 +33,6 @@ import CostCenters from "@/pages/CostCenters";
 import TrainingCalendar from "@/pages/TrainingCalendar";
 import Settings from "@/pages/Settings";
 import Help from "@/pages/Help";
-import Comparison from "@/pages/Comparison";
 import NotFound from "@/pages/not-found";
 
 const PAGE_TITLES: Record<string, string> = {
@@ -49,7 +51,6 @@ const PAGE_TITLES: Record<string, string> = {
   "/training-calendar": "Schulungskalender",
   "/settings": "Einstellungen",
   "/help": "Hilfe",
-  "/compare": "Q-Hub vs. SAP SuccessFactors",
 };
 
 function AppHeader() {
@@ -65,12 +66,24 @@ function AppHeader() {
   }, [location]);
 
   return (
-    <header className="flex h-12 shrink-0 items-center bg-sidebar z-40">
+    <header className="flex h-12 shrink-0 items-center border-b border-sidebar-border bg-sidebar z-40">
       <div
-        className="flex items-center gap-2 px-3 shrink-0 h-full"
+        className="flex items-center gap-2 px-3 shrink-0 border-r border-sidebar-border h-full"
         style={{ width: "var(--sidebar-width)" }}
       >
         <SidebarTrigger data-testid="button-sidebar-toggle" />
+        <img
+          src={logoLight}
+          alt="Q-Hub"
+          className="h-[32px] w-auto object-contain block dark:hidden shrink-0"
+          style={{ mixBlendMode: "multiply" }}
+        />
+        <img
+          src={logoDark}
+          alt="Q-Hub"
+          className="h-[32px] w-auto object-contain hidden dark:block shrink-0"
+          style={{ mixBlendMode: "screen" }}
+        />
         <div className="w-px h-5 bg-sidebar-border shrink-0" />
         <span
           className="text-[10px] font-semibold tracking-widest uppercase text-muted-foreground/60 leading-none truncate"
@@ -108,7 +121,6 @@ function Router() {
       <Route path="/cost-centers" component={CostCenters} />
       <Route path="/settings" component={Settings} />
       <Route path="/help" component={Help} />
-      <Route path="/compare" component={Comparison} />
       <Route path="/search">{() => <Redirect to="/ai-assistant" />}</Route>
       <Route path="/marketplace">{() => <Redirect to="/ai-assistant" />}</Route>
       <Route component={NotFound} />
@@ -132,9 +144,9 @@ function App() {
                 <AppHeader />
                 <div className="flex flex-1 overflow-hidden">
                   <AppSidebar />
-                  <SidebarInset className="flex flex-col flex-1 overflow-hidden bg-background">
-                    <ScrollArea className="flex-1 bg-background">
-                      <main className="p-6 bg-background">
+                  <SidebarInset className="flex flex-col flex-1 overflow-hidden">
+                    <ScrollArea className="flex-1">
+                      <main className="p-6">
                         <Router />
                       </main>
                     </ScrollArea>
