@@ -553,3 +553,10 @@
   box-shadow: 0 10px 40px -15px rgba(0, 0, 0, 0.5) !important;
 }
 
+/* Push fixed sidebar below the app header */
+[data-slot="sidebar-container"] {
+  top: 3rem !important;
+  height: calc(100svh - 3rem) !important;
+  bottom: auto !important;
+}
+
