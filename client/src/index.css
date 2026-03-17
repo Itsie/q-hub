@@ -15,7 +15,7 @@
   --card: 0 0% 100%;
   --card-foreground: 222 47% 11%;
   --card-border: 228 16% 91%;
-  --sidebar: 0 0% 100%;
+  --sidebar: 228 22% 96%;
   --sidebar-foreground: 222 47% 11%;
   --sidebar-border: 228 16% 90%;
   --sidebar-primary: 250 83% 60%;
@@ -116,7 +116,7 @@
   --card: 232 28% 13%;
   --card-foreground: 210 40% 96%;
   --card-border: 232 25% 17%;
-  --sidebar: 232 28% 11%;
+  --sidebar: 232 28% 9%;
   --sidebar-foreground: 210 40% 96%;
   --sidebar-border: 232 25% 16%;
   --sidebar-primary: 250 83% 65%;
@@ -553,10 +553,4 @@
   box-shadow: 0 10px 40px -15px rgba(0, 0, 0, 0.5) !important;
 }
 
-/* Push fixed sidebar below the app header */
-[data-slot="sidebar-container"] {
-  top: 3rem !important;
-  height: calc(100svh - 3rem) !important;
-  bottom: auto !important;
-}
 
